@@ -293,6 +293,13 @@ fi
 
 REMOTE_SHA=$(git rev-parse "origin/$BRANCH") || die "无法解析 origin/$BRANCH"
 LOCAL_SHA=$(git rev-parse HEAD 2>/dev/null || echo none)
+
+# 先把工作区对齐到远端，保证 /www/git/blog 始终是 main 的完整检出。
+# 否则「只改了 frontend/ 以外目录」的提交会被下面的跳过逻辑拦住，仓库永远停在旧提交。
+if [ "$LOCAL_SHA" != "$REMOTE_SHA" ]; then
+    git reset --hard "origin/$BRANCH" >>"$LOG_FILE" 2>&1 || die "git reset --hard 失败"
+fi
+
 LAST_SHA=$(cat "$STATE_DIR/last_sha" 2>/dev/null || echo none)
 # frontend/ 子树的 tree hash：内容变了 hash 才变，与提交次数无关
 REMOTE_FE_TREE=$(git rev-parse "origin/$BRANCH:$APP_DIR" 2>/dev/null || echo none)
@@ -306,16 +313,11 @@ fi
 # 单仓特化：head 变了但 frontend/ 没变（改的是后端/文档/脚本）→ 不必重建前端
 if [ "$SKIP_IF_FRONTEND_UNCHANGED" -eq 1 ] && [ "$FORCE" -eq 0 ] \
    && [ "$REMOTE_FE_TREE" != "none" ] && [ "$REMOTE_FE_TREE" = "$LAST_FE_TREE" ]; then
-    say "新提交 ${LOCAL_SHA:0:8} -> ${REMOTE_SHA:0:8} 未改动 $APP_DIR/，跳过前端发布"
+    say "新提交 ${LOCAL_SHA:0:8} -> ${REMOTE_SHA:0:8} 未改动 $APP_DIR/，跳过前端发布（仓库已同步）"
     echo "$REMOTE_SHA" >"$STATE_DIR/last_sha"
     exit 0
 fi
 say "新提交：${LOCAL_SHA:0:8} -> ${REMOTE_SHA:0:8}  $(git log -1 --format=%s "$REMOTE_SHA" 2>/dev/null | head -c 120)"
-
-# 浅克隆下 reset --hard 依旧可用；仅当 HEAD 未对齐时才做
-if [ "$LOCAL_SHA" != "$REMOTE_SHA" ]; then
-    git reset --hard "origin/$BRANCH" >>"$LOG_FILE" 2>&1 || die "git reset --hard 失败"
-fi
 
 APP_PATH="$SRC_DIR/$APP_DIR"
 [ -f "$APP_PATH/package.json" ] || die "找不到 $APP_PATH/package.json，仓库结构可能变了"
