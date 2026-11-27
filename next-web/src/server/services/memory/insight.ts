@@ -22,7 +22,15 @@ const SYSTEM_PROMPT =
 
 const MAX_INSIGHTS = 5
 const MAX_CONTENT = 200
+const MAX_TITLE_CHARS = 128
+const MAX_DIARY_CHARS = 3000
+const MAX_CONVERSATION_CHARS = 4000
 const EMOTION_HINT = '松弛/治愈/疲惫/开心/平淡/想念/充实'
+
+/** 超长时保留最近的对话内容，避免 prompt 无限膨胀 */
+function clampTail(text: string, max: number) {
+  return text.length <= max ? text : text.slice(-max)
+}
 
 /** 对外返回字段，刻意不含 embedding */
 const INSIGHT_COLUMNS = {
@@ -124,9 +132,9 @@ export async function extractInsights(
   },
   existing: string[] = [],
 ): Promise<InsightDraft[]> {
-  const title = source.title?.trim() || ''
-  const diary = source.diary?.trim() || ''
-  const conversation = source.conversation?.trim() || ''
+  const title = truncate(source.title?.trim() || '', MAX_TITLE_CHARS)
+  const diary = truncate(source.diary?.trim() || '', MAX_DIARY_CHARS)
+  const conversation = clampTail(source.conversation?.trim() || '', MAX_CONVERSATION_CHARS)
   if (!diary && !conversation && !title) return []
 
   const prompt = `下面是一段私人记忆，请提炼出其中最值得被记住的「闪光点」：具体的事、真实的情绪、有画面感的瞬间、自己在意的小细节。
@@ -260,34 +268,39 @@ export async function generateForMemory(
     manual.map((row) => row.content),
   )
 
-  await db
-    .update(memoryInsight)
-    .set({ isDeleted: 1 })
-    .where(
-      and(
-        eq(memoryInsight.userId, userId),
-        eq(memoryInsight.memoryId, memoryId),
-        eq(memoryInsight.source, INSIGHT_SOURCE.AI),
-        eq(memoryInsight.isDeleted, 0),
-      ),
-    )
-
-  if (points.length === 0) return []
-
+  // 向量化放在事务外，缩短事务持有时间
   const embeddings = await Promise.all(points.map((point) => embedOrNull(point.content)))
-  const rows = await db
-    .insert(memoryInsight)
-    .values(
-      points.map((point, index) => ({
-        userId,
-        memoryId,
-        content: point.content,
-        emotion: point.emotion,
-        source: INSIGHT_SOURCE.AI,
-        embedding: embeddings[index] ?? null,
-      })),
-    )
-    .returning(INSIGHT_COLUMNS)
+
+  // 软删旧 AI 条目与写入新条目放在同一事务，避免中途失败导致已有闪光点丢失
+  const rows = await db.transaction(async (tx) => {
+    await tx
+      .update(memoryInsight)
+      .set({ isDeleted: 1 })
+      .where(
+        and(
+          eq(memoryInsight.userId, userId),
+          eq(memoryInsight.memoryId, memoryId),
+          eq(memoryInsight.source, INSIGHT_SOURCE.AI),
+          eq(memoryInsight.isDeleted, 0),
+        ),
+      )
+
+    if (points.length === 0) return [] as InsightVo[]
+
+    return tx
+      .insert(memoryInsight)
+      .values(
+        points.map((point, index) => ({
+          userId,
+          memoryId,
+          content: point.content,
+          emotion: point.emotion,
+          source: INSIGHT_SOURCE.AI,
+          embedding: embeddings[index] ?? null,
+        })),
+      )
+      .returning(INSIGHT_COLUMNS)
+  })
 
   console.info('[memory] 闪光点入库完成:', { userId, memoryId, 共: rows.length })
   return rows
