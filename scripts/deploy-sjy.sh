@@ -171,7 +171,9 @@ deploy_next_web() {
     local NEW_LOCK_HASH OLD_LOCK_HASH CODE
 
     [ -f "$NEXT_DIR/package.json" ] || { say "WARN: 找不到 $NEXT_DIR/package.json，跳过 $NEXT_APP_DIR"; return 1; }
+    [ -f "$NEXT_DIR/.env.local" ] || { say "WARN: 缺少 $NEXT_DIR/.env.local，中止 $NEXT_APP_DIR 构建"; return 1; }
     cd "$NEXT_DIR" || { say "WARN: 无法进入 $NEXT_DIR"; return 1; }
+    mkdir -p "$NEXT_DIR/uploads/memory" 2>/dev/null || log "WARN: 创建 $NEXT_DIR/uploads/memory 失败"
 
     # 依赖：package-lock 未变化且 node_modules 存在时跳过安装
     NEW_LOCK_HASH=$(sha256sum package-lock.json 2>/dev/null | cut -d' ' -f1)
@@ -190,6 +192,7 @@ deploy_next_web() {
 
     # 构建：先备份 .next，失败时还原并使用旧进程继续服务
     say "$NEXT_APP_DIR 开始构建（next build）"
+    : > "$BUILD_LOG"
     local NEXT_BUILD_BACKUP="$STATE_DIR/next-build-backup"
     rm -rf "$NEXT_BUILD_BACKUP"
     [ -d .next ] && cp -a .next "$NEXT_BUILD_BACKUP"
@@ -207,21 +210,30 @@ deploy_next_web() {
     rm -rf "$NEXT_BUILD_BACKUP"
     say "$NEXT_APP_DIR 构建完成"
 
-    # 重启：pm2 进程不存在时只告警，不擅自新建实例
-    if ! command -v pm2 >/dev/null 2>&1; then
+    # 重启：优先用 PATH 中的 pm2，找不到时回退到已安装的 Node 版本目录
+    local PM2_BIN
+    PM2_BIN=$(command -v pm2 2>/dev/null || true)
+    [ -n "$PM2_BIN" ] || PM2_BIN=$(ls -1 /www/server/nodejs/v*/bin/pm2 2>/dev/null | tail -n 1)
+    if [ -z "$PM2_BIN" ]; then
         say "WARN: 未找到 pm2，$NEXT_APP_DIR 已构建但未重启"
         return 1
     fi
     export PM2_HOME="${NEXT_PM2_HOME:-/root/.pm2}"
-    if ! pm2 restart "$NEXT_PM2_NAME" --update-env >>"$LOG_FILE" 2>&1; then
+    if ! "$PM2_BIN" restart "$NEXT_PM2_NAME" --update-env >>"$LOG_FILE" 2>&1; then
         say "WARN: pm2 restart $NEXT_PM2_NAME 失败（进程可能未注册），$NEXT_APP_DIR 已构建但未重启"
         return 1
     fi
     say "$NEXT_APP_DIR 已重启（pm2: $NEXT_PM2_NAME）"
 
-    # 健康检查只告警：刚重启时可能有短暂 502
-    sleep 3
-    CODE=$(probe "$HEALTH_API_PATH")
+    # 健康检查：最多 5 次、每次间隔 3 秒，容忍 Next 冷启动
+    local attempt
+    CODE=""
+    for attempt in 1 2 3 4 5; do
+        sleep 3
+        CODE=$(probe "$HEALTH_API_PATH")
+        [ "$CODE" = "200" ] && break
+        log "$NEXT_APP_DIR 健康检查第 $attempt/5 次返回 HTTP $CODE"
+    done
     if [ "$CODE" = "200" ]; then
         say "$NEXT_APP_DIR 健康检查通过（$HEALTH_API_PATH -> 200）"
     else
@@ -438,6 +450,7 @@ OUT_DIR="$APP_PATH/dist"
 
 say "开始构建（vite build）"
 BUILD_LOG="$STATE_DIR/build.log"
+: > "$BUILD_LOG"
 if ! npm run build >>"$BUILD_LOG" 2>&1; then
     log "构建失败，最后 40 行输出："
     tail -n 40 "$BUILD_LOG" >>"$LOG_FILE"
