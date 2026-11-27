@@ -341,6 +341,7 @@ export async function POST(request: Request, { params }: RouteContext) {
           if (note.userId !== user.id && user.role !== 'ADMIN') {
             throw new AppError(403, '无权操作该记忆')
           }
+          assertAiRateLimit(user.id)
           return ok(await addInsight(note.userId, body.memoryId, body.content))
         }
         if (segments[1] === 'delete') {
