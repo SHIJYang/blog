@@ -27,7 +27,7 @@ import java.util.Map;
  * API Token 从系统配置表 blog_config(key=picui_token) 实时读取，管理后台可随时修改。
  * <p>
  * 流程（实测可用）：直接用长期 API Token（Bearer）multipart 上传
- * body: file + permission(0/1) + album_id(=68)
+ * body: file + permission(0/1) + strategy_id(=8, CDN-OS) + album_id(=3353, blog 相册)
  * 返回: data.links.url（原图） / data.links.thumbnail_url（缩略图）
  */
 @Slf4j
@@ -36,8 +36,10 @@ import java.util.Map;
 public class PicuiClient {
 
     public static final String PICUI_TOKEN_CONFIG = "picui_token";
-    /** 上传到该相册（实测有效） */
-    private static final String ALBUM_ID = "68";
+    /** 存储策略：CDN-OS */
+    private static final String STRATEGY_ID = "8";
+    /** 上传到该相册（blog 相册） */
+    private static final String ALBUM_ID = "3353";
 
     private final BlogConfigService blogConfigService;
     private final RestClient restClient;
@@ -86,6 +88,7 @@ public class PicuiClient {
             };
             form.add("file", fileResource);
             form.add("permission", isPrivate ? "0" : "1");
+            form.add("strategy_id", STRATEGY_ID);
             form.add("album_id", ALBUM_ID);
 
             ResponseEntity<String> resp = restClient.post()
