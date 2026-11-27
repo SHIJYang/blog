@@ -50,6 +50,7 @@ backend/src/main/resources/application-local.yml
 
 # ========== 本地工作区（WorkBuddy 记忆/缓存，不共享） ==========
 .workbuddy/
+.trae
 
 # ========== OS / IDE ==========
 .DS_Store
