@@ -31,6 +31,8 @@
 #     重建一次前端（白花 40 秒 + 多一份备份）。改成比对 frontend/ 子树的 tree hash，
 #     只有前端内容真的变了才构建。
 #  9. backend/ 与前端发布无关，脚本不会碰它；后端上线是另一条链路。
+# 10. next-web/ 子树变化时单独构建并 pm2 重启（进程名 blog-next），与前端发布解耦，
+#     任何一侧失败都不影响另一侧已完成的发布。
 #
 #   与 card-table-score 的脚本差异：
 #     * 只有 frontend 子目录有 package.json，必须在 frontend/ 里装依赖和构建
@@ -57,6 +59,10 @@ SYNC_DELETE=0                                  # 1 = 站点目录严格等于构
 PRUNE_ASSETS=1                                 # 1 = 每次只清理 assets/ 下过期的带 hash 文件
 REPO_DEPTH=1                                   # 克隆/拉取深度；0 = 完整历史（会越来越慢）
 SKIP_IF_FRONTEND_UNCHANGED=1                   # 1 = 只有 frontend/ 内容变化才发布（单仓下后端提交不再触发前端重建）
+DEPLOY_NEXT_WEB=1                              # 1 = next-web 子树变化时构建并重启（pm2 应用名见下）
+NEXT_APP_DIR="next-web"                        # next-web 在仓库里的子目录
+NEXT_PM2_NAME="blog-next"                      # pm2 中 next-web 的进程名
+NEXT_PM2_HOME="/root/.pm2"                     # pm2 数据目录（cron 以 root 运行时保持一致）
 MIN_FREE_MB=1024                               # 磁盘余量低于此值就中止，避免构建一半写满
 NPM_REGISTRY="https://registry.npmmirror.com"
 HEALTH_HOST="sjy.qisont.art"
@@ -154,6 +160,86 @@ probe() {
                 "http://127.0.0.1$path" 2>/dev/null) || code="000"
     [ -n "$code" ] || code="000"
     printf '%s' "$code"
+}
+
+# deploy_next_web：安装依赖 → 构建 → pm2 重启 → 健康检查
+# 返回 0 成功；非 0 时由调用方决定是否中断（前端发布不受影响）。
+deploy_next_web() {
+    local NEXT_DIR="$SRC_DIR/$NEXT_APP_DIR"
+    local LOCK_HASH_FILE="$STATE_DIR/next_package_lock.sha"
+    local BUILD_LOG="$STATE_DIR/next_build.log"
+    local NEW_LOCK_HASH OLD_LOCK_HASH CODE
+
+    [ -f "$NEXT_DIR/package.json" ] || { say "WARN: 找不到 $NEXT_DIR/package.json，跳过 $NEXT_APP_DIR"; return 1; }
+    [ -f "$NEXT_DIR/.env.local" ] || { say "WARN: 缺少 $NEXT_DIR/.env.local，中止 $NEXT_APP_DIR 构建"; return 1; }
+    cd "$NEXT_DIR" || { say "WARN: 无法进入 $NEXT_DIR"; return 1; }
+    mkdir -p "$NEXT_DIR/uploads/memory" 2>/dev/null || log "WARN: 创建 $NEXT_DIR/uploads/memory 失败"
+
+    # 依赖：package-lock 未变化且 node_modules 存在时跳过安装
+    NEW_LOCK_HASH=$(sha256sum package-lock.json 2>/dev/null | cut -d' ' -f1)
+    OLD_LOCK_HASH=$(cat "$LOCK_HASH_FILE" 2>/dev/null || echo none)
+    if [ -f package-lock.json ] && [ "$NEW_LOCK_HASH" = "$OLD_LOCK_HASH" ] && [ -d node_modules ]; then
+        say "$NEXT_APP_DIR 依赖未变化，跳过安装"
+    elif [ -f package-lock.json ]; then
+        say "$NEXT_APP_DIR 安装依赖（npm ci）"
+        npm ci --no-audit --no-fund --registry="$NPM_REGISTRY" >>"$LOG_FILE" 2>&1 \
+            || { say "$NEXT_APP_DIR npm ci 失败，回退 npm install"; npm install --no-audit --no-fund --registry="$NPM_REGISTRY" >>"$LOG_FILE" 2>&1 || { say "WARN: $NEXT_APP_DIR 依赖安装失败"; return 1; }; }
+        echo "$NEW_LOCK_HASH" >"$LOCK_HASH_FILE"
+    else
+        say "$NEXT_APP_DIR 无 package-lock.json，执行 npm install"
+        npm install --no-audit --no-fund --registry="$NPM_REGISTRY" >>"$LOG_FILE" 2>&1 || { say "WARN: $NEXT_APP_DIR 依赖安装失败"; return 1; }
+    fi
+
+    # 构建：先备份 .next，失败时还原并使用旧进程继续服务
+    say "$NEXT_APP_DIR 开始构建（next build）"
+    : > "$BUILD_LOG"
+    local NEXT_BUILD_BACKUP="$STATE_DIR/next-build-backup"
+    rm -rf "$NEXT_BUILD_BACKUP"
+    [ -d .next ] && cp -a .next "$NEXT_BUILD_BACKUP"
+    if ! npm run build >>"$BUILD_LOG" 2>&1; then
+        log "$NEXT_APP_DIR 构建失败，最后 40 行输出："
+        tail -n 40 "$BUILD_LOG" >>"$LOG_FILE"
+        if [ -d "$NEXT_BUILD_BACKUP" ]; then
+            rm -rf .next && mv "$NEXT_BUILD_BACKUP" .next
+            say "WARN: $NEXT_APP_DIR 构建失败，已还原上一版 .next"
+        else
+            say "WARN: $NEXT_APP_DIR 构建失败（无历史构建可还原），线上保持旧进程"
+        fi
+        return 1
+    fi
+    rm -rf "$NEXT_BUILD_BACKUP"
+    say "$NEXT_APP_DIR 构建完成"
+
+    # 重启：优先用 PATH 中的 pm2，找不到时回退到已安装的 Node 版本目录
+    local PM2_BIN
+    PM2_BIN=$(command -v pm2 2>/dev/null || true)
+    [ -n "$PM2_BIN" ] || PM2_BIN=$(ls -1 /www/server/nodejs/v*/bin/pm2 2>/dev/null | tail -n 1)
+    if [ -z "$PM2_BIN" ]; then
+        say "WARN: 未找到 pm2，$NEXT_APP_DIR 已构建但未重启"
+        return 1
+    fi
+    export PM2_HOME="${NEXT_PM2_HOME:-/root/.pm2}"
+    if ! "$PM2_BIN" restart "$NEXT_PM2_NAME" --update-env >>"$LOG_FILE" 2>&1; then
+        say "WARN: pm2 restart $NEXT_PM2_NAME 失败（进程可能未注册），$NEXT_APP_DIR 已构建但未重启"
+        return 1
+    fi
+    say "$NEXT_APP_DIR 已重启（pm2: $NEXT_PM2_NAME）"
+
+    # 健康检查：最多 5 次、每次间隔 3 秒，容忍 Next 冷启动
+    local attempt
+    CODE=""
+    for attempt in 1 2 3 4 5; do
+        sleep 3
+        CODE=$(probe "$HEALTH_API_PATH")
+        [ "$CODE" = "200" ] && break
+        log "$NEXT_APP_DIR 健康检查第 $attempt/5 次返回 HTTP $CODE"
+    done
+    if [ "$CODE" = "200" ]; then
+        say "$NEXT_APP_DIR 健康检查通过（$HEALTH_API_PATH -> 200）"
+    else
+        say "WARN: $NEXT_APP_DIR 健康检查 HTTP $CODE（$HEALTH_API_PATH）"
+    fi
+    return 0
 }
 
 # 回滚：只在上一次发布确实有内容时才做，否则“回滚”等于把空目录 rsync 上去
@@ -293,12 +379,29 @@ fi
 
 REMOTE_SHA=$(git rev-parse "origin/$BRANCH") || die "无法解析 origin/$BRANCH"
 LOCAL_SHA=$(git rev-parse HEAD 2>/dev/null || echo none)
+
+# 先把工作区对齐到远端，保证 /www/git/blog 始终是 main 的完整检出。
+# 否则「只改了 frontend/ 以外目录」的提交会被下面的跳过逻辑拦住，仓库永远停在旧提交。
+if [ "$LOCAL_SHA" != "$REMOTE_SHA" ]; then
+    git reset --hard "origin/$BRANCH" >>"$LOG_FILE" 2>&1 || die "git reset --hard 失败"
+fi
+
 LAST_SHA=$(cat "$STATE_DIR/last_sha" 2>/dev/null || echo none)
 # frontend/ 子树的 tree hash：内容变了 hash 才变，与提交次数无关
 REMOTE_FE_TREE=$(git rev-parse "origin/$BRANCH:$APP_DIR" 2>/dev/null || echo none)
 LAST_FE_TREE=$(cat "$STATE_DIR/last_fe_tree" 2>/dev/null || echo none)
 
-if [ "$REMOTE_SHA" = "$LAST_SHA" ] && [ "$FORCE" -eq 0 ]; then
+# next-web/ 子树同样按 tree hash 判断，避免每次提交都重跑 next build
+REMOTE_NEXT_TREE=$(git rev-parse "origin/$BRANCH:$NEXT_APP_DIR" 2>/dev/null || echo none)
+LAST_NEXT_TREE=$(cat "$STATE_DIR/last_next_tree" 2>/dev/null || echo none)
+NEXT_NEED=0
+if [ "$DEPLOY_NEXT_WEB" -eq 1 ] && [ "$REMOTE_NEXT_TREE" != "none" ]; then
+    if [ "$FORCE" -eq 1 ] || [ "$REMOTE_NEXT_TREE" != "$LAST_NEXT_TREE" ]; then
+        NEXT_NEED=1
+    fi
+fi
+
+if [ "$REMOTE_SHA" = "$LAST_SHA" ] && [ "$NEXT_NEED" -eq 0 ] && [ "$FORCE" -eq 0 ]; then
     log "远端仍是已发布的 ${REMOTE_SHA:0:8}，无需部署"
     exit 0
 fi
@@ -306,16 +409,19 @@ fi
 # 单仓特化：head 变了但 frontend/ 没变（改的是后端/文档/脚本）→ 不必重建前端
 if [ "$SKIP_IF_FRONTEND_UNCHANGED" -eq 1 ] && [ "$FORCE" -eq 0 ] \
    && [ "$REMOTE_FE_TREE" != "none" ] && [ "$REMOTE_FE_TREE" = "$LAST_FE_TREE" ]; then
-    say "新提交 ${LOCAL_SHA:0:8} -> ${REMOTE_SHA:0:8} 未改动 $APP_DIR/，跳过前端发布"
+    say "新提交 ${LOCAL_SHA:0:8} -> ${REMOTE_SHA:0:8} 未改动 $APP_DIR/，跳过前端发布（仓库已同步）"
     echo "$REMOTE_SHA" >"$STATE_DIR/last_sha"
+    if [ "$NEXT_NEED" -eq 1 ]; then
+        say "$NEXT_APP_DIR 有更新，开始构建并重启"
+        if deploy_next_web; then
+            echo "$REMOTE_NEXT_TREE" >"$STATE_DIR/last_next_tree"
+        else
+            die "$NEXT_APP_DIR 部署失败（下轮重试）"
+        fi
+    fi
     exit 0
 fi
 say "新提交：${LOCAL_SHA:0:8} -> ${REMOTE_SHA:0:8}  $(git log -1 --format=%s "$REMOTE_SHA" 2>/dev/null | head -c 120)"
-
-# 浅克隆下 reset --hard 依旧可用；仅当 HEAD 未对齐时才做
-if [ "$LOCAL_SHA" != "$REMOTE_SHA" ]; then
-    git reset --hard "origin/$BRANCH" >>"$LOG_FILE" 2>&1 || die "git reset --hard 失败"
-fi
 
 APP_PATH="$SRC_DIR/$APP_DIR"
 [ -f "$APP_PATH/package.json" ] || die "找不到 $APP_PATH/package.json，仓库结构可能变了"
@@ -344,6 +450,7 @@ OUT_DIR="$APP_PATH/dist"
 
 say "开始构建（vite build）"
 BUILD_LOG="$STATE_DIR/build.log"
+: > "$BUILD_LOG"
 if ! npm run build >>"$BUILD_LOG" 2>&1; then
     log "构建失败，最后 40 行输出："
     tail -n 40 "$BUILD_LOG" >>"$LOG_FILE"
@@ -423,9 +530,20 @@ else
     say "WARN: $HEALTH_API_PATH 返回 $API_CODE —— 前端已发布但接口不通，页面会白屏。检查后端进程与 nginx 的 /api/ 反代"
 fi
 
-# ------------------------------ 收尾 ------------------------------
+# ------------------------------ 收尾（前端已成功，先落前端状态） ------------------------------
 echo "$REMOTE_SHA" >"$STATE_DIR/last_sha"
 echo "$REMOTE_FE_TREE" >"$STATE_DIR/last_fe_tree"
+
+# ------------------------------ next-web 构建与重启 ------------------------------
+if [ "$NEXT_NEED" -eq 1 ]; then
+    say "开始部署 $NEXT_APP_DIR"
+    if deploy_next_web; then
+        echo "$REMOTE_NEXT_TREE" >"$STATE_DIR/last_next_tree"
+    else
+        die "$NEXT_APP_DIR 部署失败（前端已发布，$NEXT_APP_DIR 保持旧版本，下轮重试）"
+    fi
+fi
+
 # 备份目录名不含空格，但用 -0 更稳妥
 ls -1dt "$BACKUP_ROOT"/*/ 2>/dev/null | tail -n +$((KEEP_BACKUPS + 1)) | tr '\n' '\0' | xargs -0 -r rm -rf
 say "发布完成：${REMOTE_SHA:0:8} -> $WEB_ROOT"

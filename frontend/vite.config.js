@@ -15,8 +15,8 @@ const pathSrc = path.resolve(__dirname, 'src')
 
 export default defineConfig(({ command, mode }) => {
   // 不读 .env：前端所有配置集中在本文件与 src/utils/request.js
-  // /api 代理目标固定为本机后端（后端 8080 直连 Supabase）
-  const apiTarget = 'http://localhost:8080'
+  // /api 代理目标固定为本机后端（后端 3000 直连 Supabase）
+  const apiTarget = 'http://localhost:3000'
 
   const isDev = mode === 'development'
   const isBuild = command === 'build' && mode === 'production'
