@@ -32,23 +32,7 @@ onMounted(async () => {
 </script>
 
 <style>
-/* 基础 reset：项目未加载全局样式表，这里补上最小必要项
-   （缺 box-sizing 会让带 padding 的容器宽度溢出） */
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
-html,
-body {
-  margin: 0;
-  padding: 0;
-}
-
-body {
-  overflow-x: hidden;
-}
+/* 基础 reset 已移入 src/styles/global.scss（2026-11-01 起在 main.js 引入） */
 </style>
 
 <style scoped>

@@ -1,7 +1,7 @@
 # 项目计划书 · 拾光 / 念生
 
-> 更新：2026-10-28 ｜ 适用对象：接下来要写 Flutter 客户端的自己（含三个月后接手的人）
-> 结论先说：**后端与 Web 管理端已进入可用状态，P0 隐私改造、记忆投影、公开读面、念生六态全部落地并实测；下一阶段主线是新建一个 Flutter App（拾光 + 念生两个 Tab），先跑桌面 / Web，再上移动端。**
+> 更新：2026-11-02 ｜ 适用对象：接下来要写 Flutter 客户端的自己（含三个月后接手的人）
+> 结论先说：**后端与 Web 管理端可用；Flutter 客户端（`apps/als`，单 App 双域）已完成 M0 地基 + M1 拾光 MVP + M2 念生 MVP，并落地 M3 的公开内容闭环（公开广场记忆/文章双 Tab、公开记忆详情、公开文章阅读、发布后直达阅读），`flutter analyze` 0 issues、32 个测试全绿、Web 构建通过、CORS 跨源登录链路实测打通。下一阶段：M3 其余动效/离线项 → M4 移动端。**
 
 ---
 
@@ -22,8 +22,14 @@
 | 念生后端 | ✅ | 六态看板、非法迁移 409、迁移流水、AI 分析降级落库、Prompt 版本化 |
 | Web 管理端 | ✅ 构建通过 | 记忆页 PIN/隐私确认/封存、文章页"待合并"、念生看板；浏览器人工验收待做 |
 | 旧库数据迁移 | ✅ | MySQL 8.0.40 → Supabase PG，见 §4 |
-| Flutter 拾光 / 念生 | ❌ **未开工** | 仓库仅有 `apps/addtoblog`（Markdown 发布器） |
-| 自动化测试 | ❌ | 后端零 `@SpringBootTest`、前端零 vitest、Flutter 零 widget test |
+| 后端 CORS（M0） | ✅ 2026-11-01 | `SecurityConfig.corsConfigurationSource` + `app.cors.allowed-origin-patterns`；预检/真实 POST/非白名单拒绝/`X-Sealed-Token` 头均 curl 实测 |
+| Flutter M0 地基 | ✅ 2026-11-01 | `apps/als`：壳/主题/登录注册/TokenStore/ApiClient（401 自动登出、403 只提示）；19 测试全绿 |
+| Flutter M1 拾光 | ✅ 2026-11-01 | 时光轴/碎念快输（Enter 落地）/**照片记忆**（选图→压缩→上传→直进对话）/详情对话（打字机·输入中指示·验证码免验证窗口·凝聚并发布）/编辑/隐私/闪光点/那年今日/情绪/公开广场/我的(PIN) |
+| Flutter M2 念生 | ✅ 2026-11-01 | 六列看板（宽横窄纵）/allowedTargets 限定的拖拽迁移/详情(迁移·历史·AI 分析质疑·degraded 可视) |
+| Flutter M3 | 🚧 部分完成 | 公开内容闭环（公开广场双 Tab / 公开记忆详情 / 公开文章阅读 / 发布后直达）已落地；情绪粒子、离线缓存、合并页未开工 |
+| Android 打包 | ✅ 2026-11-01 | `app-release.apk`（minSdk 24 / targetSdk 36，applicationId com.example.als）；Gradle/Aliyun 镜像与 kotlin.incremental 适配见 apps/als/README 打包一节 |
+| AI 供应商可用性 | ⚠️ 未复验 | 需真实账号登录后 `/idea/{id}/analyze` 返回 `degraded=0` |
+| 自动化测试 | ⚠️ 部分 | Flutter 32 用例（api_client/模型/auth/壳与页面加载/公开读面）；后端仍零 `@SpringBootTest`、前端零 vitest |
 
 ---
 
@@ -63,7 +69,7 @@
 ## 3. 架构与边界（写 Flutter 前先记住）
 
 ```
-apps/shiguang (新)  ─┐
+apps/als (Flutter 客户端) ─┐
 frontend (Vue 管理端) ─┼─→ backend (Spring Boot 4.0.6, /api/**) ─→ Supabase PostgreSQL 17 + pgvector
 apps/addtoblog (旧)  ─┘                                        └─→ Agnes / DeepSeek（对话）、SiliconFlow bge-m3（向量）
 ```
@@ -106,10 +112,10 @@ apps/addtoblog (旧)  ─┘                                        └─→ Ag
 
 | 缺口 | 现状 | 验收 |
 |---|---|---|
-| **后端没有 CORS** | Flutter Web / `flutter run -d chrome` 跨源请求会被浏览器拦 | 开发期允许 `localhost:*` / `127.0.0.1:*`；生产只放行正式域名 |
-| **登录失效判定** | 业务错误 HTTP 200、`code=401` 才算掉线，客户端容易误判 | Flutter 侧统一拦截器：401 清 token 跳登录，403 只提示 |
-| **公开记忆无封面图鉴权例外** | privacy=0 照片允许匿名，但客户端拼 token 也要兼容 | 帖子封面在已登录/未登录两种状态都能显示 |
-| **AI 供应商可用性未复验** | 旧 Key 已迁入，迁移后未登录实测 | 登录后 `/idea/{id}/analyze` 返回 `degraded=0` |
+| ~~**后端没有 CORS**~~ | ✅ 2026-11-01 已补 | `SecurityConfig` + `app.cors.allowed-origin-patterns`（默认 `http://localhost:*` / `http://127.0.0.1:*`，生产需收敛）；Flutter Web 跨源登录实测通过 |
+| **登录失效判定** | ✅ 客户端已收口 | Flutter 侧统一在 `ApiClient`：body 401 / HTTP 401·403 空 body → 清 token 回登录；业务 403 只提示 |
+| **公开记忆无封面图鉴权例外** | ✅ 客户端已处理 | `resolveImageUrl`：受控照片拼 `?token=`，封存加 `sealedToken`，storage=2 原样；已登录/未登录都能显示公开封面 |
+| **AI 供应商可用性未复验** | ⚠️ 仍待复验 | 登录后 `/idea/{id}/analyze` 返回 `degraded=0`（Flutter 念生 AI 抽屉已支持 degraded 可视，随时可验） |
 
 ### P1 · 功能缺口
 
@@ -133,12 +139,12 @@ apps/addtoblog (旧)  ─┘                                        └─→ Ag
 ### 6.1 工程与依赖
 
 ```
-apps/shiguang/
+apps/als/
 ├── lib/
 │   ├── core/
 │   │   ├── config/app_config.dart        # baseUrl、超时、开关（默认 http://localhost:8080）
 │   │   ├── network/api_client.dart       # JWT / X-Sealed-Token / Result 解包 / 错误映射
-│   │   ├── theme/app_theme.dart          # 参照 docs/design/linear-style.md 的 token
+│   │   ├── theme/app_theme.dart          # 参照 docs/design/theme.md 的 token
 │   │   └── storage/token_store.dart       # MVP: shared_preferences；移动端换 secure_storage
 │   ├── data/
 │   │   ├── services/                     # auth / memory / idea / public
@@ -179,32 +185,34 @@ apps/shiguang/
 
 ## 7. 分阶段计划（以 Flutter 为主线）
 
-### M0 · 地基（先做，1 周内）
-| 交付 | 验收 |
-|---|---|
-| 后端 CORS（`WebMvcConfigurer` 或 Security CORS） | `flutter run -d chrome` 登录成功，无跨源报错 |
-| `flutter create apps/shiguang --platforms=windows,web,android,ios` | Windows / Web 均能启动 |
-| App 壳 + 主题 + 双 Tab + 登录注册 + Token 存储 | 登录后进入拾光；重启仍保持登录 |
-| `api_client` 统一解包与错误映射 | 401 自动回登录；403 常驻不退出 |
+> 进度（2026-11-02）：**M0 / M1 / M2 已完成**，M3 的「公开内容闭环」已完成（`PublicSquarePage` 双 Tab、公开记忆详情、公开文章列表/阅读、凝聚发布后 SnackBar 直达文章）；M3 其余项与 M4 未开工。工程落在 `apps/als`（蓝图里的 `apps/shiguang` 更名，结构与本节一致）。M1/M2 验收表里"数据与 Web 管理端一致 / 接口行为"类条目待真实账号人工过一遍，交互与契约已由 32 个 Flutter 测试覆盖。
 
-### M1 · 拾光 MVP（2 周）
+### M0 · 地基（✅ 2026-11-01）
 | 交付 | 验收 |
 |---|---|
-| 时光轴（年月分组）+ 那年今日 | 数据与 Web 管理端一致 |
-| 碎念快速输入（<3 秒落地） | 新建后列表/时光轴立即出现 |
-| 记忆详情：对话（验证码）/ 凝聚 / 编辑 / 删除 | 对话有召回提示；凝聚出日记 |
-| 隐私切换 + PIN 门 + 封存列表占位 | 未解锁看不到封存；解锁 5 分钟后自动失效 |
-| 照片鉴权加载 + 情绪分布 | 私密照片未登录不可见 |
-| 公开记忆浏览（只读） | 未登录可看 `privacy=0` 记忆 |
+| 后端 CORS（`SecurityConfig` + application.yml 配置） | ✅ 预检 200 + ACAO、跨源 POST 带 ACAO、非白名单 403、`X-Sealed-Token` 在允许头列表 |
+| ~~`flutter create apps/shiguang --platforms=windows,web,android,ios`~~ → `apps/als`（windows,web,android；iOS 未生成） | Web 构建通过；Windows 本机缺 VS C++ 工具链，装 VS 后可用 |
+| App 壳 + 主题 + 双 Tab + 我的 + 登录注册 + Token 存储 | ✅ 壳冒烟测试通过；重启恢复登录由 TokenStore 单测覆盖 |
+| `api_client` 统一解包与错误映射 | ✅ 401/403 掉线自动登出、409/403 业务只提示（单测覆盖） |
 
-### M2 · 念生 MVP（1.5 周）
+### M1 · 拾光 MVP（✅ 2026-11-01，待真实账号人工验收）
 | 交付 | 验收 |
 |---|---|
-| 六列看板（桌面横向、移动纵向分页） | 6 列与 `idea_state` 一致 |
-| 新建 / 编辑 / 删除 / 优先级 | 与 Web 管理端数据一致 |
-| 拖拽迁移 + 历史时间线 | 非法迁移被拒并提示；历史可回放 |
-| AI 分析 / 质疑抽屉 | 结构化分区展示；`degraded` 显示原始文本 |
-| 闪光点升级为想法 | 迁移后 `sourceInsightId` 非空 |
+| 时光轴（年月分组）+ 那年今日 | 接口契约对齐 `MemoryQueryService`；碎念即时入轴（后端创建即 finishTime） |
+| 碎念快速输入（<3 秒落地） | 单输入框 + Enter 直发 + 私密/公开切换 |
+| 记忆详情：对话（验证码）/ 凝聚 / 编辑 / 废弃 | 验证码走"先直发、400 再弹"流程；召回提示展示 relatedMemories |
+| 隐私切换 + PIN 门 + 封存占位 | 公开二次确认弹窗；封存前检查 hasPin；pin/status 带解锁头判定 unlocked |
+| 照片鉴权加载 + 情绪分布 | AuthedImage 统一拼 token；情绪条形图 |
+| 公开记忆浏览（只读） | 免登录可看；分页加载更多 |
+
+### M2 · 念生 MVP（✅ 2026-11-01，待真实账号人工验收）
+| 交付 | 验收 |
+|---|---|
+| 六列看板（桌面横向、移动纵向） | 列由 `/idea/board` 驱动，非客户端写死 |
+| 新建 / 编辑 / 删除 / 优先级 | `IdeaSaveDto` 全字段（content/tags/priority） |
+| 拖拽迁移 + 历史时间线 | DragTarget 只收 `allowedTargets`；409 回弹提示；迁移前可选填 reason |
+| AI 分析 / 质疑抽屉 | 四分区展示 claims/assumptions/risks/questions；`degraded=1` 警告条 + 原文 |
+| 闪光点升级为想法 | 详情页一键升级，成功提示落点状态 |
 
 ### M3 · 体验与整合（2 周）
 - 情绪呼吸粒子（CustomPainter，随情绪色带变化）、留白对话动效、三级沉淀视觉。
@@ -232,11 +240,12 @@ mvn spring-boot:run
 cd frontend
 npm install && npm run dev
 
-# Flutter（M0 之后）
-cd apps/shiguang
+# Flutter（M0~M2 已完成，工程在 apps/als）
+cd apps/als
 flutter pub get
-flutter run -d windows     # 桌面优先
-flutter run -d chrome      # 需后端 CORS
+flutter run -d chrome      # Web（后端 CORS 已放行本机任意端口）
+flutter run -d windows     # 桌面（需 VS C++ 工具链）
+# 指向其他后端：flutter run --dart-define=ALS_BASE_URL=https://...
 ```
 
 数据库结构只有三处真源：`V1__baseline.sql`、`V2__projection_and_review.sql`、`V3__access_log_nullable_memory.sql`。**不要手改库**，后续变更一律 `V4__*.sql`。
@@ -293,5 +302,6 @@ frontend/src/views/admin/memory/index.vue     记忆管理（PIN/封存/隐私�
 frontend/src/views/admin/articles/index.vue   文章管理（待合并）
 frontend/src/views/admin/ideas/index.vue      念生看板
 docs/product/shiguang-product-spec.md         拾光产品定位（保留）
-docs/design/linear-style.md                   视觉约定
+docs/design/theme.md                         视觉约定（纸金 · 浅色，全仓统一）
+docs/design/insight-flow.md                  闪光点全景（提炼时机/召回/升级想法）
 ```

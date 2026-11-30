@@ -56,3 +56,6 @@ backend/src/main/resources/application-local.yml
 Thumbs.db
 .idea/
 *.iml
+
+# 服务器部署配置（含密钥，勿提交）
+backend/application-local.server.yml

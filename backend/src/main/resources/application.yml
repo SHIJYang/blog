@@ -81,3 +81,9 @@ springdoc:
     path: /v3/api-docs
   swagger-ui:
     path: /swagger-ui.html
+
+app:
+  cors:
+    # 开发期放行本机任意端口（Flutter Web / Vite 管理端）。
+    # 对外部署前必须收敛为正式域名，例如 https://blog.example.com
+    allowed-origin-patterns: http://localhost:*,http://127.0.0.1:*
