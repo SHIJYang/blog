@@ -22,14 +22,10 @@ backend/**/*.jar
 # ========== Flutter（apps/addtoblog） ==========
 apps/addtoblog/.dart_tool/
 apps/addtoblog/build/
+apps/addtoblog/dist/
 apps/addtoblog/.flutter-plugins
 apps/addtoblog/.flutter-plugins-dependencies
-apps/addtoblog/android/.gradle/
-apps/addtoblog/android/local.properties
-apps/addtoblog/ios/Pods/
 apps/addtoblog/windows/flutter/ephemeral/
-apps/addtoblog/linux/flutter/ephemeral/
-apps/addtoblog/macos/Flutter/ephemeral/
 
 # ========== Flutter（apps/als 念生） ==========
 apps/als/.dart_tool/
