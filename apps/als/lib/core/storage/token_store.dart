@@ -54,28 +54,7 @@ class TokenStore {
     await p.remove(_kSealedToken);
   }
 
-  // ---- 对话验证码免验证窗口（对齐 Android：本地记 10 分钟）----
-  static const _kCaptchaFreeUntil = 'als.captchaFreeUntil';
-
-  /// 窗口内发消息免验证码（服务端窗口 60 分钟，本地保守记 10 分钟）。
-  Future<bool> isCaptchaFree() async {
-    final p = await _prefs();
-    final until = p.getInt(_kCaptchaFreeUntil) ?? 0;
-    return DateTime.now().millisecondsSinceEpoch < until;
-  }
-
-  Future<void> markCaptchaFree() async {
-    final p = await _prefs();
-    await p.setInt(
-      _kCaptchaFreeUntil,
-      DateTime.now().millisecondsSinceEpoch + 10 * 60 * 1000,
-    );
-  }
-
-  Future<void> clearCaptchaFree() async {
-    final p = await _prefs();
-    await p.remove(_kCaptchaFreeUntil);
-  }
+  // ---- 封存解锁令牌 ----
 
   /// 保存封存解锁令牌（服务端 5 分钟滑动过期，改 PIN 后会被吊销，需调用方清理）。
   Future<void> saveSealedToken(String token) async {

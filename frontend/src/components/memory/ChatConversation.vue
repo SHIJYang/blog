@@ -1,7 +1,7 @@
 <!--
   记忆功能组件 3：ChatConversation
   - 与当前选中的记忆对话
-  - 功能：AI 开场白 + 消息列表 + 文字发送 + 图片发送 + 验证码（10 分钟免验证）
+  - 功能：AI 开场白 + 消息列表 + 文字发送 + 图片发送
   父层传入 memoryId / cover / title / emotions；对话状态经内存维护，父层只需传 memoryId。
 -->
 <template>
@@ -31,14 +31,8 @@
       </div>
     </div>
 
-    <!-- 输入区（含验证码与发图） -->
+    <!-- 输入区（含发图） -->
     <div class="chat-input-area">
-      <div v-if="showCaptcha" class="captcha-row">
-        <img v-if="captchaImage" :src="captchaImage" class="captcha-img" alt="验证码" @click="loadCaptcha" />
-        <el-tooltip content="点击验证码刷新" placement="top"><span class="captcha-hint">🔄</span></el-tooltip>
-        <el-input ref="captchaInput" v-model="captchaCode" placeholder="验证码" size="small" style="width: 110px" />
-      </div>
-      <div v-else class="captcha-free-tip">✓ 10 分钟内无需验证码</div>
       <div class="input-row">
         <input ref="chatImgInput" type="file" accept="image/*" style="display:none" @change="handleChatImgChange" />
         <el-button :loading="imgSending" @click="chatImgInput?.click()">发图</el-button>
@@ -55,7 +49,6 @@ import { ElMessage } from 'element-plus'
 import {
   getMemoryOpening,
   getMemoryDetail,
-  getMemoryCaptcha,
   chatSendMemory,
   chatImgMemory
 } from '@/api/memory'
@@ -81,21 +74,7 @@ const chatLoading = ref(false)
 const chatImgInput = ref<HTMLInputElement | null>(null)
 const imgSending = ref(false)
 
-// 验证码（10 分钟免验证）
-const captchaImage = ref('')
-const captchaKey = ref('')
-const captchaCode = ref('')
-const CAPTCHA_FREE_KEY = 'memory…ntil'
-function isCaptchaFree() { return Date.now() < Number(localStorage.getItem(CAPTCHA_FREE_KEY) || 0) }
-function markCaptchaFree() { localStorage.setItem(CAPTCHA_FREE_KEY, String(Date.now() + 10 * 60 * 1000)) }
-// showCaptcha 独立控制验证码框是否显示（失败时可强制弹出，即使本地标记免验证）
-const showCaptcha = ref(!isCaptchaFree())
-const captchaInput = ref<any>(null)
-function focusCaptcha() {
-  nextTick(() => { try { captchaInput.value?.focus?.() } catch {} })
-}
-
-// 切换记忆时：重置对话 + 加载历史消息 + 拉开场白 + 验证码 + 滚动
+// 切换记忆时：重置对话 + 加载历史消息 + 拉开场白 + 滚动
 watch(() => props.memoryId, async (id) => {
   if (id == null) return
   opening.value = ''
@@ -116,7 +95,6 @@ watch(() => props.memoryId, async (id) => {
   } catch (e) { /* 历史加载失败不阻断 */ }
   // 2) AI 开场白
   try { const o = await getMemoryOpening(id); opening.value = (o as any)?.opening || '' } catch { opening.value = '' }
-  loadCaptcha()
   scrollToBottom()
 }, { immediate: true })
 
@@ -125,30 +103,11 @@ async function scrollToBottom() {
   msgBox.value?.scrollTo({ top: msgBox.value.scrollHeight, behavior: 'smooth' })
 }
 
-// 拉取验证码
-async function loadCaptcha() {
-  if (!showCaptcha.value && !props.memoryId) return
-  try {
-    const res = await getMemoryCaptcha()
-    captchaKey.value = (res as any)?.key || ''
-    captchaImage.value = (res as any)?.image || ''
-    captchaCode.value = ''
-  } catch { captchaImage.value = ''; captchaKey.value = '' }
-}
-
 // 发送文字
 async function sendMessage() {
   const content = inputText.value.trim()
   if (!content) return
   if (props.memoryId == null) return
-
-  // 需要验证码但没填：提示 + 聚焦验证码框（不管之前是否标记免验证）
-  if (showCaptcha.value && !captchaCode.value.trim()) {
-    ElMessage.warning('请先输入验证码')
-    if (!captchaImage.value) await loadCaptcha()
-    focusCaptcha()
-    return
-  }
 
   messages.value.push({ role: 'me', content })
   inputText.value = ''
@@ -158,29 +117,12 @@ async function sendMessage() {
   try {
     const res = await chatSendMemory({
       memoryId: props.memoryId,
-      content,
-      captchaCode: showCaptcha.value ? captchaCode.value : '',
-      captchaKey: showCaptcha.value ? captchaKey.value : ''
+      content
     })
     messages.value.push({ role: 'ai', content: (res as any)?.reply || '' })
-    // 发送成功：后续 10 分钟免验证，隐藏验证码框
-    markCaptchaFree()
-    showCaptcha.value = false
-    captchaImage.value = ''
-    captchaCode.value = ''
     emit('message-sent')
   } catch (e: any) {
-    const msg = e?.message || ''
-    ElMessage.error(msg || '发送失败')
-    // 后端要求验证码（免验证窗口没生效/服务重启等）→ 强制显示验证码框并聚焦
-    if (/验证码|captcha|401|Unauthorized/i.test(msg)) {
-      localStorage.removeItem(CAPTCHA_FREE_KEY)
-      showCaptcha.value = true
-      await loadCaptcha()
-      focusCaptcha()
-    } else if (showCaptcha.value) {
-      await loadCaptcha()
-    }
+    ElMessage.error(e?.message || '发送失败')
   } finally {
     sending.value = false
     chatLoading.value = false
@@ -230,11 +172,6 @@ async function sendImage(file: File) {
   .chat-messages { flex: 1; overflow-y: auto; padding: 18px; min-height: 360px; max-height: 52vh; }
 
   .chat-input-area { border-top: 1px solid #f1f5f9; padding: 12px 18px;
-    .captcha-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px;
-      .captcha-img { width: 110px; height: 36px; border-radius: 4px; border: 1px solid #e2e8f0; cursor: pointer; object-fit: cover; }
-      .captcha-hint { font-size: 1rem; cursor: pointer; }
-    }
-    .captcha-free-tip { font-size: 0.8rem; color: #16a34a; margin-bottom: 8px; }
     .input-row { display: flex; gap: 8px; }
   }
 }

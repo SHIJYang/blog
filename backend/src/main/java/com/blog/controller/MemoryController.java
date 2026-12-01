@@ -15,7 +15,6 @@ import com.blog.mapper.MemoryNoteMapper;
 import com.blog.mapper.MemoryPhotoMapper;
 import com.blog.mapper.SysUserMapper;
 import com.blog.security.utils.JwtUtils;
-import com.blog.service.CaptchaService;
 import com.blog.service.MemoryProjectionService;
 import com.blog.service.impl.MemoryCreateService;
 import com.blog.service.impl.MemoryCoreService;
@@ -52,7 +51,6 @@ public class MemoryController {
     private final MemoryCreateService memoryCreateService;
     private final MemoryCoreService memoryCoreService;
     private final MemoryQueryService memoryQueryService;
-    private final CaptchaService captchaService;
     private final MemoryProjectionService projectionService;
     private final MemoryEmotionService memoryEmotionService;
     private final MemoryInsightService memoryInsightService;
@@ -97,8 +95,6 @@ public class MemoryController {
     @com.blog.aspect.AiRateLimit
     public Result<?> chatSend(@Valid @RequestBody ChatSendDto dto) {
         Long userId = SecurityUtils.getUserId();
-        // 10 分钟内已验证过则免验证码
-        captchaService.verify(userId, dto.getCaptchaKey(), dto.getCaptchaCode());
         ChatReplyVo reply = memoryCoreService.chat(userId, dto.getMemoryId(), dto.getContent());
         return Result.success(reply);
     }
@@ -468,15 +464,5 @@ public class MemoryController {
         } catch (Exception e) {
             return null;
         }
-    }
-
-    // ==================== 通用防护 ====================
-
-    /**
-     * 图形验证码（防刷 AI 接口）
-     */
-    @GetMapping("/captcha")
-    public Result<?> captcha() {
-        return Result.success(captchaService.generate());
     }
 }

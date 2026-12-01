@@ -1,12 +1,10 @@
 import 'dart:async';
-import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/network/api_client.dart';
 import '../../core/network/api_exception.dart';
-import '../../core/storage/token_store.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/feedback.dart';
 import '../../core/utils/image_compress.dart';
@@ -18,6 +16,8 @@ import '../../data/services/memory_service.dart';
 import '../../state/auth_state.dart';
 import '../../state/pin_state.dart';
 import 'widgets/authed_image.dart';
+import 'widgets/chat_widgets.dart';
+import 'widgets/privacy_menu.dart';
 import 'public_article_detail_page.dart';
 import '../widgets/states.dart';
 
@@ -33,7 +33,7 @@ class _Extra {
 }
 
 /// 记忆详情 —— 对话为主视图（对齐 Android ChatFragment）：
-/// 照片/标题头部 → 对话（打字机、输入中指示、验证码窗口）→ 凝聚 → 日记 → 闪光点。
+/// 照片/标题头部 → 对话（打字机、输入中指示）→ 凝聚 → 日记 → 闪光点。
 ///
 /// 封存记忆由入口先过 PIN 门；privacy=2 的请求带解锁头。
 class MemoryDetailPage extends StatefulWidget {
@@ -55,10 +55,10 @@ class MemoryDetailPage extends StatefulWidget {
 class _MemoryDetailPageState extends State<MemoryDetailPage> {
   late final MemoryService _memoryService;
   late final IdeaService _ideaService;
-  late final TokenStore _tokenStore;
 
   MemoryDetail? _detail;
   List<MemoryInsight> _insights = [];
+  int? _articleId; // 公开记忆已投影的博客文章 id（用于「查看公开文章」）
   bool _loading = true;
   String? _error;
 
@@ -80,7 +80,6 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
     super.initState();
     _memoryService = MemoryService(context.read<ApiClient>());
     _ideaService = IdeaService(context.read<ApiClient>());
-    _tokenStore = context.read<TokenStore>();
     _load();
   }
 
@@ -92,7 +91,9 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
     super.dispose();
   }
 
-  bool get _sealed => _detail?.note.privacy == 2;
+  /// 详情未加载时无法判断是否封存，先带上解锁令牌（无令牌时 ApiClient 不会加头）；
+  /// 否则封存记忆首次进入会因缺 X-Sealed-Token 被 403。
+  bool get _sealed => _detail?.note.privacy == 2 || _detail == null;
 
   Future<void> _load() async {
     setState(() {
@@ -108,9 +109,20 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
         widget.memoryId,
         sealed: _sealed,
       );
+      // 公开记忆已投影为博客文章：拿到 articleId 以提供直达阅读入口
+      int? articleId;
+      if (detail.note.privacy == 0) {
+        try {
+          articleId = await _memoryService.publishStatus(widget.memoryId);
+        } on ApiException {
+          articleId = null; // 查询失败不影响详情
+        }
+      }
+      if (!mounted) return;
       setState(() {
         _detail = detail;
         _insights = insights;
+        _articleId = articleId;
         _extras.clear(); // 服务端历史已包含刚发的消息
         _loading = false;
       });
@@ -128,6 +140,7 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
       }
       _scrollChatToBottom();
     } on ApiException catch (e) {
+      if (!mounted) return;
       setState(() {
         _error = e.message;
         _loading = false;
@@ -136,49 +149,17 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
   }
 
   // ---------------------------------------------------------------------------
-  // 发送文字（验证码前置 + 免验证窗口，对齐 Android）
+  // 发送文字
   // ---------------------------------------------------------------------------
 
   Future<void> _sendChat() async {
     final content = _chatController.text.trim();
     if (content.isEmpty || _sending || _typingFull != null) return;
-    // 验证码免验证窗口内直发；否则先弹验证码
-    if (await _tokenStore.isCaptchaFree()) {
-      _chatController.clear();
-      _sendText(content);
-    } else {
-      await _requireCaptchaThenSend(content);
-    }
+    _chatController.clear();
+    _sendText(content);
   }
 
-  /// 弹验证码（图片可点击刷新），确认后带着验证码发送。
-  Future<void> _requireCaptchaThenSend(String content) async {
-    try {
-      final first = await _memoryService.captcha();
-      if (!mounted) return;
-      final result = await showDialog<({String key, String code})>(
-        context: context,
-        barrierDismissible: true,
-        builder: (_) =>
-            _CaptchaDialog(initial: first, loader: _memoryService.captcha),
-      );
-      if (result == null || result.code.isEmpty) {
-        _chatController.text = content; // 用户取消：还回输入框
-        return;
-      }
-      _chatController.clear();
-      _sendText(content, captchaKey: result.key, captchaCode: result.code);
-    } on ApiException catch (e) {
-      if (mounted) showAppMessage(context, e.message);
-      _chatController.text = content;
-    }
-  }
-
-  Future<void> _sendText(
-    String content, {
-    String? captchaKey,
-    String? captchaCode,
-  }) async {
+  Future<void> _sendText(String content) async {
     setState(() {
       _sending = true;
       _extras.add(_Extra.userText(content));
@@ -188,11 +169,8 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
       final reply = await _memoryService.chatSend(
         widget.memoryId,
         content,
-        captchaKey: captchaKey,
-        captchaCode: captchaCode,
         sealed: _sealed,
       );
-      await _tokenStore.markCaptchaFree(); // 成功 → 10 分钟免验证（对齐 Android）
       setState(() {
         _sending = false;
         _lastRecalls = reply.relatedMemories;
@@ -204,16 +182,7 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
         if (_extras.isNotEmpty && _extras.last.isUser) _extras.removeLast();
         _chatController.text = content; // 还回输入框
       });
-      if (e.code == 400 && e.message.contains('验证码')) {
-        // 验证码错误：清窗口、提示并重新弹窗（原内容重发）
-        await _tokenStore.clearCaptchaFree();
-        if (mounted) {
-          showAppMessage(context, e.message);
-          await _requireCaptchaThenSend(content);
-        }
-      } else if (mounted) {
-        showAppMessage(context, e.message);
-      }
+      if (mounted) showAppMessage(context, '${e.message}（内容已放回输入框）');
     }
   }
 
@@ -295,6 +264,17 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
     } on ApiException {
       // 静默：消息刷新失败不打断
     }
+  }
+
+  /// 点开 AI 召回的旧记忆；返回后刷新当前对话（期间可能又产生了消息）。
+  Future<void> _openRecalled(RecallItem item) async {
+    if (item.memoryId == widget.memoryId) return; // 就是当前这条，无需再开一层
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => MemoryDetailPage(memoryId: item.memoryId),
+      ),
+    );
+    if (mounted) _reloadMessages();
   }
 
   void _scrollChatToBottom() {
@@ -722,7 +702,7 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
                 style: Theme.of(context).textTheme.headlineSmall,
               ),
             ),
-            _PrivacyMenu(current: note.privacy, onChanged: _changePrivacy),
+            PrivacyMenu(current: note.privacy, onChanged: _changePrivacy),
           ],
         ),
         const SizedBox(height: AppSpacing.sm),
@@ -731,22 +711,36 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
           runSpacing: AppSpacing.xs,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            _MiniBadge(
+            MiniBadge(
               text: kindLabel(note.kind),
               color: AppColors.textSecondary,
             ),
-            _MiniBadge(
+            MiniBadge(
               text: statusLabel(note.status),
               color: statusColor(note.status),
             ),
             for (final e in note.emotionList)
-              _MiniBadge(text: e, color: emotionColor(e)),
+              MiniBadge(text: e, color: emotionColor(e)),
             Text(
               formatDateTime(note.finishTime ?? note.createTime),
               style: Theme.of(context).textTheme.labelSmall,
             ),
           ],
         ),
+        if (_articleId != null)
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.xs),
+            child: TextButton.icon(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) =>
+                      PublicArticleDetailPage(articleId: _articleId!),
+                ),
+              ),
+              icon: const Icon(Icons.open_in_new, size: 16),
+              label: const Text('查看公开文章'),
+            ),
+          ),
       ],
     );
   }
@@ -891,18 +885,18 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
             ),
           ),
         for (final m in messages)
-          _ChatBubble(message: m, jwt: jwt, sealedToken: sealedToken),
+          ChatBubble(message: m, jwt: jwt, sealedToken: sealedToken),
         // 本地乐观消息（刷新后并入服务端历史）
         for (final extra in _extras)
           if (extra.imgUrl != null)
-            _ChatBubble(
+            ChatBubble(
               message: const MemoryMessage(id: -1, msgType: 3),
               jwt: jwt,
               sealedToken: sealedToken,
               extraImgUrl: extra.imgUrl,
             )
           else
-            _ChatBubble(
+            ChatBubble(
               message: MemoryMessage(
                 id: -1,
                 msgType: extra.isUser ? 1 : 2,
@@ -913,13 +907,13 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
             ),
         // 打字中的 AI 气泡
         if (_typingFull != null)
-          _ChatBubble(
+          ChatBubble(
             message: MemoryMessage(id: -1, msgType: 2, content: _typed),
             jwt: jwt,
             sealedToken: sealedToken,
           )
         else if (_sending)
-          const _TypingBubble(),
+          const TypingBubble(),
         if (_lastRecalls?.isNotEmpty == true)
           Padding(
             padding: const EdgeInsets.only(
@@ -930,13 +924,17 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
               spacing: AppSpacing.xs,
               runSpacing: AppSpacing.xs,
               children: [
-                const _MiniBadge(text: '想起来了', color: AppColors.primaryStrong),
+                const MiniBadge(text: '想起来了', color: AppColors.primaryStrong),
                 for (final r in _lastRecalls!.take(3))
                   Tooltip(
                     message: r.snippet ?? '',
-                    child: _MiniBadge(
-                      text: r.title ?? '记忆#${r.memoryId}',
-                      color: AppColors.info,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(AppRadius.code),
+                      onTap: () => _openRecalled(r),
+                      child: MiniBadge(
+                        text: r.title ?? '记忆#${r.memoryId}',
+                        color: AppColors.info,
+                      ),
                     ),
                   ),
               ],
@@ -999,291 +997,8 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
   }
 }
 
-/// 「拾光正在输入…」指示气泡（网络在途时显示）。
-class _TypingBubble extends StatelessWidget {
-  const _TypingBubble();
 
-  @override
-  Widget build(BuildContext context) {
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: AppSpacing.sm),
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm,
-        ),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(AppRadius.card),
-          color: AppColors.elevated,
-          border: Border.all(color: AppColors.border),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const SizedBox(
-              width: 12,
-              height: 12,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            Text('拾光正在输入…', style: Theme.of(context).textTheme.bodySmall),
-          ],
-        ),
-      ),
-    );
-  }
-}
 
-/// 可刷新的验证码对话框（点击图片换一张，对齐 Android）。
-class _CaptchaDialog extends StatefulWidget {
-  const _CaptchaDialog({required this.initial, required this.loader});
 
-  final Captcha initial;
-  final Future<Captcha> Function() loader;
 
-  @override
-  State<_CaptchaDialog> createState() => _CaptchaDialogState();
-}
 
-class _CaptchaDialogState extends State<_CaptchaDialog> {
-  late Captcha _captcha;
-  bool _loading = false;
-  final _codeController = TextEditingController();
-
-  @override
-  void initState() {
-    super.initState();
-    _captcha = widget.initial;
-  }
-
-  @override
-  void dispose() {
-    _codeController.dispose();
-    super.dispose();
-  }
-
-  Future<void> _refresh() async {
-    if (_loading) return;
-    setState(() => _loading = true);
-    try {
-      final next = await widget.loader();
-      if (mounted) setState(() => _captcha = next);
-    } on ApiException {
-      // 刷新失败保留旧图
-    } finally {
-      if (mounted) setState(() => _loading = false);
-    }
-  }
-
-  void _confirm() {
-    final code = _codeController.text.trim();
-    if (code.isEmpty) {
-      showAppMessage(context, '请输入验证码');
-      return;
-    }
-    Navigator.pop(context, (key: _captcha.key, code: code));
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('输入验证码'),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          GestureDetector(
-            onTap: _refresh,
-            child: Container(
-              height: 48,
-              width: double.infinity,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(AppRadius.button),
-                border: Border.all(color: AppColors.border),
-                color: AppColors.surface,
-              ),
-              child: _loading
-                  ? const Center(
-                      child: SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      ),
-                    )
-                  // CaptchaUtil 返回完整 base64 data URL（原生平台 Image.network 不支持）
-                  : _captcha.image.startsWith('data:')
-                  ? Image.memory(
-                      base64Decode(
-                        _captcha.image.substring(
-                          _captcha.image.indexOf(',') + 1,
-                        ),
-                      ),
-                      fit: BoxFit.contain,
-                      errorBuilder: (_, _, _) => const Center(
-                        child: Icon(
-                          Icons.broken_image_outlined,
-                          size: 20,
-                          color: AppColors.textMuted,
-                        ),
-                      ),
-                    )
-                  : Image.network(
-                      _captcha.image,
-                      fit: BoxFit.contain,
-                      errorBuilder: (_, _, _) => const Center(
-                        child: Icon(
-                          Icons.broken_image_outlined,
-                          size: 20,
-                          color: AppColors.textMuted,
-                        ),
-                      ),
-                    ),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Text('点击图片可刷新验证码', style: Theme.of(context).textTheme.labelSmall),
-          const SizedBox(height: AppSpacing.md),
-          TextField(
-            controller: _codeController,
-            autofocus: true,
-            textCapitalization: TextCapitalization.characters,
-            decoration: const InputDecoration(hintText: '不区分大小写'),
-            onSubmitted: (_) => _confirm(),
-          ),
-        ],
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('取消'),
-        ),
-        ElevatedButton(onPressed: _confirm, child: const Text('确定')),
-      ],
-    );
-  }
-}
-
-class _PrivacyMenu extends StatelessWidget {
-  const _PrivacyMenu({required this.current, required this.onChanged});
-
-  final int current;
-  final void Function(int) onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return PopupMenuButton<int>(
-      initialValue: current,
-      tooltip: '隐私',
-      onSelected: onChanged,
-      icon: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(privacyIcon(current), size: 16, color: privacyColor(current)),
-          const SizedBox(width: 4),
-          Text(
-            privacyLabel(current),
-            style: TextStyle(fontSize: 13, color: privacyColor(current)),
-          ),
-          const Icon(Icons.expand_more, size: 16, color: AppColors.textMuted),
-        ],
-      ),
-      itemBuilder: (context) => const [
-        PopupMenuItem(value: 1, child: Text('私密 · 只有自己')),
-        PopupMenuItem(value: 0, child: Text('公开 · 会立即发布到博客')),
-        PopupMenuItem(value: 2, child: Text('封存 · 需要 PIN 解锁')),
-      ],
-    );
-  }
-}
-
-class _MiniBadge extends StatelessWidget {
-  const _MiniBadge({required this.text, required this.color});
-
-  final String text;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
-        vertical: 2,
-      ),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(AppRadius.code),
-        color: color.withValues(alpha: 0.12),
-        border: Border.all(color: color.withValues(alpha: 0.3)),
-      ),
-      child: Text(
-        text,
-        style: TextStyle(fontSize: 11, color: color, height: 1.4),
-      ),
-    );
-  }
-}
-
-class _ChatBubble extends StatelessWidget {
-  const _ChatBubble({
-    required this.message,
-    required this.jwt,
-    required this.sealedToken,
-    this.extraImgUrl,
-  });
-
-  final MemoryMessage message;
-  final String? jwt;
-  final String? sealedToken;
-
-  /// 乐观图片消息：上传响应里的 imgUrl（历史刷新后走 message.imgUrl）。
-  final String? extraImgUrl;
-
-  @override
-  Widget build(BuildContext context) {
-    final alignRight = message.isUser || message.isImage;
-    final imgUrl = extraImgUrl ?? message.imgUrl;
-    return Align(
-      alignment: alignRight ? Alignment.centerRight : Alignment.centerLeft,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: AppSpacing.sm),
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm,
-        ),
-        constraints: const BoxConstraints(maxWidth: 480),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(AppRadius.card),
-          color: alignRight ? AppColors.primarySoft : AppColors.elevated,
-          border: Border.all(
-            color: alignRight ? AppColors.primaryMedium : AppColors.border,
-          ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (message.isImage && imgUrl?.isNotEmpty == true)
-              ClipRRect(
-                borderRadius: BorderRadius.circular(AppRadius.button),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    maxWidth: 320,
-                    maxHeight: 240,
-                  ),
-                  child: AuthedImage(
-                    url: imgUrl!,
-                    token: jwt,
-                    sealedToken: sealedToken,
-                    fit: BoxFit.contain,
-                  ),
-                ),
-              )
-            else if (message.content?.isNotEmpty == true)
-              SelectableText(
-                message.content!,
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}

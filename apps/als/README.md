@@ -60,7 +60,7 @@ lib/
 4. **公开二次确认**：隐私设 0（公开）前必弹「会立即发布到博客公开列表」，与 Web 管理端一致。
 5. **念生迁移**：合法性只信每个想法自带的 `allowedTargets`（状态机表驱动），客户端不写死边；拖拽只允许拖入允许列，后端 409 时回弹并提示。
 6. **AI 降级可视**：`degraded=1` 显示警告条 + 原始文本，绝不当作失败空白；429 限流直接提示后端 message。
-7. **对话留白**：不自动追问；只发照片可存档（`chat/img`）；首次发送若后端要求验证码（业务 400），自动拉图形验证码弹窗重试。
+7. **对话留白**：不自动追问；只发照片可存档（`chat/img`）；文字发送直接请求，无需验证码。
 8. **两域隔离**：`presentation/shiguang` 与 `presentation/niansheng` 不互相引用，共享只放 `core` / `data` / `presentation/widgets`。
 
 ## 打包
@@ -92,7 +92,7 @@ flutter build apk --release --split-per-abi --dart-define=ALS_BASE_URL=https://a
 
 ```bash
 flutter analyze   # 0 issues
-flutter test      # 32 个用例：ApiClient 解包/401/403/sealed头/图片URL、模型解析、AuthState、壳/页面加载冒烟、公开记忆/文章读面
+flutter test      # 31 个用例：ApiClient 解包/401/403/sealed头/图片URL、模型解析、AuthState、壳/页面加载冒烟、公开记忆/文章读面、照片与对话流
 ```
 
 ## 已知边界
@@ -100,7 +100,7 @@ flutter test      # 32 个用例：ApiClient 解包/401/403/sealed头/图片URL�
 - Windows 原生构建需自装 Visual Studio 2022（含 "Desktop development with C++"）；Web 已构建验证。
 - 碎念「公开」开关在输入框上直接切换；设公开同样会立即投影到博客（输入时已可见提示）。
 - 碎念框左侧的照片按钮 = 照片记忆入口：选图 → 本地压缩（1600px/JPEG85，对齐 Android 参考）→ `POST /memory/create` → 直进对话页（聚焦输入框）。
-- 对话对齐原 Android ChatFragment（archive/android-memory）：验证码前置弹窗（图片可点击刷新）+ 10 分钟本地免验证窗口 + 打字机效果 + 「拾光正在输入…」+ 凝聚并发布一键。
+- 对话对齐原 Android ChatFragment（archive/android-memory）：打字机效果 + 「拾光正在输入…」+ 凝聚并发布一键。
 - 封存数量占位来自解锁后本人列表计数（后端无专用计数端点）。
 - 公开文章正文走轻量 HTML 渲染（标题/段落/列表/引用/代码/图片）；表格等复杂标签降级为纯文本，不引 WebView。
 - token 存 shared_preferences（桌面/Web 可接受）；Android/iOS 阶段必须换 `flutter_secure_storage`（M4）。

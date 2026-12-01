@@ -51,14 +51,6 @@ export function getMemoryDetail(memoryId) {
   })
 }
 
-/** 获取验证码（用于对话防护） */
-export function getMemoryCaptcha() {
-  return request({
-    url: '/memory/captcha',
-    method: 'get'
-  })
-}
-
 /** AI 开场白 */
 export function getMemoryOpening(memoryId) {
   return request({
@@ -131,7 +123,7 @@ export function condenseMemory(memoryId, customTitle) {
 
 /**
  * 文字对话
- * @param {object} payload ChatSendDto: { memoryId, content, captchaCode, captchaKey }
+ * @param {object} payload ChatSendDto: { memoryId, content }
  */
 export function chatSendMemory(payload) {
   return request({

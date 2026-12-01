@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/config/app_config.dart';
@@ -104,8 +104,9 @@ class _LoginPageState extends State<LoginPage> {
                         : const Text('登录'),
                   ),
                   const SizedBox(height: AppSpacing.xl),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Text('还没有账号？', style: Theme.of(context).textTheme.bodySmall),
                       TextButton(

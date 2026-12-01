@@ -279,13 +279,6 @@
         </div>
         <el-empty v-else description="开始和念念对话吧" :image-size="60" />
 
-        <!-- 验证码 -->
-        <div v-if="chatVisible" class="chat-captcha">
-          <img v-if="captchaImage" :src="captchaImage" class="captcha-img" alt="验证码" />
-          <el-input v-model="chatForm.captchaCode" placeholder="验证码" style="width: 110px" />
-          <el-button :icon="Refresh" circle @click="loadCaptcha" />
-        </div>
-
         <div class="chat-input-bar">
           <el-input v-model="chatForm.content" placeholder="输入消息，Enter 发送" @keyup.enter="handleChatSend" />
           <el-button type="primary" :loading="chatSending" @click="handleChatSend">发送</el-button>
@@ -333,13 +326,12 @@
 import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Search, Upload, Refresh } from '@element-plus/icons-vue'
+import { Search, Upload } from '@element-plus/icons-vue'
 import {
   getMemoryStat,
   getMemoryList,
   searchMemory,
   getMemoryDetail,
-  getMemoryCaptcha,
   getMemoryOpening,
   getMemoryPublishStatus,
   createMemory,
@@ -402,9 +394,8 @@ const emotionOptions = ref([])
 const currentDetail = ref(null)
 const openingText = ref('')
 const condenseForm = reactive({ memoryId: null, customTitle: '' })
-const chatForm = reactive({ memoryId: null, content: '', captchaCode: '', captchaKey: '' })
+const chatForm = reactive({ memoryId: null, content: '' })
 const chatHistory = ref([])
-const captchaImage = ref('')
 
 const queryParams = reactive({
   current: 1,
@@ -584,37 +575,16 @@ async function handleCondense() {
   }
 }
 
-// ============ 对话（含验证码） ============
-async function loadCaptcha() {
-  chatLoading.value = true
-  try {
-    // 后端返回 { key, image(dataURL) }
-    const res = await getMemoryCaptcha()
-    chatForm.captchaKey = res?.key || ''
-    captchaImage.value = res?.image || ''
-  } catch (e) {
-    captchaImage.value = ''
-  } finally {
-    chatLoading.value = false
-  }
-}
-
+// ============ 对话 ============
 function openChat(row) {
   chatVisible.value = true
   chatHistory.value = []
   chatForm.memoryId = row.id
   chatForm.content = ''
-  chatForm.captchaCode = ''
-  chatForm.captchaKey = ''
-  loadCaptcha()
 }
 
 async function handleChatSend() {
   if (!chatForm.content.trim()) return
-  if (!chatForm.captchaCode.trim()) {
-    ElMessage.warning('请先填写验证码')
-    return
-  }
   chatSending.value = true
   const question = chatForm.content.trim()
   chatHistory.value.push({ role: 'me', content: question })
@@ -623,13 +593,9 @@ async function handleChatSend() {
     // 后端返回 ChatReplyVo { reply, status, recalled, relatedMemories }
     const res = await chatSendMemory({
       memoryId: chatForm.memoryId,
-      content: question,
-      captchaCode: chatForm.captchaCode,
-      captchaKey: chatForm.captchaKey
+      content: question
     })
     chatHistory.value.push({ role: 'ai', content: res?.reply || '(无回复)' })
-    // 成功后刷新验证码（一次性）
-    loadCaptcha()
   } catch (e) {
     ElMessage.error(e?.message || '发送失败')
     chatHistory.value.pop()
@@ -1102,21 +1068,6 @@ onMounted(() => {
 
       &.me .chat-content {
         background: #ecf5ff;
-      }
-    }
-
-    .chat-captcha {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      margin-bottom: 12px;
-
-      .captcha-img {
-        width: 120px;
-        height: 40px;
-        border-radius: 4px;
-        border: 1px solid #dcdfe6;
-        object-fit: cover;
       }
     }
 

@@ -7,7 +7,7 @@ import 'package:als/presentation/shiguang/shiguang_home_page.dart';
 import 'package:als/state/auth_state.dart';
 import 'package:als/state/pin_state.dart';
 import 'package:file_selector_platform_interface/file_selector_platform_interface.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -68,7 +68,7 @@ class FakeFileSelector extends FileSelectorPlatform {
 
 /// 照片记忆与 AI 对话流（对齐 Android MainActivity / ChatFragment）：
 /// 1. 首页照片入口 → 上传创建 → 直进对话页（开场白可见）。
-/// 2. 对话发送 → 验证码前置弹窗 → 携码发送 → 打字机显现回复 → 记免验证窗口。
+/// 2. 对话发送 → 直接请求 → 打字机显现回复。
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -113,12 +113,6 @@ void main() {
       }
       if (path == '/api/memory/timeline') {
         return jsonResponse({'code': 200, 'message': 'ok', 'data': []});
-      }
-      if (path == '/api/memory/captcha') {
-        return jsonResponse({
-          'code': 200, 'message': 'ok',
-          'data': {'key': 'k1', 'image': 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='},
-        });
       }
       return jsonResponse({'code': 200, 'message': 'ok', 'data': null});
     });
@@ -168,8 +162,7 @@ void main() {
     expect(find.text('说点什么，或者只发一张照片…'), findsOneWidget);
   });
 
-  testWidgets('对话：验证码前置弹窗 → 携码发送 → 打字机显现回复', (tester) async {
-    final store = TokenStore();
+  testWidgets('对话：直接发送 → 打字机显现回复', (tester) async {
     var sendBody = <String, dynamic>{};
     await tester.pumpWidget(host(MockClient((request) async {
       final path = request.url.path;
@@ -193,12 +186,6 @@ void main() {
           'data': {'opening': '在呢。'},
         });
       }
-      if (path == '/api/memory/captcha') {
-        return jsonResponse({
-          'code': 200, 'message': 'ok',
-          'data': {'key': 'k1', 'image': 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='},
-        });
-      }
       if (path == '/api/memory/chat/send') {
         sendBody = jsonDecode(request.body) as Map<String, dynamic>;
         return jsonResponse({
@@ -216,75 +203,57 @@ void main() {
     }), MemoryDetailPage(memoryId: 5)));
     await tester.pumpAndSettle();
 
-    // 无免验证窗口：直接发送 → 先弹验证码
     await tester.enterText(find.byType(TextField).first, '今天有点累');
     await tester.tap(find.byIcon(Icons.send_outlined));
     await tester.pumpAndSettle();
-    expect(find.text('输入验证码'), findsOneWidget);
 
-    // 输入验证码并确认
-    await tester.enterText(find.widgetWithText(TextField, '不区分大小写'), 'ABCD');
-    await tester.tap(find.widgetWithText(ElevatedButton, '确定'));
-    await tester.pumpAndSettle();
-
-    // 请求携带验证码
+    // 请求直接发送，不再携带验证码
     expect(sendBody['memoryId'], 5);
-    expect(sendBody['captchaKey'], 'k1');
-    expect(sendBody['captchaCode'], 'ABCD');
+    expect(sendBody.containsKey('captchaKey'), isFalse);
+    expect(sendBody.containsKey('captchaCode'), isFalse);
     // 打字机结束后回复完整显现
     expect(find.text('嗯，先歇歇。'), findsOneWidget);
-    // 免验证窗口已记下
-    expect(await store.isCaptchaFree(), isTrue);
   });
 
-  testWidgets('免验证窗口内：直接发送不弹验证码', (tester) async {
+  testWidgets('封存记忆：首次加载即带 X-Sealed-Token', (tester) async {
+    String? sealedHeader;
     final store = TokenStore();
-    await store.markCaptchaFree();
-    var captchaCalled = false;
-    await tester.pumpWidget(host(MockClient((request) async {
-      final path = request.url.path;
-      if (path == '/api/memory/detail') {
-        return jsonResponse({
-          'code': 200, 'message': 'ok',
-          'data': {
-            'note': {'id': 5, 'kind': 1, 'status': 2, 'privacy': 1},
-            'messages': [],
-            'messageCount': 0,
-            'relatedMemories': [],
-          },
-        });
-      }
-      if (path == '/api/memory/insights') {
-        return jsonResponse({'code': 200, 'message': 'ok', 'data': []});
-      }
-      if (path == '/api/memory/ai/opening') {
-        return jsonResponse({
-          'code': 200, 'message': 'ok',
-          'data': {'opening': '在呢。'},
-        });
-      }
-      if (path == '/api/memory/captcha') {
-        captchaCalled = true;
-        return jsonResponse({
-          'code': 200, 'message': 'ok',
-          'data': {'key': 'k1', 'image': 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='},
-        });
-      }
-      if (path == '/api/memory/chat/send') {
-        return jsonResponse({
-          'code': 200, 'message': 'ok',
-          'data': {'reply': '好。', 'status': 2, 'relatedMemories': []},
-        });
-      }
-      return jsonResponse({'code': 200, 'message': 'ok', 'data': null});
-    }), MemoryDetailPage(memoryId: 5)));
+    await store.saveSealedToken('seal-abc');
+    final api = ApiClient(
+      store,
+      client: MockClient((request) async {
+        final path = request.url.path;
+        if (path == '/api/memory/detail') {
+          sealedHeader = request.headers['X-Sealed-Token'];
+          return jsonResponse({
+            'code': 200, 'message': 'ok',
+            'data': {
+              'note': {'id': 66, 'kind': 1, 'status': 2, 'privacy': 2},
+              'messages': [],
+              'messageCount': 0,
+              'relatedMemories': [],
+            },
+          });
+        }
+        if (path == '/api/memory/insights') {
+          return jsonResponse({'code': 200, 'message': 'ok', 'data': []});
+        }
+        return jsonResponse({'code': 200, 'message': 'ok', 'data': null});
+      }),
+    );
+    await tester.pumpWidget(MultiProvider(
+      providers: [
+        Provider<ApiClient>.value(value: api),
+        Provider<TokenStore>.value(value: store),
+        ChangeNotifierProvider<AuthState>.value(value: AuthState(api, store)..bootstrap()),
+        ChangeNotifierProvider<PinState>.value(value: PinState(api, store)),
+      ],
+      child: const MaterialApp(home: MemoryDetailPage(memoryId: 66)),
+    ));
     await tester.pumpAndSettle();
 
-    await tester.enterText(find.byType(TextField).first, '在吗');
-    await tester.tap(find.byIcon(Icons.send_outlined));
-    await tester.pumpAndSettle();
-
-    expect(captchaCalled, isFalse);
-    expect(find.text('好。'), findsOneWidget);
+    // 回归：详情未加载前无法判断 privacy，但必须先把解锁令牌带上，否则 403
+    expect(sealedHeader, 'seal-abc');
+    expect(find.text('（无标题）'), findsOneWidget);
   });
 }

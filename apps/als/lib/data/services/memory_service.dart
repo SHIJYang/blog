@@ -115,14 +115,12 @@ class MemoryService {
     return (m['opening'] ?? '').toString();
   }
 
-  /// POST /api/memory/chat/send。[captchaKey]/[captchaCode] 为空时若后端要求验证码会返回业务 400。
+  /// POST /api/memory/chat/send。
   Future<ChatReply> chatSend(int memoryId, String content,
-      {String? captchaKey, String? captchaCode, bool sealed = false}) async {
+      {bool sealed = false}) async {
     final data = await _client.post('/api/memory/chat/send', body: {
       'memoryId': memoryId,
       'content': content,
-      'captchaKey': ?captchaKey,
-      'captchaCode': ?captchaCode,
     }, sealed: sealed);
     return ChatReply.fromJson(data as Map<String, dynamic>);
   }
@@ -148,12 +146,6 @@ class MemoryService {
       if (customTitle != null && customTitle.isNotEmpty) 'customTitle': customTitle,
     }, sealed: sealed);
     return MemoryNote.fromJson(data as Map<String, dynamic>);
-  }
-
-  /// GET /api/memory/captcha。
-  Future<Captcha> captcha() async {
-    final data = await _client.get('/api/memory/captcha');
-    return Captcha.fromJson(data as Map<String, dynamic>);
   }
 
   // ---------------- 编辑 / 隐私 / 删除 ----------------

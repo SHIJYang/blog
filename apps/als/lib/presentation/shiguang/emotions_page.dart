@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/network/api_client.dart';
 import '../../core/network/api_exception.dart';
@@ -37,11 +37,13 @@ class _EmotionsPageState extends State<EmotionsPage> {
     });
     try {
       final stats = await _service.emotionStats();
+      if (!mounted) return;
       setState(() {
         _stats = stats;
         _loading = false;
       });
     } on ApiException catch (e) {
+      if (!mounted) return;
       setState(() {
         _error = e.message;
         _loading = false;

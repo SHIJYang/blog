@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/network/api_client.dart';
@@ -9,6 +9,7 @@ import '../../data/models/public_models.dart';
 import '../../data/services/public_service.dart';
 import '../../state/auth_state.dart';
 import '../widgets/states.dart';
+import 'memory_detail_page.dart';
 import 'widgets/authed_image.dart';
 import 'widgets/html_content.dart';
 
@@ -163,6 +164,22 @@ class _PublicArticleDetailPageState extends State<PublicArticleDetailPage> {
             style: Theme.of(context).textTheme.labelSmall,
           ),
         ),
+        // 反链：文章 → 原记忆（仅登录用户，读者进自己的拾光继续对话）
+        if (article.sourceMemoryId != null && token != null) ...[
+          const SizedBox(height: AppSpacing.md),
+          Center(
+            child: OutlinedButton.icon(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) =>
+                      MemoryDetailPage(memoryId: article.sourceMemoryId!),
+                ),
+              ),
+              icon: const Icon(Icons.chat_bubble_outline, size: 16),
+              label: const Text('回到原记忆'),
+            ),
+          ),
+        ],
         const SizedBox(height: AppSpacing.lg),
       ],
     );

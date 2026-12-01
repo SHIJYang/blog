@@ -7,7 +7,7 @@ import 'package:als/presentation/shiguang/on_this_day_page.dart';
 import 'package:als/presentation/shiguang/public_memories_page.dart';
 import 'package:als/state/auth_state.dart';
 import 'package:als/state/pin_state.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';

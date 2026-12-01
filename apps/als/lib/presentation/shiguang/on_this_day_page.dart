@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/network/api_client.dart';
 import '../../core/network/api_exception.dart';
@@ -6,6 +6,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/labels.dart';
 import '../../data/models/memory_models.dart';
 import '../../data/services/memory_service.dart';
+import '../../state/auth_state.dart';
 import 'memory_detail_page.dart';
 import 'widgets/memory_card.dart';
 import 'widgets/pin_gate.dart';
@@ -41,11 +42,13 @@ class _OnThisDayPageState extends State<OnThisDayPage> {
     });
     try {
       final items = await _service.onThisDay(date: _date);
+      if (!mounted) return;
       setState(() {
         _items = items;
         _loading = false;
       });
     } on ApiException catch (e) {
+      if (!mounted) return;
       setState(() {
         _error = e.message;
         _loading = false;
@@ -106,12 +109,13 @@ class _OnThisDayPageState extends State<OnThisDayPage> {
     if (_items.isEmpty) {
       return const EmptyState(message: '那些年的今天，风平浪静。', icon: Icons.event_available_outlined);
     }
+    final token = context.read<AuthState>().token;
     return ListView.builder(
       padding: const EdgeInsets.all(AppSpacing.md),
       itemCount: _items.length,
       itemBuilder: (context, i) => Padding(
         padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-        child: MemoryCard(item: _items[i], onTap: () => _open(_items[i])),
+        child: MemoryCard(item: _items[i], token: token, onTap: () => _open(_items[i])),
       ),
     );
   }

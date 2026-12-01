@@ -37,7 +37,6 @@ import {
   verifyPin,
 } from '@/server/services/memory/pin'
 import { getPublishedArticleId, publishMemory } from '@/server/services/memory/projection'
-import { generateCaptcha, verifyCaptchaForUser } from '@/server/services/memory/captcha'
 import { assertAiRateLimit } from '@/server/services/memory/rate-limit'
 import { scheduleAutoCondense } from '@/server/services/memory/auto-condense'
 import {
@@ -196,8 +195,6 @@ export async function GET(request: Request, { params }: RouteContext) {
             user.role === 'ADMIN',
           ),
         )
-      case 'captcha':
-        return ok(generateCaptcha())
       case 'ai': {
         if (segments[1] !== 'opening') throw new AppError(404, '接口不存在')
         const memoryId = requiredInt(url.searchParams.get('memoryId'), 'memoryId')
@@ -213,8 +210,6 @@ export async function GET(request: Request, { params }: RouteContext) {
 const chatSchema = z.object({
   memoryId: z.number().int().positive('记忆ID不能为空'),
   content: z.string().trim().min(1, '消息内容不能为空'),
-  captchaKey: z.string().optional(),
-  captchaCode: z.string().optional(),
 })
 
 const condenseSchema = z.object({
@@ -266,7 +261,6 @@ export async function POST(request: Request, { params }: RouteContext) {
         if (segments[1] === 'send') {
           const body = await parseJsonBody(request, chatSchema)
           assertAiRateLimit(user.id)
-          verifyCaptchaForUser(user.id, body.captchaKey, body.captchaCode)
           return ok(await chatWithMemory(user, body.memoryId, body.content, request))
         }
         if (segments[1] === 'img') {

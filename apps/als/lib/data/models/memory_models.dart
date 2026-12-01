@@ -338,16 +338,3 @@ class SealToken {
         expiresIn: asInt(j['expiresIn']) ?? 300,
       );
 }
-
-/// 图形验证码（后端 captcha：key + data URL 图片）。
-class Captcha {
-  const Captcha({required this.key, required this.image});
-
-  final String key;
-  final String image;
-
-  static Captcha fromJson(Map<String, dynamic> j) => Captcha(
-        key: asStr(j['key']) ?? '',
-        image: asStr(j['image']) ?? '',
-      );
-}

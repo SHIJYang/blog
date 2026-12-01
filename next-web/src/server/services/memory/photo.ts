@@ -23,6 +23,31 @@ function uploadRoot() {
   )
 }
 
+/**
+ * 兼容旧 Java 后端的照片目录。
+ * 迁移前的受控照片落在 backend/uploads/memory（相对 Java 进程 cwd），
+ * DB 里的相对路径与新目录一致，读取时按顺序回退即可恢复历史照片。
+ * 可用 MEMORY_LEGACY_UPLOAD_DIRS 覆盖（多个目录用系统路径分隔符隔开）。
+ */
+function legacyUploadRoots(): string[] {
+  const configured = process.env.MEMORY_LEGACY_UPLOAD_DIRS?.trim()
+  if (configured) {
+    return configured
+      .split(path.delimiter)
+      .map((dir) => dir.trim())
+      .filter(Boolean)
+      .map((dir) => path.resolve(/*turbopackIgnore: true*/ dir))
+  }
+  return [path.resolve(/*turbopackIgnore: true*/ process.cwd(), '..', 'backend', 'uploads', 'memory')]
+}
+
+/** 拼接并校验目标路径，禁止越出给定根目录。 */
+function resolveInside(root: string, relative: string) {
+  const target = path.resolve(/*turbopackIgnore: true*/ root, relative)
+  if (!target.startsWith(root + path.sep)) throw new AppError(403, '非法照片路径')
+  return target
+}
+
 function extensionOf(name: string) {
   const index = name.lastIndexOf('.')
   return index === -1 ? '' : name.slice(index + 1).toLowerCase()
@@ -103,17 +128,16 @@ export async function readMemoryPhotoBytes(photo: MemoryPhotoRow | null | undefi
     throw new AppError(400, '该照片是历史公网图，无需经此接口读取')
   }
 
-  const root = uploadRoot()
-  const target = path.resolve(/*turbopackIgnore: true*/ root, photo.url)
-  if (!target.startsWith(root + path.sep)) {
-    throw new AppError(403, '非法照片路径')
+  // 新目录优先，再回退旧 Java 后端目录（迁移期历史照片）
+  for (const root of [uploadRoot(), ...legacyUploadRoots()]) {
+    const target = resolveInside(root, photo.url)
+    try {
+      return await readFile(target)
+    } catch {
+      // 该目录没有文件，继续尝试下一个
+    }
   }
-
-  try {
-    return await readFile(target)
-  } catch {
-    throw new AppError(404, '照片文件不存在')
-  }
+  throw new AppError(404, '照片文件不存在')
 }
 
 /** 供多模态 AI 使用：data URL（模型可直读，无需公网可访问） */

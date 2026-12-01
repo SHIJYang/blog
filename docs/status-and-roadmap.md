@@ -24,7 +24,7 @@
 | 旧库数据迁移 | ✅ | MySQL 8.0.40 → Supabase PG，见 §4 |
 | 后端 CORS（M0） | ✅ 2026-11-01 | `SecurityConfig.corsConfigurationSource` + `app.cors.allowed-origin-patterns`；预检/真实 POST/非白名单拒绝/`X-Sealed-Token` 头均 curl 实测 |
 | Flutter M0 地基 | ✅ 2026-11-01 | `apps/als`：壳/主题/登录注册/TokenStore/ApiClient（401 自动登出、403 只提示）；19 测试全绿 |
-| Flutter M1 拾光 | ✅ 2026-11-01 | 时光轴/碎念快输（Enter 落地）/**照片记忆**（选图→压缩→上传→直进对话）/详情对话（打字机·输入中指示·验证码免验证窗口·凝聚并发布）/编辑/隐私/闪光点/那年今日/情绪/公开广场/我的(PIN) |
+| Flutter M1 拾光 | ✅ 2026-11-01 | 时光轴/碎念快输（Enter 落地）/**照片记忆**（选图→压缩→上传→直进对话）/详情对话（打字机·输入中指示·凝聚并发布）/编辑/隐私/闪光点/那年今日/情绪/公开广场/我的(PIN) |
 | Flutter M2 念生 | ✅ 2026-11-01 | 六列看板（宽横窄纵）/allowedTargets 限定的拖拽迁移/详情(迁移·历史·AI 分析质疑·degraded 可视) |
 | Flutter M3 | 🚧 部分完成 | 公开内容闭环（公开广场双 Tab / 公开记忆详情 / 公开文章阅读 / 发布后直达）已落地；情绪粒子、离线缓存、合并页未开工 |
 | Android 打包 | ✅ 2026-11-01 | `app-release.apk`（minSdk 24 / targetSdk 36，applicationId com.example.als）；Gradle/Aliyun 镜像与 kotlin.incremental 适配见 apps/als/README 打包一节 |
@@ -200,7 +200,7 @@ apps/als/
 |---|---|
 | 时光轴（年月分组）+ 那年今日 | 接口契约对齐 `MemoryQueryService`；碎念即时入轴（后端创建即 finishTime） |
 | 碎念快速输入（<3 秒落地） | 单输入框 + Enter 直发 + 私密/公开切换 |
-| 记忆详情：对话（验证码）/ 凝聚 / 编辑 / 废弃 | 验证码走"先直发、400 再弹"流程；召回提示展示 relatedMemories |
+| 记忆详情：对话 / 凝聚 / 编辑 / 废弃 | 对话无验证码；召回提示展示 relatedMemories |
 | 隐私切换 + PIN 门 + 封存占位 | 公开二次确认弹窗；封存前检查 hasPin；pin/status 带解锁头判定 unlocked |
 | 照片鉴权加载 + 情绪分布 | AuthedImage 统一拼 token；情绪条形图 |
 | 公开记忆浏览（只读） | 免登录可看；分页加载更多 |

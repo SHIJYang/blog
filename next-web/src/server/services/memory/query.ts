@@ -458,7 +458,7 @@ export async function emotionStats(user: AuthUser, targetUserId?: number | null)
     .map(([emotion, count]) => ({ emotion, count }))
 }
 
-/** 时光轴：按 finish_time 年月聚合 */
+/** 时光轴：按 finish_time 年月聚合；未完成的记忆用 create_time 兜底，废弃的不展示 */
 export async function memoryTimeline(
   user: AuthUser,
   request: Request,
@@ -467,20 +467,28 @@ export async function memoryTimeline(
 ) {
   const db = getDb()
   const conditions = await visibilityConditions(user, null, request)
-  conditions.push(isNotNull(memoryNote.finishTime))
-  if (year) conditions.push(sql`EXTRACT(YEAR FROM ${memoryNote.finishTime}) = ${year}`)
-  if (month) conditions.push(sql`EXTRACT(MONTH FROM ${memoryNote.finishTime}) = ${month}`)
+  conditions.push(ne(memoryNote.status, NOTE_STATUS.ABANDONED))
+  if (year) {
+    conditions.push(
+      sql`EXTRACT(YEAR FROM COALESCE(${memoryNote.finishTime}, ${memoryNote.createTime})) = ${year}`,
+    )
+  }
+  if (month) {
+    conditions.push(
+      sql`EXTRACT(MONTH FROM COALESCE(${memoryNote.finishTime}, ${memoryNote.createTime})) = ${month}`,
+    )
+  }
 
   const notes = await db
     .select()
     .from(memoryNote)
     .where(and(...conditions))
-    .orderBy(desc(memoryNote.finishTime))
+    .orderBy(desc(sql`COALESCE(${memoryNote.finishTime}, ${memoryNote.createTime})`))
 
   const grouped = new Map<string, MemoryNoteRow[]>()
   for (const note of notes) {
-    if (!note.finishTime) continue
-    const date = note.finishTime
+    const date = note.finishTime ?? note.createTime
+    if (!date) continue
     const key = `${date.getFullYear()}-${date.getMonth() + 1}`
     const list = grouped.get(key) ?? []
     list.push(note)
@@ -511,6 +519,7 @@ export async function memoriesOnThisDay(user: AuthUser, request: Request, date?:
 
   const db = getDb()
   const conditions = await visibilityConditions(user, null, request)
+  conditions.push(ne(memoryNote.status, NOTE_STATUS.ABANDONED))
   conditions.push(isNotNull(memoryNote.finishTime))
   conditions.push(sql`EXTRACT(MONTH FROM ${memoryNote.finishTime}) = ${target.getMonth() + 1}`)
   conditions.push(sql`EXTRACT(DAY FROM ${memoryNote.finishTime}) = ${target.getDate()}`)

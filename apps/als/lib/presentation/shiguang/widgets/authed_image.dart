@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../core/network/api_client.dart';
 import '../../../core/theme/app_theme.dart';
@@ -16,6 +16,8 @@ class AuthedImage extends StatelessWidget {
     this.fit = BoxFit.cover,
     this.width,
     this.height,
+    this.cacheWidth,
+    this.cacheHeight,
   });
 
   final String url;
@@ -24,6 +26,10 @@ class AuthedImage extends StatelessWidget {
   final BoxFit fit;
   final double? width;
   final double? height;
+
+  /// 解码尺寸上限（逻辑像素）。列表缩略图传入可显著降低大图解码的内存占用。
+  final int? cacheWidth;
+  final int? cacheHeight;
 
   @override
   Widget build(BuildContext context) {
@@ -37,8 +43,13 @@ class AuthedImage extends StatelessWidget {
       width: width,
       height: height,
       fit: fit,
+      cacheWidth: cacheWidth,
+      cacheHeight: cacheHeight,
       // 跨源加载失败 / 404 / 403 时占位，不让整卡崩掉
       errorBuilder: (_, _, _) => _placeholder(),
+      // 加载中先给浅色占位，避免整片空白跳动
+      loadingBuilder: (context, child, progress) =>
+          progress == null ? child : _placeholder(),
       frameBuilder: (context, child, frame, wasSync) {
         if (wasSync) return child;
         return AnimatedOpacity(

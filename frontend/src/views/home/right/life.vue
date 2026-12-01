@@ -8,7 +8,7 @@
   子组件（src/components/memory/）：
     MemoryUploader      上传照片创建记忆
     MemoryListPanel     小念记得列表 + 搜索 + 每条操作按钮
-    ChatConversation    与选中记忆对话（文字/图片/验证码）
+    ChatConversation    与选中记忆对话（文字/图片）
     MemoryEditDialog    编辑记忆（标题/情绪/正文）
     MemoryPrivacyDialog 隐私设置
 -->

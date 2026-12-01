@@ -366,23 +366,28 @@ public class MemoryQueryService {
 
     /**
      * 时光轴：按 finish_time 的年月聚合（封存默认不出现，解锁后才出现）。
+     * <p>
+     * 已废弃（status=4）的记忆不再出现在时光轴；仍在对话中（没有 finish_time）的
+     * 记忆用 create_time 兜底归组，保证刚上传、还没凝聚的记忆也能从时光轴点回详情。
      */
     public List<Map<String, Object>> timeline(Long currentUserId, Integer year, Integer month) {
         LambdaQueryWrapper<MemoryNote> wrapper = new LambdaQueryWrapper<MemoryNote>()
-                .isNotNull(MemoryNote::getFinishTime)
-                .orderByDesc(MemoryNote::getFinishTime);
+                .ne(MemoryNote::getStatus, MemoryNote.STATUS_ABANDONED);
         visibilityService.applyVisibility(wrapper, currentUserId, null);
         if (year != null) {
-            wrapper.apply("EXTRACT(YEAR FROM finish_time) = {0}", year);
+            wrapper.apply("EXTRACT(YEAR FROM COALESCE(finish_time, create_time)) = {0}", year);
         }
         if (month != null) {
-            wrapper.apply("EXTRACT(MONTH FROM finish_time) = {0}", month);
+            wrapper.apply("EXTRACT(MONTH FROM COALESCE(finish_time, create_time)) = {0}", month);
         }
-        List<MemoryNote> notes = memoryNoteMapper.selectList(wrapper);
+        List<MemoryNote> notes = memoryNoteMapper.selectList(wrapper).stream()
+                .filter(n -> timelineTime(n) != null)
+                .sorted(Comparator.comparing(MemoryQueryService::timelineTime).reversed())
+                .toList();
 
         Map<String, List<MemoryListVo>> grouped = new LinkedHashMap<>();
         for (MemoryNote n : notes) {
-            YearMonth ym = YearMonth.from(n.getFinishTime());
+            YearMonth ym = YearMonth.from(timelineTime(n));
             grouped.computeIfAbsent(ym.toString(), k -> new ArrayList<>())
                     .add(toListVo(n, 0L, null));
         }
@@ -399,10 +404,16 @@ public class MemoryQueryService {
         return result;
     }
 
-    /** 「那年今日」：按月-日匹配，跨年份 */
+    /** 时光轴时间：已成念用 finish_time，进行中用 create_time 兜底。 */
+    private static LocalDateTime timelineTime(MemoryNote note) {
+        return note.getFinishTime() != null ? note.getFinishTime() : note.getCreateTime();
+    }
+
+    /** 「那年今日」：按月-日匹配，跨年份（已废弃的记忆不参与回顾） */
     public List<MemoryListVo> onThisDay(Long currentUserId, LocalDate day) {
         LocalDate target = day != null ? day : LocalDate.now();
         LambdaQueryWrapper<MemoryNote> wrapper = new LambdaQueryWrapper<MemoryNote>()
+                .ne(MemoryNote::getStatus, MemoryNote.STATUS_ABANDONED)
                 .isNotNull(MemoryNote::getFinishTime)
                 .apply("EXTRACT(MONTH FROM finish_time) = {0}", target.getMonthValue())
                 .apply("EXTRACT(DAY FROM finish_time) = {0}", target.getDayOfMonth())

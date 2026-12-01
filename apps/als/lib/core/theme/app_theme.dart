@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 /// 颜色 token —— 对齐 docs/design/theme.md（纸金 · 浅色唯一模式）。

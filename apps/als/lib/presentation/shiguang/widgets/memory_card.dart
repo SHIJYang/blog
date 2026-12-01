@@ -1,22 +1,20 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/labels.dart';
 import '../../../data/models/memory_models.dart';
-import '../../../state/auth_state.dart';
 import 'authed_image.dart';
-import 'package:provider/provider.dart';
 
 /// 记忆 / 碎念卡片（列表、时光轴、那年今日共用）。
 class MemoryCard extends StatelessWidget {
-  const MemoryCard({super.key, required this.item, this.onTap});
+  const MemoryCard({super.key, required this.item, this.token, this.onTap});
 
   final MemoryListItem item;
+  final String? token;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final auth = context.watch<AuthState>();
     final hasCover = (item.coverThumb?.isNotEmpty ?? false) || (item.coverPhoto?.isNotEmpty ?? false);
 
     return Card(
@@ -37,8 +35,9 @@ class MemoryCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(AppRadius.button),
                     child: AuthedImage(
                       url: (item.coverThumb?.isNotEmpty ?? false) ? item.coverThumb! : item.coverPhoto!,
-                      token: auth.token,
+                      token: token,
                       fit: BoxFit.cover,
+                      cacheWidth: 112,
                     ),
                   ),
                 ),
@@ -62,6 +61,13 @@ class MemoryCard extends StatelessWidget {
                           text: privacyLabel(item.privacy),
                           color: privacyColor(item.privacy),
                           icon: privacyIcon(item.privacy),
+                        ),
+                        const SizedBox(width: 2),
+                        // 显式进入提示：点开是对话，不是静态详情
+                        const Icon(
+                          Icons.chevron_right,
+                          size: 18,
+                          color: AppColors.textMuted,
                         ),
                       ],
                     ),
