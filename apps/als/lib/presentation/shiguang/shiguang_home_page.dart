@@ -9,8 +9,10 @@ import '../../core/utils/image_compress.dart';
 import '../../core/utils/image_pick.dart';
 import '../../core/utils/feedback.dart';
 import '../../core/utils/labels.dart';
+import '../../data/models/almanac_models.dart';
 import '../../data/models/json.dart';
 import '../../data/models/memory_models.dart';
+import '../../data/services/almanac_service.dart';
 import '../../data/services/memory_service.dart';
 import '../../state/auth_state.dart';
 import 'memory_detail_page.dart';
@@ -18,6 +20,7 @@ import 'memory_search_page.dart';
 import 'on_this_day_page.dart';
 import 'public_square_page.dart';
 import 'emotions_page.dart';
+import 'widgets/almanac_card.dart';
 import 'widgets/memory_card.dart';
 import 'widgets/pin_gate.dart';
 import '../widgets/states.dart';
@@ -32,18 +35,47 @@ class ShiguangHomePage extends StatefulWidget {
 
 class _ShiguangHomePageState extends State<ShiguangHomePage> {
   late final ShiguangState _state;
+  late final AlmanacService _almanacService;
+
+  AlmanacDay? _almanac;
+  bool _almanacLoading = false;
+  String? _almanacError;
 
   @override
   void initState() {
     super.initState();
     _state = ShiguangState(context.read<ApiClient>());
     _state.refreshAll();
+    _almanacService = AlmanacService();
+    _loadAlmanac();
   }
 
   @override
   void dispose() {
+    _almanacService.dispose();
     _state.dispose();
     super.dispose();
+  }
+
+  /// 今日历：默认吃当天缓存，force=true 才重新请求（重试按钮）。
+  Future<void> _loadAlmanac({bool force = false}) async {
+    if (_almanacLoading) return;
+    setState(() {
+      _almanacLoading = true;
+      _almanacError = null;
+    });
+    try {
+      final day = force
+          ? await _almanacService.refresh()
+          : await _almanacService.today();
+      if (!mounted) return;
+      setState(() => _almanac = day);
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() => _almanacError = e.message);
+    } finally {
+      if (mounted) setState(() => _almanacLoading = false);
+    }
   }
 
   /// 照片记忆：选图（手机端可拍照）→ 压缩 → 上传创建 → 直进对话页（对齐 Android MainActivity 流程）。
@@ -157,7 +189,9 @@ class _ShiguangHomePageState extends State<ShiguangHomePage> {
             ],
           ),
           body: RefreshIndicator(
-            onRefresh: () => _state.refreshAll(),
+            onRefresh: () async {
+              await Future.wait([_state.refreshAll(), _loadAlmanac()]);
+            },
             child: Center(
               child: ConstrainedBox(
                 constraints: BoxConstraints(
@@ -195,7 +229,14 @@ class _ShiguangHomePageState extends State<ShiguangHomePage> {
           ),
           sliver: SliverList(
             delegate: SliverChildListDelegate([
-              _GreetingHeader(stat: _state.stat, sealedCount: _state.sealedCount),
+              AlmanacCard(
+                loading: _almanacLoading,
+                day: _almanac,
+                error: _almanacError,
+                onRetry: () => _loadAlmanac(force: true),
+                stat: _state.stat,
+                sealedCount: _state.sealedCount,
+              ),
               const SizedBox(height: AppSpacing.lg),
               FragmentComposer(state: _state, onPhoto: _pickPhoto),
               const SizedBox(height: AppSpacing.xl),
@@ -258,20 +299,15 @@ class _HomeSkeleton extends StatelessWidget {
         AppSpacing.xxxl,
       ),
       children: [
-        const _SkeletonBar(width: 96, height: 10),
-        const SizedBox(height: AppSpacing.sm),
-        const _SkeletonBar(width: 240, height: 24),
-        const SizedBox(height: AppSpacing.md),
-        const Wrap(
-          spacing: AppSpacing.sm,
-          runSpacing: AppSpacing.sm,
-          children: [
-            _SkeletonPill(width: 84),
-            _SkeletonPill(width: 76),
-            _SkeletonPill(width: 92),
-          ],
+        Container(
+          height: 150,
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(AppRadius.card),
+            border: Border.all(color: AppColors.border),
+          ),
         ),
-        const SizedBox(height: AppSpacing.xl),
+        const SizedBox(height: AppSpacing.lg),
         Container(
           height: 92,
           decoration: BoxDecoration(
@@ -352,25 +388,6 @@ class _SkeletonBar extends StatelessWidget {
   }
 }
 
-class _SkeletonPill extends StatelessWidget {
-  const _SkeletonPill({required this.width});
-
-  final double width;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: width,
-      height: 30,
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.border),
-      ),
-    );
-  }
-}
-
 /// 溢出菜单项（图标 + 文字）。
 class _MenuRow extends StatelessWidget {
   const _MenuRow({required this.icon, required this.label});
@@ -386,133 +403,6 @@ class _MenuRow extends StatelessWidget {
         const SizedBox(width: AppSpacing.sm),
         Text(label),
       ],
-    );
-  }
-}
-
-class _GreetingHeader extends StatelessWidget {
-  const _GreetingHeader({required this.stat, required this.sealedCount});
-
-  final MemoryStat? stat;
-  final int? sealedCount;
-
-  static const _weekdays = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
-
-  static String _greeting(int hour) {
-    if (hour < 5) return '夜深了';
-    if (hour < 11) return '早上好';
-    if (hour < 14) return '中午好';
-    if (hour < 18) return '下午好';
-    return '晚上好';
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final now = DateTime.now();
-    final s = stat;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          '${now.month} 月 ${now.day} 日 · ${_weekdays[now.weekday - 1]}',
-          style: AppFonts.mono(
-            size: 11,
-            color: AppColors.textMuted,
-            letterSpacing: 1.2,
-          ),
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        Text(
-          '${_greeting(now.hour)}，今天也值得被记住。',
-          style: AppFonts.serif(26, weight: FontWeight.w600, height: 1.35),
-        ),
-        if (s != null) ...[
-          const SizedBox(height: AppSpacing.md),
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
-            children: [
-              _StatChip(
-                icon: Icons.local_fire_department_outlined,
-                label: '连续 ${s.continueDays} 天',
-                highlight: true,
-              ),
-              _StatChip(
-                icon: Icons.auto_stories_outlined,
-                label: '共 ${s.totalMemory} 条',
-              ),
-              if (s.chattingCount > 0)
-                _StatChip(
-                  icon: Icons.forum_outlined,
-                  label: '${s.chattingCount} 条对话中',
-                ),
-              if (sealedCount != null && sealedCount! > 0)
-                _StatChip(
-                  icon: Icons.lock_outline,
-                  label: '$sealedCount 条已封存',
-                ),
-            ],
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-class _StatChip extends StatelessWidget {
-  const _StatChip({
-    required this.icon,
-    required this.label,
-    this.highlight = false,
-  });
-
-  final IconData icon;
-  final String label;
-  final bool highlight;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.sm,
-      ),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        gradient: highlight ? AppColors.brandButton : null,
-        color: highlight ? null : AppColors.surface,
-        border: Border.all(
-          color: highlight ? Colors.transparent : AppColors.border,
-        ),
-        boxShadow: highlight
-            ? [
-                BoxShadow(
-                  color: AppColors.primary.withValues(alpha: 0.18),
-                  blurRadius: 10,
-                  offset: const Offset(0, 3),
-                ),
-              ]
-            : null,
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            icon,
-            size: 14,
-            color: highlight ? Colors.white : AppColors.primaryStrong,
-          ),
-          const SizedBox(width: AppSpacing.xs),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 12.5,
-              color: highlight ? Colors.white : AppColors.textSecondary,
-              fontWeight: highlight ? FontWeight.w600 : FontWeight.w400,
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

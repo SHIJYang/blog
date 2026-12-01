@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:als/core/network/api_client.dart';
 import 'package:als/core/storage/token_store.dart';
+import 'package:als/core/theme/app_theme.dart';
+import 'package:als/core/utils/article_markdown.dart';
 import 'package:als/data/models/public_models.dart';
 import 'package:als/presentation/shiguang/public_article_detail_page.dart';
 import 'package:als/presentation/shiguang/public_articles_page.dart';
@@ -150,5 +152,41 @@ void main() {
     expect(article.views, 0);
     expect(article.categories, isEmpty);
     expect(article.tags, isEmpty);
+  });
+
+  testWidgets('HtmlContent：标题 / 代码块 / 任务列表 / 表格 / 引用可渲染', (tester) async {
+    const markdown = '''
+# 标题
+
+```dart
+void main() {}
+```
+
+- [x] 已完成
+- 未完成
+
+| 项目 | 状态 |
+| --- | --- |
+| 首页 | 完成 |
+
+> 引用一句
+''';
+    await tester.pumpWidget(MaterialApp(
+      theme: AppTheme.light,
+      home: Scaffold(
+        body: SingleChildScrollView(
+          child: HtmlContent(html: articleContentToHtml(markdown)),
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.textContaining('标题', findRichText: true), findsWidgets);
+    expect(find.text('DART'), findsOneWidget);
+    expect(find.byIcon(Icons.check_box), findsOneWidget);
+    expect(find.text('·'), findsWidgets);
+    expect(find.byType(Table), findsOneWidget);
+    expect(find.textContaining('引用一句', findRichText: true), findsWidgets);
   });
 }

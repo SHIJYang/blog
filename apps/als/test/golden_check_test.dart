@@ -101,6 +101,33 @@ void main() {
   });
 
   testWidgets('golden: 拾光首页（登录后）', (tester) async {
+    // 预置当天万年历缓存：测试环境无外网，否则卡片只能渲染错误态
+    final now = DateTime.now();
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'als.almanac.${now.year}-${now.month}-${now.day}': jsonEncode({
+        'code': 200,
+        'ynian': '2026',
+        'yyue': '10',
+        'yri': '12',
+        'nyue': '九月',
+        'nri': '廿二',
+        'ganzhinian': '丙午年',
+        'ganzhiyue': '戊戌月',
+        'ganzhiri': '己卯日',
+        'xingqi': '星期一',
+        'yi': '祭祀|祈福|会友',
+        'ji': '动土|开仓',
+        'jieri': '',
+        'shengxiao': '马',
+        'xingzuo': '天秤座',
+        'riwuxing': '城墙土',
+        'xingxiu': '室宿',
+        'liuyao': '赤口',
+        'xiangchong': '冲鸡煞西',
+        'jieqi': '寒露',
+        'jieqimsg': '寒露 第5天（距下一个节气“霜降”，还有10天）',
+      }),
+    });
     await tester.binding.setSurfaceSize(const Size(1080, 2160));
     await tester.pumpWidget(host(fullMock(), loggedIn: true));
     await tester.pumpAndSettle();

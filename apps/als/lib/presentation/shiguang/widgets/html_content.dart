@@ -74,30 +74,45 @@ class HtmlContent extends StatelessWidget {
           'h3' => 18.0,
           _ => 16.0,
         };
+        final style = AppFonts.serif(
+          size,
+          weight: FontWeight.w600,
+          color: AppColors.textPrimary,
+          height: 1.35,
+        );
+        // 一级 / 二级标题加金色下划线，形成编辑部式的章节层级
+        final accent = switch (name) {
+          'h1' => 44.0,
+          'h2' => 28.0,
+          _ => 0.0,
+        };
         return [
           Padding(
-            padding: const EdgeInsets.only(
-              top: AppSpacing.lg,
-              bottom: AppSpacing.sm,
+            padding: EdgeInsets.only(
+              top: name == 'h1' ? AppSpacing.xl : AppSpacing.lg,
+              bottom: accent > 0 ? AppSpacing.sm : AppSpacing.xs,
             ),
-            child: SelectableText.rich(
-              TextSpan(
-                style: AppFonts.serif(
-                  size,
-                  weight: FontWeight.w600,
-                  color: AppColors.textPrimary,
-                  height: 1.4,
-                ),
-                children: _inlineSpans(
-                  node.nodes,
-                  AppFonts.serif(
-                    size,
-                    weight: FontWeight.w600,
-                    color: AppColors.textPrimary,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SelectableText.rich(
+                  TextSpan(
+                    style: style,
+                    children: _inlineSpans(node.nodes, style, context),
                   ),
-                  context,
                 ),
-              ),
+                if (accent > 0) ...[
+                  const SizedBox(height: 6),
+                  Container(
+                    width: accent,
+                    height: 2,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(2),
+                      gradient: AppColors.brandText,
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
         ];
@@ -121,54 +136,22 @@ class HtmlContent extends StatelessWidget {
         ];
       case 'ul':
       case 'ol':
-        final ordered = name == 'ol';
-        final items = node.children.where((e) => e.localName == 'li').toList();
-        return [
-          Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.md),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (var i = 0; i < items.length; i++)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        SizedBox(
-                          width: 26,
-                          child: Text(
-                            ordered ? '${i + 1}.' : '·',
-                            style: theme.textTheme.bodySmall,
-                          ),
-                        ),
-                        Expanded(
-                          child: SelectableText.rich(
-                            TextSpan(
-                              style: theme.textTheme.bodyLarge,
-                              children: _inlineSpans(
-                                items[i].nodes,
-                                theme.textTheme.bodyLarge ?? const TextStyle(),
-                                context,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ];
+        return [_buildList(node, context, ordered: name == 'ol')];
       case 'blockquote':
         return [
           Container(
             margin: const EdgeInsets.only(bottom: AppSpacing.md),
-            padding: const EdgeInsets.only(left: AppSpacing.md),
-            decoration: const BoxDecoration(
-              border: Border(
-                left: BorderSide(color: AppColors.primaryMedium, width: 3),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.sm,
+              AppSpacing.md,
+              0,
+            ),
+            decoration: BoxDecoration(
+              color: AppColors.primarySoft.withValues(alpha: 0.45),
+              borderRadius: BorderRadius.circular(AppRadius.button),
+              border: const Border(
+                left: BorderSide(color: AppColors.primary, width: 3),
               ),
             ),
             child: Column(
@@ -180,21 +163,63 @@ class HtmlContent extends StatelessWidget {
       case 'pre':
         final code = node.text.trimRight();
         if (code.isEmpty) return const [];
+        final language = _codeLanguage(node);
         return [
           Container(
             margin: const EdgeInsets.only(bottom: AppSpacing.md),
-            padding: const EdgeInsets.all(AppSpacing.md),
+            clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
               color: AppColors.surface,
               borderRadius: BorderRadius.circular(AppRadius.button),
               border: Border.all(color: AppColors.borderSubtle),
             ),
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: SelectableText(
-                code,
-                style: AppFonts.mono(size: 13, color: AppColors.textPrimary),
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (language.isNotEmpty)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
+                      vertical: 6,
+                    ),
+                    decoration: const BoxDecoration(
+                      border: Border(
+                        bottom: BorderSide(color: AppColors.borderSubtle),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.code,
+                          size: 13,
+                          color: AppColors.textMuted,
+                        ),
+                        const SizedBox(width: AppSpacing.xs),
+                        Text(
+                          language.toUpperCase(),
+                          style: AppFonts.mono(
+                            size: 10,
+                            color: AppColors.textMuted,
+                            letterSpacing: 1,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                Padding(
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: SelectableText(
+                      code,
+                      style: AppFonts.mono(
+                        size: 13,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ];
@@ -212,7 +237,7 @@ class HtmlContent extends StatelessWidget {
             child: ClipRRect(
               borderRadius: BorderRadius.circular(AppRadius.button),
               child: Table(
-                border: TableBorder.all(color: AppColors.borderSubtle),
+                border: TableBorder.all(color: AppColors.border),
                 defaultVerticalAlignment: TableCellVerticalAlignment.top,
                 children: [
                   for (final row in rows)
@@ -220,17 +245,20 @@ class HtmlContent extends StatelessWidget {
                       children: [
                         for (var i = 0; i < cols; i++)
                           if (i < row.children.length)
-                            Padding(
+                            Container(
+                              color: row.children[i].localName == 'th'
+                                  ? AppColors.primarySoft
+                                  : null,
                               padding: const EdgeInsets.symmetric(
                                 horizontal: AppSpacing.sm,
-                                vertical: AppSpacing.xs,
+                                vertical: AppSpacing.sm,
                               ),
                               child: SelectableText.rich(
                                 TextSpan(
                                   style: row.children[i].localName == 'th'
                                       ? tableText.copyWith(
                                           fontWeight: FontWeight.w600,
-                                          color: AppColors.textPrimary,
+                                          color: AppColors.primaryStrong,
                                         )
                                       : tableText,
                                   children: _inlineSpans(
@@ -264,6 +292,19 @@ class HtmlContent extends StatelessWidget {
           ..._buildBlocks(node.nodes, context),
           ..._images(node, context),
         ];
+      case 'figcaption':
+        final caption = node.text.trim();
+        if (caption.isEmpty) return const [];
+        return [
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.md),
+            child: Text(
+              caption,
+              textAlign: TextAlign.center,
+              style: AppFonts.mono(size: 11, color: AppColors.textMuted),
+            ),
+          ),
+        ];
       default:
         // 未知容器（div / section / table 等）：继续往下拆。
         final nested = _buildBlocks(node.nodes, context);
@@ -279,23 +320,150 @@ class HtmlContent extends StatelessWidget {
     }
   }
 
+  /// 列表：支持嵌套与 `- [x]` 任务列表。
+  Widget _buildList(
+    dom.Element list,
+    BuildContext context, {
+    required bool ordered,
+    int depth = 0,
+  }) {
+    final theme = Theme.of(context);
+    final bodyStyle = theme.textTheme.bodyLarge ?? const TextStyle();
+    final items = list.children.where((e) => e.localName == 'li').toList();
+    return Padding(
+      padding: EdgeInsets.only(
+        left: depth == 0 ? 0 : AppSpacing.md,
+        bottom: depth == 0 ? AppSpacing.md : 0,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (var i = 0; i < items.length; i++)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(
+                    width: 26,
+                    child: _buildMarker(
+                      items[i],
+                      context,
+                      ordered: ordered,
+                      index: i,
+                    ),
+                  ),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SelectableText.rich(
+                          TextSpan(
+                            style: bodyStyle,
+                            children: _inlineSpans(
+                              items[i].nodes
+                                  .where(
+                                    (n) =>
+                                        !(n is dom.Element &&
+                                            (n.localName == 'ul' ||
+                                                n.localName == 'ol')),
+                                  )
+                                  .toList(),
+                              bodyStyle,
+                              context,
+                            ),
+                          ),
+                        ),
+                        for (final nested in items[i].children.where(
+                          (e) => e.localName == 'ul' || e.localName == 'ol',
+                        ))
+                          Padding(
+                            padding: const EdgeInsets.only(top: AppSpacing.xs),
+                            child: _buildList(
+                              nested,
+                              context,
+                              ordered: nested.localName == 'ol',
+                              depth: depth + 1,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMarker(
+    dom.Element item,
+    BuildContext context, {
+    required bool ordered,
+    required int index,
+  }) {
+    final checkbox = item.querySelector('input[type="checkbox"]');
+    if (checkbox != null) {
+      final checked = checkbox.attributes.containsKey('checked');
+      return Icon(
+        checked ? Icons.check_box : Icons.check_box_outline_blank,
+        size: 16,
+        color: checked ? AppColors.primary : AppColors.textMuted,
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.only(top: 2),
+      child: Text(
+        ordered ? '${index + 1}.' : '·',
+        style: Theme.of(context).textTheme.bodySmall,
+      ),
+    );
+  }
+
+  /// 代码块语言：`<pre><code class="language-dart">` → dart。
+  static String _codeLanguage(dom.Element pre) {
+    final className = pre.querySelector('code')?.attributes['class'] ?? '';
+    final match = RegExp(r'language-([\w+#.-]+)').firstMatch(className);
+    return match?.group(1) ?? '';
+  }
+
   /// 段落内嵌图片：作为独立块跟在文字后面。
   List<Widget> _images(dom.Element element, BuildContext context) {
     final images = <Widget>[];
     for (final img in element.querySelectorAll('img')) {
       final src = img.attributes['src']?.trim();
       if (src == null || src.isEmpty) continue;
+      final caption =
+          (img.attributes['alt'] ?? img.attributes['title'] ?? '').trim();
       images.add(
         Padding(
           padding: const EdgeInsets.only(bottom: AppSpacing.md),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(AppRadius.card),
-            child: AuthedImage(
-              url: src,
-              token: token,
-              width: double.infinity,
-              fit: BoxFit.cover,
-            ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(AppRadius.card),
+                child: AuthedImage(
+                  url: src,
+                  token: token,
+                  width: double.infinity,
+                  fit: BoxFit.cover,
+                ),
+              ),
+              if (caption.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.xs),
+                  child: Text(
+                    caption,
+                    textAlign: TextAlign.center,
+                    style: AppFonts.mono(
+                      size: 11,
+                      color: AppColors.textMuted,
+                    ),
+                  ),
+                ),
+            ],
           ),
         ),
       );
@@ -332,6 +500,16 @@ class HtmlContent extends StatelessWidget {
           fontFamily: 'monospace',
           fontSize: (base.fontSize ?? 15) - 2,
           color: AppColors.primaryStrong,
+          backgroundColor: AppColors.surface,
+        ),
+        'mark' => base.copyWith(
+          backgroundColor: AppColors.primarySoft,
+          color: AppColors.primaryStrong,
+        ),
+        'kbd' => base.copyWith(
+          fontFamily: 'monospace',
+          fontSize: (base.fontSize ?? 15) - 2,
+          color: AppColors.textPrimary,
           backgroundColor: AppColors.surface,
         ),
         'a' => base.copyWith(
