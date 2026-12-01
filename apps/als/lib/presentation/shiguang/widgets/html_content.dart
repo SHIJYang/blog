@@ -198,6 +198,58 @@ class HtmlContent extends StatelessWidget {
             ),
           ),
         ];
+      case 'table':
+        final rows = node.querySelectorAll('tr');
+        if (rows.isEmpty) return const [];
+        var cols = 0;
+        for (final row in rows) {
+          if (row.children.length > cols) cols = row.children.length;
+        }
+        final tableText = theme.textTheme.bodyMedium ?? const TextStyle();
+        return [
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.md),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(AppRadius.button),
+              child: Table(
+                border: TableBorder.all(color: AppColors.borderSubtle),
+                defaultVerticalAlignment: TableCellVerticalAlignment.top,
+                children: [
+                  for (final row in rows)
+                    TableRow(
+                      children: [
+                        for (var i = 0; i < cols; i++)
+                          if (i < row.children.length)
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppSpacing.sm,
+                                vertical: AppSpacing.xs,
+                              ),
+                              child: SelectableText.rich(
+                                TextSpan(
+                                  style: row.children[i].localName == 'th'
+                                      ? tableText.copyWith(
+                                          fontWeight: FontWeight.w600,
+                                          color: AppColors.textPrimary,
+                                        )
+                                      : tableText,
+                                  children: _inlineSpans(
+                                    row.children[i].nodes,
+                                    tableText,
+                                    context,
+                                  ),
+                                ),
+                              ),
+                            )
+                          else
+                            const SizedBox.shrink(),
+                      ],
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ];
       case 'hr':
         return const [
           Padding(
@@ -273,6 +325,9 @@ class HtmlContent extends StatelessWidget {
       final childStyle = switch (node.localName) {
         'strong' || 'b' => base.copyWith(fontWeight: FontWeight.w700),
         'em' || 'i' => base.copyWith(fontStyle: FontStyle.italic),
+        'del' || 's' || 'strike' => base.copyWith(
+          decoration: TextDecoration.lineThrough,
+        ),
         'code' => base.copyWith(
           fontFamily: 'monospace',
           fontSize: (base.fontSize ?? 15) - 2,

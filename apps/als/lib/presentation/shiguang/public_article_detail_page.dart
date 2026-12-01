@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../core/network/api_client.dart';
 import '../../core/network/api_exception.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/article_markdown.dart';
 import '../../core/utils/labels.dart';
 import '../../data/models/public_models.dart';
 import '../../data/services/public_service.dart';
@@ -156,7 +157,7 @@ class _PublicArticleDetailPageState extends State<PublicArticleDetailPage> {
             style: Theme.of(context).textTheme.bodyLarge,
           )
         else
-          HtmlContent(html: content, token: token),
+          HtmlContent(html: articleContentToHtml(content), token: token),
         const SizedBox(height: AppSpacing.xxl),
         Center(
           child: Text(
