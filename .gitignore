@@ -32,12 +32,23 @@ apps/addtoblog/linux/flutter/ephemeral/
 apps/addtoblog/macos/Flutter/ephemeral/
 
 # ========== Flutter（apps/als 念生） ==========
+apps/als/.dart_tool/
+apps/als/.flutter-plugins
+apps/als/.flutter-plugins-dependencies
 apps/als/build/
 apps/als/android/build/
 apps/als/android/.gradle/
+apps/als/android/.kotlin/
 apps/als/android/local.properties
+apps/als/ios/Pods/
+apps/als/ios/Flutter/.last_build_id
+apps/als/windows/flutter/ephemeral/
+apps/als/linux/flutter/ephemeral/
+apps/als/macos/Flutter/ephemeral/
 apps/als/test/failures/
+apps/als/test/goldens/
 *.apk
+*.aab
 
 # ========== 存档的旧 Android（archive/android-memory） ==========
 archive/android-memory/memory/.gradle/
