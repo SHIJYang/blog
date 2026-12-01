@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart';
 
 import '../models/api_result.dart';
 
@@ -47,6 +49,51 @@ class ApiClient {
       return ApiResult.failure('请求超时，请检查网络后重试');
     } catch (e) {
       return ApiResult.failure('网络请求失败：$e');
+    }
+  }
+
+  /// 上传文件（multipart/form-data）。
+  ///
+  /// 只带一个文件字段，不手动设置 Content-Type：由 http 自己生成 boundary，
+  /// 否则会破坏 multipart 的解析。
+  Future<ApiResult<T>> postMultipart<T>(
+    String path, {
+    required String fieldName,
+    required Uint8List bytes,
+    required String fileName,
+    MediaType? contentType,
+    Map<String, String> query = const {},
+    Map<String, String> fields = const {},
+    T Function(dynamic)? fromData,
+  }) async {
+    try {
+      var uri = Uri.parse('$baseUrl$path');
+      if (query.isNotEmpty) {
+        uri = uri.replace(
+          queryParameters: {...uri.queryParameters, ...query},
+        );
+      }
+      final request = http.MultipartRequest('POST', uri);
+      if (hasToken) {
+        request.headers['Authorization'] = 'Bearer $_token';
+      }
+      request.fields.addAll(fields);
+      request.files.add(
+        http.MultipartFile.fromBytes(
+          fieldName,
+          bytes,
+          filename: fileName,
+          contentType: contentType,
+        ),
+      );
+
+      final streamed = await request.send().timeout(timeout);
+      final resp = await http.Response.fromStream(streamed).timeout(timeout);
+      return _decode<T>(resp, fromData);
+    } on TimeoutException {
+      return ApiResult.failure('上传超时，请检查网络后重试');
+    } catch (e) {
+      return ApiResult.failure('上传失败：$e');
     }
   }
 

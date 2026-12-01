@@ -15,19 +15,17 @@ class AccountChip extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     final name = username?.trim();
-
-    if (name == null || name.isEmpty) {
-      return Text(
-        '未登录',
-        style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
-      );
-    }
+    // 已登录但拿不到用户名时退化成「已登录」，
+    // 不能因为缺名字就把「退出登录」藏起来（否则用户只能等 token 过期）。
+    final label = (name != null && name.isNotEmpty) ? name : '已登录';
 
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          name,
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style: text.bodyMedium?.copyWith(
             fontSize: 13,
             fontWeight: FontWeight.w500,

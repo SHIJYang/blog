@@ -13,6 +13,7 @@ class LoginPanel extends StatefulWidget {
     this.initialUsername,
     this.rememberMe = true,
     this.onRememberChanged,
+    this.onDismissError,
   });
 
   final bool busy;
@@ -20,6 +21,7 @@ class LoginPanel extends StatefulWidget {
   final String? initialUsername;
   final bool rememberMe;
   final ValueChanged<bool>? onRememberChanged;
+  final VoidCallback? onDismissError;
   final void Function(String username, String password) onSubmit;
 
   @override
@@ -73,6 +75,13 @@ class _LoginPanelState extends State<LoginPanel> {
 
     setState(() => _localError = null);
     widget.onSubmit(username, password);
+  }
+
+  void _dismissError() {
+    if (_localError != null) {
+      setState(() => _localError = null);
+    }
+    widget.onDismissError?.call();
   }
 
   @override
@@ -130,7 +139,7 @@ class _LoginPanelState extends State<LoginPanel> {
             ),
             if (errorText != null && errorText.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.md),
-              ErrorBanner(message: errorText),
+              ErrorBanner(message: errorText, onDismiss: _dismissError),
             ],
             const SizedBox(height: AppSpacing.lg),
             FilledButton(

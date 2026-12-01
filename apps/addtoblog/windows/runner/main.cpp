@@ -33,7 +33,8 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
 
   FlutterWindow window(project);
   Win32Window::Point origin(10, 10);
-  Win32Window::Size size(1200, 820);
+  // Start compact; the Dart side resizes the window per upload stage.
+  Win32Window::Size size(380, 240);
   if (!window.Create(L"Markdown \u53d1\u5e03\u5668", origin, size)) {
     return EXIT_FAILURE;
   }

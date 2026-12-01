@@ -27,20 +27,32 @@ class AuthRepository {
     final result = await _service.login(username, password);
     final session = result.data;
 
+    // 业务码 200 却没有会话（例如后端返回空 data）不能当成功，
+    // 否则界面只会显示“操作成功”却停在登录页。
+    if (result.isSuccess && session == null) {
+      return ApiResult.failure('登录失败：响应里没有会话信息');
+    }
+
     if (result.isSuccess && session != null) {
       _session = session;
       _service.applySession(session);
-      await _store.saveLastUsername(session.username ?? username);
-      if (remember) {
-        await _store.saveSession(
-          SavedAuthSession(
-            token: session.token,
-            username: session.username,
-            role: session.role,
-          ),
-        );
-      } else {
-        await _store.clearSession();
+      // 本地存储写失败（磁盘/权限问题）不该让这次登录失败，
+      // 只是下次启动需要重新登录。
+      try {
+        await _store.saveLastUsername(session.username ?? username);
+        if (remember) {
+          await _store.saveSession(
+            SavedAuthSession(
+              token: session.token,
+              username: session.username,
+              role: session.role,
+            ),
+          );
+        } else {
+          await _store.clearSession();
+        }
+      } catch (_) {
+        // 忽略本地持久化异常。
       }
     }
     return result;

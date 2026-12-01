@@ -37,6 +37,15 @@ class SuccessPanel extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
               ),
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                '也可以直接拖入下一篇 Markdown',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: scheme.onSurfaceVariant.withValues(alpha: 0.8),
+                ),
+              ),
               const SizedBox(height: AppSpacing.xl),
               Wrap(
                 alignment: WrapAlignment.center,

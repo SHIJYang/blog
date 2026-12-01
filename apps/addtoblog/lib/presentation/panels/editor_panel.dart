@@ -1,8 +1,10 @@
+import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/theme/app_tokens.dart';
 import '../../domain/entities/article.dart';
+import '../components/cover_image_field.dart';
 import '../components/error_banner.dart';
 import '../components/preview_pane.dart';
 
@@ -25,6 +27,12 @@ class EditorPanel extends StatefulWidget {
     required this.onPublish,
     required this.onCancel,
     this.fileName,
+    this.coverImageUrl,
+    this.coverFileName,
+    this.uploadingCover = false,
+    this.onPickCover,
+    this.onCoverDropped,
+    this.onClearCover,
     this.error,
     this.onDismissError,
   });
@@ -42,6 +50,14 @@ class EditorPanel extends StatefulWidget {
   final ValueChanged<ArticleStatus> onStatusChanged;
   final ValueChanged<bool> onAllowCommentChanged;
   final VoidCallback? onDismissError;
+
+  /// 封面图：已上传地址（预览用绝对地址）、本地文件名、上传中状态。
+  final String? coverImageUrl;
+  final String? coverFileName;
+  final bool uploadingCover;
+  final VoidCallback? onPickCover;
+  final ValueChanged<List<DropItem>>? onCoverDropped;
+  final VoidCallback? onClearCover;
 
   @override
   State<EditorPanel> createState() => _EditorPanelState();
@@ -157,6 +173,19 @@ class _FormBody extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
+          if (panel.onPickCover != null && panel.onCoverDropped != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+              child: CoverImageField(
+                imageUrl: panel.coverImageUrl,
+                fileName: panel.coverFileName,
+                uploading: panel.uploadingCover,
+                enabled: !submitting,
+                onPick: panel.onPickCover!,
+                onFilesDropped: panel.onCoverDropped!,
+                onClear: panel.onClearCover ?? () {},
+              ),
+            ),
           SegmentedButton<ArticleStatus>(
             segments: const [
               ButtonSegment(value: ArticleStatus.published, label: Text('公开')),
