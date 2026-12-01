@@ -51,7 +51,7 @@ class _Splash extends StatelessWidget {
           children: [
             const Icon(Icons.auto_awesome, size: 36, color: AppColors.primary),
             const SizedBox(height: AppSpacing.md),
-            Text('拾光', style: AppFonts.serif(28, weight: FontWeight.w600)),
+            Text('念生', style: AppFonts.serif(28, weight: FontWeight.w600)),
           ],
         ),
       ),

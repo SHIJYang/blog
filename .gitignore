@@ -31,6 +31,14 @@ apps/addtoblog/windows/flutter/ephemeral/
 apps/addtoblog/linux/flutter/ephemeral/
 apps/addtoblog/macos/Flutter/ephemeral/
 
+# ========== Flutter（apps/als 念生） ==========
+apps/als/build/
+apps/als/android/build/
+apps/als/android/.gradle/
+apps/als/android/local.properties
+apps/als/test/failures/
+*.apk
+
 # ========== 存档的旧 Android（archive/android-memory） ==========
 archive/android-memory/memory/.gradle/
 archive/android-memory/memory/build/
@@ -51,6 +59,7 @@ backend/src/main/resources/application-local.yml
 # ========== 本地工作区（WorkBuddy 记忆/缓存，不共享） ==========
 .workbuddy/
 .trae
+.trae-html-share-packages/
 
 # ========== OS / IDE ==========
 .DS_Store

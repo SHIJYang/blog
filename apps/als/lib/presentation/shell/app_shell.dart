@@ -94,7 +94,7 @@ class _BrandMark extends StatelessWidget {
       children: [
         const Icon(Icons.auto_awesome, color: AppColors.primary, size: 26),
         const SizedBox(height: AppSpacing.sm),
-        Text('拾光', style: AppFonts.serif(17, weight: FontWeight.w600, color: AppColors.textPrimary)),
+        Text('念生', style: AppFonts.serif(17, weight: FontWeight.w600, color: AppColors.textPrimary)),
       ],
     );
   }

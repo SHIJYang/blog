@@ -3,7 +3,7 @@
          所有请求都会 SocketException（2026-11-01 手机实测踩坑） -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="als"
+        android:label="念生"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

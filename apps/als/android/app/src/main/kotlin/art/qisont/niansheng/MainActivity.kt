@@ -1,4 +1,4 @@
-package com.example.als
+package art.qisont.niansheng
 
 import io.flutter.embedding.android.FlutterActivity
 

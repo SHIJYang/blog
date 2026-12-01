@@ -57,7 +57,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(LoginPage), findsOneWidget);
-    expect(find.text('拾光'), findsOneWidget);
+    expect(find.text('念生'), findsOneWidget);
 
     // 直接点登录：表单校验拦住，不发请求
     await tester.tap(find.widgetWithText(ElevatedButton, '登录'));
@@ -108,7 +108,10 @@ void main() {
 
     // 壳：拾光首页（空态文案）+ 三个导航项
     expect(find.textContaining('还没有记忆。'), findsOneWidget);
-    expect(find.text('念生'), findsOneWidget);
+    expect(
+      find.descendant(of: find.byType(NavigationBar), matching: find.text('念生')),
+      findsOneWidget,
+    );
     expect(find.text('我的'), findsOneWidget);
 
     Future<void> goTab(String label) async {

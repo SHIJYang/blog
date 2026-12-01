@@ -18,5 +18,5 @@ class AppConfig {
   static const Duration receiveTimeout = Duration(seconds: 60);
 
   /// 应用展示名。
-  static const String appName = '拾光';
+  static const String appName = '念生';
 }
