@@ -1,11 +1,13 @@
-# Blog · 三端单仓
+# Blog · 单仓多端
 
-个人内容系统，一个仓库、一条 `main`、三端共存：
+个人内容系统，一个仓库、一条 `main`、多端共存：博客（公开创作）＋ 拾光（私密生活记录）＋ 念生（想法状态机）。
 
 | 目录 | 是什么 | 技术栈 | 状态 |
 |---|---|---|---|
 | `frontend/` | **公开创作端**（博客前台 + 管理后台） | Vue 3.5 · Vite 8 · Element Plus · Pinia | 在跑 |
-| `backend/` | **统一底座**（博客 + 拾光 + 念生 同一个 Spring Boot） | Java 21 · Spring Boot 4.0.6 · MyBatis-Plus · PostgreSQL 17 | 在跑（本地 PG / 生产 Supabase PG） |
+| `backend/` | **统一底座**（博客 + 拾光 + 念生 同一个 Spring Boot 服务） | Java 21 · Spring Boot 4.0.6 · MyBatis-Plus · PostgreSQL 17 | 在跑（本地 PG / 生产 Supabase PG） |
+| `next-web/` | **新后端实验**（Route Handlers 重写，接口契约与旧后端一致） | Next.js 16.4 · TypeScript 5 · Drizzle ORM · zod | 并行演进，未替换旧后端 |
+| `apps/als/` | **拾光 / 念生 客户端**（单 App 双域，Android + Web + Windows） | Flutter | M0~M2 完成，M3 部分 |
 | `apps/addtoblog/` | **Markdown 发布器**（桌面端，拖文件发博客） | Flutter | 可用，独立演进 |
 | `archive/android-memory/` | 旧 Android 客户端（已下线，仅存档参考） | Kotlin + ViewBinding | **只读，不改** |
 
@@ -15,6 +17,7 @@ docs/                        架构与调研文档（先看这里）
 ├── upgrade-research-report.md        升级调研与实施方案（决策 D1~D16、风险、路线）
 ├── product/shiguang-product-spec.md  拾光碎念产品定位（原 frontend/kaifa.txt）
 ├── design/linear-style.md            视觉风格约定（原 frontend/DESIGN_LINEAR.md）
+├── design/theme.md · insight-flow.md 主题令牌 / 闪光点流程
 └── legacy/                           历史产物（旧 OpenAPI 快照、MySQL 16 表基线）
 ```
 
@@ -50,8 +53,10 @@ docs/                        架构与调研文档（先看这里）
 
 ## 本地启动
 
+依赖产物（`node_modules`、`.next`、`dist`、`build`、`.dart_tool`）不入库，首次运行先自行安装。
+
 ```bash
-# 1) 后端（需 JDK 21；连接与密钥统一在 application.yml，Flyway 启动时建表）
+# 1) 后端（需 JDK 21；连接与密钥在 application.yml，Flyway 启动时建表）
 cd backend
 # IDEA 里运行 BlogApplication（默认 8080，直连 Supabase PG17）
 # 想改用本地库：docker compose up -d，并把 datasource.url 换成 jdbc:postgresql://localhost:5432/blog
@@ -61,56 +66,18 @@ cd frontend
 npm install
 npm run dev
 
-# 3) 发布器（可选）
-cd apps/addtoblog
-flutter pub get && flutter run -d windows
+# 3) 新后端实验（可选，需 next-web/.env.local 提供 DATABASE_URL / JWT_SECRET）
+cd next-web
+npm install
+npm run dev
+
+# 4) 客户端 / 发布器（可选，需 Flutter SDK）
+cd apps/als && flutter pub get && flutter run -d windows   # 或 -d chrome / Android
+cd apps/addtoblog && flutter pub get && flutter run -d windows
 ```
 
-数据库结构只有一处真源：`backend/src/main/resources/db/migration/V1__baseline.sql`（25 表）。
-**不要手改库结构**——所有变更写成 `V2__xxx.sql`，由 Flyway 推进。
+## 仓库约定
 
----
-
-## 部署（仅前端）
-
-服务器上的自动发布脚本在 `scripts/deploy-sjy.sh`，随仓库版本管理——改了脚本不用再手工 scp 到服务器，
-下次部署会用它自己的新版（脚本会把自己复制到 `/var/lib/deploy-sjy/` 再执行，避免被 `git reset` 覆盖）。
-
-```bash
-# 服务器上首次放置（之后随仓库自动更新）
-mkdir -p /www/git/blog/scripts
-curl -fsSL https://raw.githubusercontent.com/SHIJYang/blog/main/scripts/deploy-sjy.sh \
-     -o /www/git/blog/scripts/deploy-sjy.sh
-
-# 计划任务里
-bash /www/git/blog/scripts/deploy-sjy.sh
-```
-
-它按 `frontend/` 子树的 hash 判断是否需要重建，所以**改后端或文档不会触发前端重新构建**。
-后端上线不归这个脚本管。细节见脚本头部注释（`--help` 可看参数）。
-
-## 分支约定
-
-- **`main` 是唯一开发分支**，前后端同树，一次提交可同时改接口和页面。
-- 功能开发开短命分支（`feat/xxx`），合回 `main` 后删除。
-- 历史分支 `backend` / `flutter` / `memory` **已并入 `main`，保留只作历史查询**，不再向其提交。
-
-> 为什么合并：见 `docs/upgrade-research-report.md` §2.4。简版——分离时旧 OpenAPI 快照已漂了 22 个端点没人发现，而合并实测只需处理 19 处 `modify/delete` 冲突。
-
----
-
-## 还没做完（按顺序）
-
-1. **`pom.xml` 加依赖**（唯一需要你手工确认的一步，我在此环境无法编译验证）：
-   `spring-boot-starter-jdbc`、`org.postgresql:postgresql`、`flyway-core`、`flyway-database-postgresql`、`com.pgvector:pgvector`，并把 `application.yml` 驱动换成 `org.postgresql.Driver`。
-2. **数据回填**：MySQL 现有 4 用户 / 18 文章 / 38 记忆 / 50 消息 / 89 闪光点 → PG，向量重算（脚本放 `tools/migrate/`）。
-3. **隐私拦截器**：MyBatis 层统一注入 `privacy <> 2`，业务代码禁止手写该条件。
-4. 其余排期见报告 §9。
-
----
-
-## 已知问题（先记着，别踩）
-
-- 3 处前端硬编码 `sk-` 密钥（`AiEditor.vue`、`agnesImage.vue`、`agnesVideo.vue`）——**需轮换**，且已进 Git 历史。
-- `memory_emotion.count` 每次归并会累加，情绪分布图数字虚高（V1 已删该列、改实时聚合，但**历史数据需清洗**）。
-- 归档 Android 代码里 `build.gradle.kts` 有明文 keystore 口令，**随目录作废，勿再使用**。
+- 产物与依赖一律不入库，根目录 `.gitignore` 是唯一忽略清单（子目录不再各自维护规则）；本地密钥（`.env.local`、`application-local*.yml`、签名文件）**绝不提交**。
+- `main` 是唯一主干；`next-web/` 与 `backend/` 并存期间，任何接口改动需双向同步，契约以 `docs/legacy/api-2026-08.openapi.json` 为基线。
+- `archive/` 只读；改历史代码请开分支，不要就地改存档。

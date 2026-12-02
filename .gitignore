@@ -1,78 +1,126 @@
-# Blog 项目根目录 .gitignore
-# 单仓三端：frontend/（Vue 公开端）· backend/（Spring Boot 统一底座）· apps/addtoblog/（Flutter 发布器）
-# archive/ 为已下线代码存档，只读不改
+# Blog 单仓多端 · 唯一 .gitignore（各子目录不再单独维护）
+# frontend/（Vue 公开端）· backend/（Spring Boot 底座）· next-web/（Next 后端实验）
+# apps/als（拾光/念生 客户端）· apps/addtoblog（Flutter 发布器）· archive/（只读存档）
+# 规则不带前导斜杠即对任意层级生效，故下方尽量用通配一并覆盖各端。
 
 # ========== 无关目录 ==========
 Geeker-Admin/
 koi-ui/
 tt/
+/memory/
 
-# ========== Node / 前端 ==========
+# ========== 依赖 / 构建产物（全端通用） ==========
 node_modules/
-frontend/node_modules/
-frontend/dist/
-frontend/dist-tmp/
+.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+.next/
+out/
+dist/
+dist-ssr/
+dist-tmp/
+build/
+target/
+coverage/
 *.tsbuildinfo
+next-web/next-env.d.ts
+*.timestamp-*-*.mjs
+.eslintcache
+.vercel
 
 # ========== Java / 后端 ==========
-backend/target/
-backend/**/*.class
+*.class
 backend/**/*.jar
+*.war
+backend/target/
 
-# ========== Flutter（apps/addtoblog） ==========
-apps/addtoblog/.dart_tool/
-apps/addtoblog/build/
-apps/addtoblog/dist/
-apps/addtoblog/.flutter-plugins
-apps/addtoblog/.flutter-plugins-dependencies
-apps/addtoblog/windows/flutter/ephemeral/
-
-# ========== Flutter（apps/als 念生） ==========
-apps/als/.dart_tool/
-apps/als/.flutter-plugins
-apps/als/.flutter-plugins-dependencies
-apps/als/build/
-apps/als/android/build/
-apps/als/android/.gradle/
-apps/als/android/.kotlin/
-apps/als/android/local.properties
-apps/als/ios/Pods/
-apps/als/ios/Flutter/.last_build_id
-apps/als/windows/flutter/ephemeral/
-apps/als/linux/flutter/ephemeral/
-apps/als/macos/Flutter/ephemeral/
-apps/als/test/failures/
-apps/als/test/goldens/
+# ========== Flutter / Dart ==========
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+**/doc/api/
+**/ios/Flutter/.last_build_id
+**/windows/flutter/ephemeral/
+apps/addtoblog/windows/flutter/generated_plugin_registrant.cc
+apps/addtoblog/windows/flutter/generated_plugin_registrant.h
+apps/addtoblog/windows/flutter/generated_plugins.cmake
+app.*.symbols
+app.*.map.json
+.widget_preview/
+migrate_working_dir/
 *.apk
 *.aab
 
-# ========== 存档的旧 Android（archive/android-memory） ==========
-archive/android-memory/memory/.gradle/
-archive/android-memory/memory/build/
-archive/android-memory/memory/local.properties
+# ========== Android / Gradle ==========
+.gradle/
+.kotlin/
+local.properties
+.externalNativeBuild
+.cxx/
+captures/
+GeneratedPluginRegistrant.java
+apps/als/android/app/debug
+apps/als/android/app/profile
+apps/als/android/app/release
+apps/als/android/gradlew
+apps/als/android/gradlew.bat
+apps/als/android/gradle/wrapper/gradle-wrapper.jar
+apps/als/test/failures/
 archive/android-memory/memory/app/build/
-# 签名文件与口令绝不入库
+
+# ========== Visual Studio / Windows 工程 ==========
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.sln
+x64/
+x86/
+*.[Cc]ache
+!*.[Cc]ache/
+
+# ========== 签名与密钥（绝不入库） ==========
 *.jks
 *.keystore
-
-# ========== 本地 Android 构建工作区（memory/ 只有产物，无源码） ==========
-/memory/
-
-# ========== 敏感配置 ==========
+key.properties
+*.pem
 backend/src/main/resources/application-local.yml
+backend/application-local.server.yml
+next-web/uploads/
+
+# ========== 环境变量（示例文件保留） ==========
+.env
 .env.local
 .env.*.local
+!.env.example
 
-# ========== 本地工作区（WorkBuddy 记忆/缓存，不共享） ==========
+# ========== 日志 / 调试 ==========
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.pyc
+*.swp
+
+# ========== 本地工作区（Agent 记忆 / 缓存，不共享） ==========
+# 注：frontend/.workbuddy/memory/*.md 早已入库，忽略规则对已跟踪文件无效，不再新增此类文件
 .workbuddy/
-.trae
+.trae/
 .trae-html-share-packages/
+.screenshots/
+*.ipr
+*.iws
 
 # ========== OS / IDE ==========
 .DS_Store
 Thumbs.db
 .idea/
+.vscode/
 *.iml
-
-# 服务器部署配置（含密钥，勿提交）
-backend/application-local.server.yml
