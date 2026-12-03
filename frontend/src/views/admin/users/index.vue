@@ -39,7 +39,7 @@
         </template>
       </el-table-column>
 
-      <el-table-column prop="createTime" label="创建时间" width="180" align="center" />
+      <el-table-column prop="createTime" label="创建时间" width="180" align="center" :formatter="timeCell" />
 
       <el-table-column label="操作" width="180" align="center" fixed="right">
         <template #default="scope">
@@ -120,6 +120,10 @@ import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Plus, Edit, Delete, Search } from '@element-plus/icons-vue'
 import { getUserPage, createUser, updateUser, deleteUser, getUserById } from '@/api/user'
+import { formatDateTime } from '@/utils/format'
+
+// 表格时间列：后端可能给带 Z 的 UTC 串，统一按北京时间展示
+const timeCell = (row, column, cellValue) => formatDateTime(cellValue) || '-'
 
 const loading = ref(false)
 const submitLoading = ref(false)

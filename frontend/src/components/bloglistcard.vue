@@ -60,6 +60,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import gsap from 'gsap'
+import { toDate } from '@/utils/format'
 
 /**
  * BlogListCard —— 博客文章卡片（独立组件，浅色主题）
@@ -101,12 +102,14 @@ const gradientBg = computed(() => props.gradient)
 
 /** 日期格式化：2026-08-03 → Aug 03 */
 const dateText = computed(() => {
-  const s = props.item.createTime
-  if (!s) return ''
-  const d = new Date(s)
-  if (Number.isNaN(d.getTime())) return ''
-  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-  return `${months[d.getMonth()]} ${String(d.getDate()).padStart(2, '0')}`
+  const d = toDate(props.item.createTime)
+  if (!d) return ''
+  // 后端时间统一按北京时间展示，避免带 Z 的 UTC 串差 8 小时
+  return new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Shanghai',
+    month: 'short',
+    day: '2-digit'
+  }).format(d)
 })
 
 /** 点击：禁用时拦截，否则抛出事件（默认由父组件跳转） */

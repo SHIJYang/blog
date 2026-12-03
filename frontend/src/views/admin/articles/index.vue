@@ -84,7 +84,7 @@
         </template>
       </el-table-column>
 
-      <el-table-column prop="createTime" label="发布时间" width="180" align="center" />
+      <el-table-column prop="createTime" label="发布时间" width="180" align="center" :formatter="timeCell" />
 
       <el-table-column label="操作" width="180" align="center" fixed="right">
         <template #default="scope">
@@ -113,9 +113,13 @@ import { ref, reactive, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Plus, Edit, Delete, Search } from '@element-plus/icons-vue'
+import { formatDateTime } from '@/utils/format'
 // 导入 Pinia Store
 import { useArticleStore } from '@/stores/article'
 import { storeToRefs } from 'pinia'
+
+// 表格时间列：后端可能给带 Z 的 UTC 串，统一按北京时间展示
+const timeCell = (row, column, cellValue) => formatDateTime(cellValue) || '-'
 
 const articleStore = useArticleStore()
 const { publicCategories: categoryOptions, publicTags: tagOptions } = storeToRefs(articleStore)

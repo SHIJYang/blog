@@ -82,6 +82,7 @@ import { storeToRefs } from 'pinia'
 import { useArticleStore } from '@/stores/article'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { toDate } from '@/utils/format'
 import BlogListCard from '@/components/bloglistcard.vue'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -112,11 +113,13 @@ const gradients = [
 ]
 
 const formatDate = (s) => {
-  if (!s) return ''
-  const d = new Date(s)
-  if (Number.isNaN(d.getTime())) return ''
-  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-  return `${months[d.getMonth()]} ${String(d.getDate()).padStart(2, '0')}`
+  const d = toDate(s)
+  if (!d) return ''
+  return new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Shanghai',
+    month: 'short',
+    day: '2-digit'
+  }).format(d)
 }
 
 const getList = async () => {

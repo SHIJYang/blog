@@ -6,7 +6,7 @@ import { requireRoles } from '@/server/http/auth'
 import { deleteTag, pageTags, saveTag, updateTag } from '@/server/services/admin'
 
 const tagSchema = z.object({
-  id: z.number().int().positive().optional(),
+  id: z.number().int().positive().nullable().optional(),
   name: z.string().trim().min(1, '标签名称不能为空').max(50, '标签名称过长'),
 })
 

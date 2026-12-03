@@ -48,6 +48,7 @@
 import { ref, computed } from 'vue'
 import { Heart, Reply as ReplyIcon } from 'lucide-vue-next'
 import CommentForm from './CommentForm.vue'
+import { toDate } from '@/utils/format'
 
 const props = defineProps({
   comment: { type: Object, required: true },
@@ -76,9 +77,9 @@ function onReplySubmit(data) {
 }
 
 function relativeTime(d) {
-  if (!d) return ''
-  const time = new Date(d).getTime()
-  if (Number.isNaN(time)) return ''
+  const date = toDate(d)
+  if (!date) return ''
+  const time = date.getTime()
   const diff = Date.now() - time
   const m = Math.floor(diff / 60000)
   if (diff < 60000) return '刚刚'
@@ -87,7 +88,7 @@ function relativeTime(d) {
   if (h < 24) return `${h} 小时前`
   const day = Math.floor(h / 24)
   if (day < 30) return `${day} 天前`
-  return new Date(d).toLocaleDateString('zh-CN', { month: 'short', day: 'numeric' })
+  return date.toLocaleDateString('zh-CN', { timeZone: 'Asia/Shanghai', month: 'short', day: 'numeric' })
 }
 </script>
 

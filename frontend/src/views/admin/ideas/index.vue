@@ -236,6 +236,7 @@ import {
   activateAiPrompt
 } from '@/api/idea'
 import { getUserPage } from '@/api/user'
+import { formatDateTime as formatDateTimeFromApi } from '@/utils/format'
 
 const isAdmin = localStorage.getItem('role') === 'ADMIN'
 const loading = ref(false)
@@ -311,7 +312,8 @@ function filteredIdeas(code) {
 
 function formatDateTime(t) {
   if (!t) return '-'
-  return String(t).replace('T', ' ').slice(0, 19)
+  // 统一走 utils/format：无时区串按北京时间解释，带 Z 的 UTC 串也换算过来
+  return formatDateTimeFromApi(t) || '-'
 }
 
 async function loadBoard() {

@@ -126,7 +126,7 @@
             <el-tag :type="getStatusType(scope.row.status)">{{ getStatusLabel(scope.row.status) }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="createTime" label="创建时间" width="160" align="center" />
+        <el-table-column prop="createTime" label="创建时间" width="160" align="center" :formatter="timeCell" />
         <!-- 发布状态 -->
         <el-table-column label="文章" width="110" align="center">
           <template #default="scope">
@@ -349,6 +349,7 @@ import {
 } from '@/api/memory'
 import { getUserPage } from '@/api/user'
 import { photoUrl } from '@/utils/photo'
+import { formatDateTime as formatDateTimeFromApi } from '@/utils/format'
 
 const router = useRouter()
 
@@ -820,8 +821,12 @@ async function handleEditSave() {
 
 function formatDateTime(t) {
   if (!t) return '-'
-  return String(t).replace('T', ' ').slice(0, 19)
+  // 统一走 utils/format：无时区串按北京时间解释，带 Z 的 UTC 串也换算过来
+  return formatDateTimeFromApi(t) || '-'
 }
+
+// 表格时间列格式化
+const timeCell = (row, column, cellValue) => formatDateTime(cellValue)
 
 // ============ 情绪统计 ============
 async function loadEmotionStats() {

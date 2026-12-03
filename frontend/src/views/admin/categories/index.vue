@@ -18,7 +18,7 @@
       <el-table-column prop="id" label="ID" width="100" align="center" />
       <el-table-column prop="name" label="分类名称" min-width="150" />
       <el-table-column prop="description" label="分类描述" min-width="250" show-overflow-tooltip />
-      <el-table-column prop="createTime" label="创建时间" width="180" align="center" />
+      <el-table-column prop="createTime" label="创建时间" width="180" align="center" :formatter="timeCell" />
 
       <el-table-column label="操作" width="180" align="center" fixed="right">
         <template #default="scope">
@@ -66,6 +66,10 @@
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Plus, Edit, Delete, Search } from '@element-plus/icons-vue'
+import { formatDateTime } from '@/utils/format'
+
+// 表格时间列：后端可能给带 Z 的 UTC 串，统一按北京时间展示
+const timeCell = (row, column, cellValue) => formatDateTime(cellValue) || '-'
 import {
   getCategoryPage,
   createCategory,

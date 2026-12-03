@@ -20,24 +20,29 @@ import { cleanHtml, cleanToPlainText } from './sanitize'
 import { getArticleDetail, queryArticlePage } from './articles'
 
 type ArticleInput = {
-  id?: number
+  // 可选项都带 null：前端表单未填时提交 null，语义等同 undefined
+  id?: number | null
   title: string
   content: string
-  summary?: string
-  coverImage?: string
+  summary?: string | null
+  coverImage?: string | null
   status: number
-  allowComment?: number
-  categoryIds?: number[]
-  tagIds?: number[]
+  allowComment?: number | null
+  categoryIds?: number[] | null
+  tagIds?: number[] | null
 }
 
-function summarize(content: string, summary?: string) {
+function summarize(content: string, summary?: string | null) {
   if (summary?.trim()) return summary.trim()
   const plain = cleanToPlainText(content)
   return plain.length > 150 ? `${plain.slice(0, 150)}...` : plain
 }
 
-async function replaceRelations(articleId: number, categoryIds?: number[], tagIds?: number[]) {
+async function replaceRelations(
+  articleId: number,
+  categoryIds?: number[] | null,
+  tagIds?: number[] | null,
+) {
   const db = getDb()
   await db.delete(blogArticleCategory).where(eq(blogArticleCategory.articleId, articleId))
   await db.delete(blogArticleTag).where(eq(blogArticleTag.articleId, articleId))
@@ -129,7 +134,7 @@ export { getArticleDetail, queryArticlePage }
 
 // ==================== 分类 / 标签 / 友链 ====================
 
-export type TaxonomyInput = { id?: number; name: string; description?: string }
+export type TaxonomyInput = { id?: number | null; name: string; description?: string | null }
 
 async function ensureUniqueName(table: 'category' | 'tag', name: string, excludeId?: number) {
   const db = getDb()
@@ -244,13 +249,13 @@ export async function deleteTag(id: number) {
 }
 
 export type LinkInput = {
-  id?: number
+  id?: number | null
   name: string
   url: string
-  logo?: string
-  description?: string
-  sort?: number
-  status?: number
+  logo?: string | null
+  description?: string | null
+  sort?: number | null
+  status?: number | null
 }
 
 export async function pageLinks(query: PageQuery, keyword?: string) {
@@ -489,14 +494,14 @@ export async function getUserById(id: number) {
 }
 
 export type UserInput = {
-  id?: number
-  username?: string
-  password?: string
-  nickname?: string
-  email?: string
-  avatar?: string
-  role?: string
-  status?: number
+  id?: number | null
+  username?: string | null
+  password?: string | null
+  nickname?: string | null
+  email?: string | null
+  avatar?: string | null
+  role?: string | null
+  status?: number | null
 }
 
 export async function createUser(input: UserInput) {
@@ -532,11 +537,12 @@ export async function updateUser(input: UserInput) {
   const db = getDb()
 
   const patch: Partial<typeof sysUser.$inferInsert> = { updateTime: new Date() }
-  if (input.nickname !== undefined) patch.nickname = input.nickname
-  if (input.email !== undefined) patch.email = input.email
-  if (input.avatar !== undefined) patch.avatar = input.avatar
-  if (input.role !== undefined) patch.role = input.role
-  if (input.status !== undefined) patch.status = input.status
+  // 表单里 null 表示"这项没填"，等同不传，不能拿去覆盖已有值
+  if (input.nickname != null) patch.nickname = input.nickname
+  if (input.email != null) patch.email = input.email
+  if (input.avatar != null) patch.avatar = input.avatar
+  if (input.role != null) patch.role = input.role
+  if (input.status != null) patch.status = input.status
 
   await db.update(sysUser).set(patch).where(eq(sysUser.id, input.id))
 }

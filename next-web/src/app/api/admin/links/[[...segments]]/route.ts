@@ -6,13 +6,13 @@ import { requireRoles } from '@/server/http/auth'
 import { deleteLink, pageLinks, saveLink, updateLink } from '@/server/services/admin'
 
 const linkSchema = z.object({
-  id: z.number().int().positive().optional(),
+  id: z.number().int().positive().nullable().optional(),
   name: z.string().trim().min(1, '友链名称不能为空').max(100, '名称过长'),
   url: z.string().trim().min(1, '友链地址不能为空').max(255, '地址过长'),
-  logo: z.string().max(255).optional(),
-  description: z.string().max(255).optional(),
-  sort: z.number().int().optional(),
-  status: z.number().int().min(0).max(1).optional(),
+  logo: z.string().max(255).nullable().optional(),
+  description: z.string().max(255).nullable().optional(),
+  sort: z.number().int().nullable().optional(),
+  status: z.number().int().min(0).max(1).nullable().optional(),
 })
 
 type RouteContext = { params: Promise<{ segments?: string[] }> }

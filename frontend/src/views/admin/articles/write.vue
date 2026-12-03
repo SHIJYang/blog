@@ -153,12 +153,25 @@ const handleSave = (status) => {
     submitLoading.value = true
     form.status = status
 
+    // 只提交有意义的字段：新增时不要带 id: null，否则后端参数校验会当成"id 不是数字"直接拒收
+    const payload = {
+      title: form.title,
+      content: form.content,
+      summary: form.summary,
+      coverImage: form.coverImage,
+      status,
+      allowComment: form.allowComment,
+      categoryIds: form.categoryIds,
+      tagIds: form.tagIds
+    }
+    if (form.id) payload.id = form.id
+
     try {
       if (form.id) {
-        await articleStore.editArticle(form)
+        await articleStore.editArticle(payload)
         ElMessage.success(status === 1 ? '文章更新并发布成功' : '草稿保存成功')
       } else {
-        await articleStore.addArticle(form)
+        await articleStore.addArticle(payload)
         ElMessage.success(status === 1 ? '文章发表成功' : '草稿保存成功')
       }
 

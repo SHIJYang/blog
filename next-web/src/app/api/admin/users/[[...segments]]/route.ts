@@ -6,14 +6,14 @@ import { requireRoles } from '@/server/http/auth'
 import { createUser, deleteUser, getUserById, pageUsers, updateUser } from '@/server/services/admin'
 
 const userSchema = z.object({
-  id: z.number().int().positive().optional(),
-  username: z.string().trim().min(1).max(50).optional(),
-  password: z.string().min(1).max(100).optional(),
-  nickname: z.string().trim().min(1).max(50).optional(),
-  email: z.string().trim().max(100).optional(),
-  avatar: z.string().max(255).optional(),
-  role: z.enum(['ADMIN', 'AUTHOR', 'READER']).optional(),
-  status: z.number().int().min(0).max(1).optional(),
+  id: z.number().int().positive().nullable().optional(),
+  username: z.string().trim().min(1).max(50).nullable().optional(),
+  password: z.string().min(1).max(100).nullable().optional(),
+  nickname: z.string().trim().min(1).max(50).nullable().optional(),
+  email: z.string().trim().max(100).nullable().optional(),
+  avatar: z.string().max(255).nullable().optional(),
+  role: z.enum(['ADMIN', 'AUTHOR', 'READER']).nullable().optional(),
+  status: z.number().int().min(0).max(1).nullable().optional(),
 })
 
 type RouteContext = { params: Promise<{ segments?: string[] }> }

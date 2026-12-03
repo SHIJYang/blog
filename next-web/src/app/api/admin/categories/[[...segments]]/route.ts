@@ -11,9 +11,9 @@ import {
 } from '@/server/services/admin'
 
 const categorySchema = z.object({
-  id: z.number().int().positive().optional(),
+  id: z.number().int().positive().nullable().optional(),
   name: z.string().trim().min(1, '分类名称不能为空').max(50, '分类名称过长'),
-  description: z.string().max(255).optional(),
+  description: z.string().max(255).nullable().optional(),
 })
 
 type RouteContext = { params: Promise<{ segments?: string[] }> }

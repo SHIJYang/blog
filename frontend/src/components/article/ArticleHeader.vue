@@ -30,6 +30,7 @@
 
 <script setup>
 import { Clock, Eye } from 'lucide-vue-next'
+import { toDate } from '@/utils/format'
 
 defineProps({
   article: {
@@ -39,8 +40,10 @@ defineProps({
 })
 
 function formatDate(d) {
-  if (!d) return ''
-  return new Date(d).toLocaleDateString('zh-CN', {
+  const date = toDate(d)
+  if (!date) return ''
+  return date.toLocaleDateString('zh-CN', {
+    timeZone: 'Asia/Shanghai',
     year: 'numeric',
     month: 'long',
     day: 'numeric'
