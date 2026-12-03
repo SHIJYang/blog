@@ -9,6 +9,7 @@ import '../../data/repositories/article_repository.dart';
 import '../../data/repositories/auth_repository.dart';
 import '../../data/repositories/image_repository.dart';
 import '../components/account_chip.dart';
+import '../components/account_dialog.dart';
 import '../components/app_title_bar.dart';
 import '../components/panel_heading.dart';
 import '../panels/editor_panel.dart';
@@ -141,9 +142,14 @@ class _BlogUploadPageState extends State<BlogUploadPage> {
                 title: AppInfo.name,
                 account: showAccount
                     ? ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 160),
+                        constraints: const BoxConstraints(maxWidth: 220),
                         child: AccountChip(
-                          username: _provider.username,
+                          username: _provider.displayName,
+                          role: _provider.role,
+                          onOpenAccount: () => showDialog<void>(
+                            context: context,
+                            builder: (_) => AccountDialog(provider: _provider),
+                          ),
                           onLogout: () => _provider.logout(),
                         ),
                       )

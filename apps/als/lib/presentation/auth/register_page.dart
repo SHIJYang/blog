@@ -101,10 +101,14 @@ class _RegisterPageState extends State<RegisterPage> {
                   TextFormField(
                     controller: _password,
                     obscureText: true,
-                    decoration: const InputDecoration(hintText: '密码（6-20 位）'),
+                    decoration: const InputDecoration(hintText: '密码（8-20 位，含字母和数字）'),
                     validator: (v) {
                       final s = v ?? '';
-                      if (s.length < 6 || s.length > 20) return '密码需 6-20 位';
+                      // 与后端 services/user.ts 的策略保持一致
+                      if (s.length < 8 || s.length > 20) return '密码需 8-20 位';
+                      if (!RegExp(r'[A-Za-z]').hasMatch(s) || !RegExp(r'\d').hasMatch(s)) {
+                        return '密码需同时包含字母和数字';
+                      }
                       return null;
                     },
                     onFieldSubmitted: (_) => _submit(),

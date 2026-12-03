@@ -1,3 +1,4 @@
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -9,6 +10,7 @@ import '../../state/auth_state.dart';
 import '../../state/pin_state.dart';
 import '../shiguang/emotions_page.dart';
 import '../shiguang/public_square_page.dart';
+import 'profile_edit_page.dart';
 
 /// 我的：账号信息 / 封存 PIN / 入口 / 退出。
 class ProfilePage extends StatefulWidget {
@@ -52,17 +54,24 @@ class _ProfilePageState extends State<ProfilePage> {
                   child: Row(
                     children: [
                       CircleAvatar(
-                        radius: 24,
+                        radius: 26,
                         backgroundColor: AppColors.navActiveBg,
-                        child: Text(
-                          (auth.username.isNotEmpty ? auth.username[0] : '?')
-                              .toUpperCase(),
-                          style: const TextStyle(
-                            color: AppColors.primaryStrong,
-                            fontSize: 20,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
+                        backgroundImage: auth.avatarUrl.isEmpty
+                            ? null
+                            : NetworkImage(auth.avatarUrl),
+                        child: auth.avatarUrl.isEmpty
+                            ? Text(
+                                auth.profile?.initial ??
+                                    (auth.username.isNotEmpty
+                                        ? auth.username[0].toUpperCase()
+                                        : '?'),
+                                style: const TextStyle(
+                                  color: AppColors.primaryStrong,
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              )
+                            : null,
                       ),
                       const SizedBox(width: AppSpacing.md),
                       Expanded(
@@ -70,18 +79,71 @@ class _ProfilePageState extends State<ProfilePage> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              auth.username.isEmpty ? '（未登录）' : auth.username,
+                              auth.displayName.isEmpty ? '（未登录）' : auth.displayName,
                               style: Theme.of(context).textTheme.titleMedium,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              auth.username.isEmpty ? '' : '@${auth.username}',
+                              style: Theme.of(context).textTheme.labelSmall,
                             ),
                             Text(
-                              '角色：${_roleLabel(auth.role)}',
+                              '角色：${_roleLabel(auth.profile?.role ?? auth.role)}'
+                              '${(auth.profile?.email.isNotEmpty ?? false) ? ' · ${auth.profile!.email}' : ''}',
                               style: Theme.of(context).textTheme.labelSmall,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ],
                         ),
                       ),
                     ],
                   ),
+                ),
+              ),
+
+              // ---- 账号管理 ----
+              const SizedBox(height: AppSpacing.md),
+              _SectionTitle('账号'),
+              Card(
+                child: Column(
+                  children: [
+                    ListTile(
+                      leading: const Icon(Icons.badge_outlined, size: 20),
+                      title: const Text('编辑资料'),
+                      subtitle: const Text(
+                        '昵称、邮箱与头像',
+                        style: TextStyle(fontSize: 12),
+                      ),
+                      trailing: const Icon(Icons.chevron_right, size: 18),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const ProfileEditPage(),
+                        ),
+                      ),
+                    ),
+                    ListTile(
+                      leading: const Icon(Icons.password_outlined, size: 20),
+                      title: const Text('修改密码'),
+                      subtitle: const Text(
+                        '需验证原密码；8-20 位且含字母和数字',
+                        style: TextStyle(fontSize: 12),
+                      ),
+                      trailing: const Icon(Icons.chevron_right, size: 18),
+                      onTap: () => _changePasswordDialog(),
+                    ),
+                    ListTile(
+                      leading: const Icon(Icons.schedule_outlined, size: 20),
+                      title: const Text('登录信息'),
+                      subtitle: Text(
+                        '上次登录：${_formatTime(auth.profile?.lastLoginTime)}'
+                        '\n注册于：${_formatTime(auth.profile?.createTime)}',
+                        style: const TextStyle(fontSize: 12),
+                      ),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: AppSpacing.md),
@@ -267,6 +329,112 @@ class _ProfilePageState extends State<ProfilePage> {
       if (mounted) showAppMessage(context, 'PIN 已更新，旧解锁令牌已失效');
     } on ApiException catch (e) {
       if (mounted) showAppMessage(context, e.message);
+    }
+  }
+
+  /// 时间展示：后端下发的是北京时间墙上时间（无时区后缀），直接本地格式化即可。
+  String _formatTime(DateTime? time) {
+    if (time == null) return '—';
+    return DateFormat('yyyy-MM-dd HH:mm').format(time);
+  }
+
+  /// 修改密码：三个输入框 + 前端先做一遍强度校验，后端还会再校验一次。
+  Future<void> _changePasswordDialog() async {
+    final formKey = GlobalKey<FormState>();
+    final oldCtrl = TextEditingController();
+    final newCtrl = TextEditingController();
+    final confirmCtrl = TextEditingController();
+    var busy = false;
+
+    final submitted = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (dialogContext, setLocalState) {
+            Future<void> submit() async {
+              if (!(formKey.currentState?.validate() ?? false)) return;
+              setLocalState(() => busy = true);
+              try {
+                await dialogContext.read<AuthState>().changePassword(
+                      oldPassword: oldCtrl.text,
+                      newPassword: newCtrl.text,
+                    );
+                if (dialogContext.mounted) Navigator.pop(dialogContext, true);
+              } catch (e) {
+                if (dialogContext.mounted) showAppError(dialogContext, e);
+              } finally {
+                if (dialogContext.mounted) setLocalState(() => busy = false);
+              }
+            }
+
+            return AlertDialog(
+              title: const Text('修改密码'),
+              content: Form(
+                key: formKey,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text(
+                      '新密码 8-20 位，且需同时包含字母和数字。',
+                      style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    TextFormField(
+                      controller: oldCtrl,
+                      obscureText: true,
+                      decoration: const InputDecoration(labelText: '原密码'),
+                      validator: (v) =>
+                          (v == null || v.isEmpty) ? '请输入原密码' : null,
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    TextFormField(
+                      controller: newCtrl,
+                      obscureText: true,
+                      decoration: const InputDecoration(labelText: '新密码'),
+                      validator: (v) {
+                        final s = v ?? '';
+                        if (s.length < 8 || s.length > 20) {
+                          return '密码需 8-20 位';
+                        }
+                        if (!RegExp(r'[A-Za-z]').hasMatch(s) ||
+                            !RegExp(r'\d').hasMatch(s)) {
+                          return '需同时包含字母和数字';
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    TextFormField(
+                      controller: confirmCtrl,
+                      obscureText: true,
+                      decoration: const InputDecoration(labelText: '确认新密码'),
+                      validator: (v) =>
+                          v != newCtrl.text ? '两次输入不一致' : null,
+                    ),
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: busy ? null : () => Navigator.pop(dialogContext, false),
+                  child: const Text('取消'),
+                ),
+                ElevatedButton(
+                  onPressed: busy ? null : submit,
+                  child: Text(busy ? '提交中…' : '确认修改'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+
+    oldCtrl.dispose();
+    newCtrl.dispose();
+    confirmCtrl.dispose();
+    if (submitted == true && mounted) {
+      showAppMessage(context, '密码已修改');
     }
   }
 }

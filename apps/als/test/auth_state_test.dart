@@ -80,22 +80,63 @@ void main() {
     expect(await TokenStore().readSession(), isNull);
   });
 
-  test('请求被判掉线（HTTP 403 空 body）时自动登出', () async {
+  test('启动时 token 已失效（/me 返回 403 空 body）→ 直接回未登录', () async {
     final store = TokenStore();
     await store.saveSession(const StoredSession(token: 'expired', role: 'READER', username: 'x'));
     await store.saveSealedToken('seal-old');
+
+    // 2026-12 起 bootstrap 会主动拉一次 /api/auth/me：
+    // token 过期时不再先进入主界面再被 403 踢出，而是启动即回登录页。
+    final auth = buildAuth(MockClient((_) async => http.Response('', 403)));
+    await auth.bootstrap();
+
+    expect(auth.isAuthenticated, isFalse);
+    expect(auth.status, AuthStatus.unauthenticated);
+    // 本地凭证（含封存令牌）也被清掉
+    expect(await store.readSession(), isNull);
+    expect(await store.readSealedToken(), isNull);
+  });
+
+  test('运行中请求被判掉线（HTTP 403 空 body）时自动登出', () async {
+    final store = TokenStore();
+    await store.saveSession(const StoredSession(token: 'ok', role: 'READER', username: 'x'));
+    await store.saveSealedToken('seal-old');
+
+    // 先让启动时的续期 + /me 正常返回（模拟"登录态健康"），再让后续请求 403
     final api = ApiClient(
       store,
-      client: MockClient((_) async => http.Response('', 403)), // token 过期：Security 层拒绝
+      client: MockClient((request) async {
+        if (request.url.path == '/api/auth/refresh') {
+          return jsonResponse({
+            'code': 200,
+            'message': '续期成功',
+            'data': {'token': 'ok2', 'role': 'READER'},
+          });
+        }
+        if (request.url.path == '/api/auth/me') {
+          return jsonResponse({
+            'code': 200,
+            'message': '操作成功',
+            'data': {
+              'id': 7,
+              'username': 'x',
+              'nickname': '小徐',
+              'email': 'x@example.com',
+              'role': 'READER',
+            },
+          });
+        }
+        return http.Response('', 403); // token 过期：Security 层拒绝
+      }),
     );
     final auth = AuthState(api, store);
     await auth.bootstrap();
     expect(auth.isAuthenticated, isTrue);
+    expect(auth.displayName, '小徐');
 
     // 403 空 body → ApiClient.onUnauthorized → AuthState.logout
     await expectLater(api.get('/api/memory/list'), throwsA(isA<ApiException>()));
     expect(auth.status, AuthStatus.unauthenticated);
-    // 本地凭证（含封存令牌）也被清掉
     expect(await store.readSession(), isNull);
     expect(await store.readSealedToken(), isNull);
   });

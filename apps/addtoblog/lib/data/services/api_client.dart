@@ -52,6 +52,48 @@ class ApiClient {
     }
   }
 
+  /// GET 请求（当前用户资料等只读接口）。
+  Future<ApiResult<T>> get<T>(
+    String path, {
+    Map<String, String> query = const {},
+    T Function(dynamic)? fromData,
+  }) async {
+    try {
+      var uri = Uri.parse('$baseUrl$path');
+      if (query.isNotEmpty) {
+        uri = uri.replace(queryParameters: {...uri.queryParameters, ...query});
+      }
+      final resp = await http.get(uri, headers: _headers()).timeout(timeout);
+      return _decode<T>(resp, fromData);
+    } on TimeoutException {
+      return ApiResult.failure('请求超时，请检查网络后重试');
+    } catch (e) {
+      return ApiResult.failure('网络请求失败：$e');
+    }
+  }
+
+  /// PUT 请求（修改资料 / 修改密码）。
+  Future<ApiResult<T>> put<T>(
+    String path,
+    Map<String, dynamic> body, [
+    T Function(dynamic)? fromData,
+  ]) async {
+    try {
+      final resp = await http
+          .put(
+            Uri.parse('$baseUrl$path'),
+            headers: _headers(),
+            body: jsonEncode(body),
+          )
+          .timeout(timeout);
+      return _decode<T>(resp, fromData);
+    } on TimeoutException {
+      return ApiResult.failure('请求超时，请检查网络后重试');
+    } catch (e) {
+      return ApiResult.failure('网络请求失败：$e');
+    }
+  }
+
   /// 上传文件（multipart/form-data）。
   ///
   /// 只带一个文件字段，不手动设置 Content-Type：由 http 自己生成 boundary，

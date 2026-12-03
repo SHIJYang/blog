@@ -2,13 +2,14 @@ import 'package:flutter/foundation.dart';
 
 import '../core/network/api_client.dart';
 import '../core/storage/token_store.dart';
+import '../data/models/user_profile.dart';
 import '../data/services/auth_service.dart';
 
 enum AuthStatus { unknown, authenticated, unauthenticated }
 
 /// 全局登录态。
 ///
-/// - 启动时 [bootstrap] 从 TokenStore 恢复会话（JWT 7 天）；
+/// - 启动时 [bootstrap] 从 TokenStore 恢复会话（JWT 7 天），并静默续期 + 拉一次资料；
 /// - 任何请求判定掉线（ApiClient.onUnauthorized）→ 自动 [logout] 回登录页；
 /// - 业务 403（无权 / PIN 错误）只抛 ApiException 提示，不影响登录态。
 class AuthState extends ChangeNotifier {
@@ -24,7 +25,20 @@ class AuthState extends ChangeNotifier {
   String role = '';
   String username = '';
 
+  /// 当前用户完整资料；未拉到时为 null，界面需兜底。
+  UserProfile? profile;
+
   bool get isAuthenticated => status == AuthStatus.authenticated;
+
+  /// 展示名：优先昵称，其次用户名。
+  String get displayName {
+    final nickname = profile?.nickname.trim() ?? '';
+    if (nickname.isNotEmpty) return nickname;
+    return username;
+  }
+
+  /// 头像地址（可能为空）。
+  String get avatarUrl => profile?.avatar ?? '';
 
   AuthService _service() => AuthService(_api);
 
@@ -33,16 +47,64 @@ class AuthState extends ChangeNotifier {
     final session = await _store.readSession();
     if (session == null || session.token.isEmpty) {
       status = AuthStatus.unauthenticated;
-    } else {
-      token = session.token;
-      role = session.role;
-      username = session.username;
-      status = AuthStatus.authenticated;
+      notifyListeners();
+      return;
     }
+
+    token = session.token;
+    role = session.role;
+    username = session.username;
+    status = AuthStatus.authenticated;
+    notifyListeners();
+
+    // 主动续期：距上次登录超过 3 天的用户会被换发新票，
+    // 避免活跃用户在第 8 天突然掉线。失败（含 token 过期）交给 onUnauthorized。
+    await _tryRefresh();
+    // 拉资料：失败不影响进入 App（401 已经在上一步触发登出）
+    try {
+      await loadProfile();
+    } catch (_) {
+      // 忽略：离线时也要能用本地缓存的身份进入
+    }
+  }
+
+  Future<void> _tryRefresh() async {
+    if (token == null || token!.isEmpty) return;
+    try {
+      final refreshed = await _service().refresh();
+      if (refreshed.token.isNotEmpty) {
+        token = refreshed.token;
+        if (refreshed.role.isNotEmpty) role = refreshed.role;
+        await _store.saveSession(StoredSession(
+          token: token!,
+          role: role,
+          username: username,
+        ));
+      }
+    } catch (_) {
+      // 续期失败不打断启动流程，后续请求会暴露真实状态
+    }
+  }
+
+  /// 拉取（或刷新）当前用户资料。
+  Future<void> loadProfile() async {
+    final current = token;
+    if (current == null || current.isEmpty) return;
+    final info = await _service().me();
+    // 请求期间可能已经登出，别把旧资料写回去
+    if (token != current) return;
+    profile = info;
+    role = info.role.isNotEmpty ? info.role : role;
+    username = info.username.isNotEmpty ? info.username : username;
+    await _store.saveSession(StoredSession(
+      token: current,
+      role: role,
+      username: username,
+    ));
     notifyListeners();
   }
 
-  /// 登录。失败抛 ApiException（如 401 用户名或密码错误）。
+  /// 登录。失败抛 ApiException（如 401 用户名或密码错误、429 尝试过于频繁）。
   Future<void> login(String username, String password) async {
     final session = await _service().login(username, password);
     this.username = username;
@@ -55,6 +117,10 @@ class AuthState extends ChangeNotifier {
       username: username,
     ));
     notifyListeners();
+    // 登录后顺手拉资料，失败不阻塞
+    try {
+      await loadProfile();
+    } catch (_) {}
   }
 
   /// 注册（成功后回登录页手输，不自动登录）。
@@ -72,6 +138,41 @@ class AuthState extends ChangeNotifier {
     );
   }
 
+  /// 修改昵称 / 邮箱 / 头像。头像传空串表示移除。
+  Future<void> updateProfile({
+    String? nickname,
+    String? email,
+    String? avatar,
+  }) async {
+    final info = await _service().updateProfile(
+      nickname: nickname,
+      email: email,
+      avatar: avatar,
+    );
+    profile = info;
+    username = info.username.isNotEmpty ? info.username : username;
+    role = info.role.isNotEmpty ? info.role : role;
+    notifyListeners();
+  }
+
+  /// 上传头像并立即写回资料，返回新地址。
+  Future<String> uploadAvatar(Uint8List bytes, String filename) async {
+    final url = await _service().uploadAvatar(bytes, filename);
+    await updateProfile(avatar: url);
+    return url;
+  }
+
+  /// 自助改密（需原密码）。
+  Future<void> changePassword({
+    required String oldPassword,
+    required String newPassword,
+  }) async {
+    await _service().changePassword(
+      oldPassword: oldPassword,
+      newPassword: newPassword,
+    );
+  }
+
   void _handleUnauthorized() {
     logout(reason: '登录已失效，请重新登录');
   }
@@ -81,6 +182,7 @@ class AuthState extends ChangeNotifier {
     token = null;
     role = '';
     username = '';
+    profile = null;
     status = AuthStatus.unauthenticated;
     _store.clearSession();
     _store.clearSealedToken();

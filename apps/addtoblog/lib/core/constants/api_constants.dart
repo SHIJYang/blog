@@ -7,6 +7,15 @@ class ApiConstants {
   // ---- 认证 ----
   static const String login = '/api/auth/login';
 
+  /// 当前登录用户资料（登录后 / 启动恢复会话时校验 token 是否仍有效）
+  static const String me = '/api/auth/me';
+
+  /// 修改自己的昵称 / 邮箱 / 头像
+  static const String profile = '/api/auth/profile';
+
+  /// 自助修改密码（需原密码）
+  static const String password = '/api/auth/password';
+
   // ---- 文章 ----
   static const String adminArticles = '/api/admin/articles';
 

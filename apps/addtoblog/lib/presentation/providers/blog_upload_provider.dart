@@ -71,6 +71,16 @@ class BlogUploadProvider extends ChangeNotifier {
   /// 当前登录用户名（来自会话）。
   String? get username => _username;
 
+  /// 展示名：优先昵称，其次用户名。
+  String? get displayName =>
+      authRepository.session?.displayName ?? _username;
+
+  /// 当前账号邮箱（资料面板回填用）。
+  String? get email => authRepository.session?.email;
+
+  /// 当前账号角色。
+  String? get role => authRepository.session?.role;
+
   ParsedFile? get parsedFile => _parsedFile;
   String? get fileName => _fileName;
   String? get publishedTitle => _publishedTitle;
@@ -146,6 +156,38 @@ class BlogUploadProvider extends ChangeNotifier {
     _clearDraft();
     _stage = UploadStage.login;
     _notify();
+  }
+
+  /// 修改昵称 / 邮箱。成功返回 null，失败返回可直接展示的错误文案。
+  Future<String?> updateProfile({
+    required String nickname,
+    required String email,
+  }) async {
+    final result = await authRepository.updateProfile(
+      nickname: nickname,
+      email: email,
+    );
+    if (!result.isSuccess) {
+      return result.message.isEmpty ? '保存失败' : result.message;
+    }
+    _username = result.data?.username ?? _username;
+    _notify();
+    return null;
+  }
+
+  /// 自助改密。成功返回 null，失败返回后端文案（原密码错 / 强度不足等）。
+  Future<String?> changePassword({
+    required String oldPassword,
+    required String newPassword,
+  }) async {
+    final result = await authRepository.changePassword(
+      oldPassword: oldPassword,
+      newPassword: newPassword,
+    );
+    if (!result.isSuccess) {
+      return result.message.isEmpty ? '修改失败' : result.message;
+    }
+    return null;
   }
 
   void clearError() {

@@ -35,4 +35,49 @@ class AuthApiService {
 
   /// 把会话（或 null）应用到 HTTP 客户端，后续请求自动带上 Bearer Token。
   void applySession(AuthSession? session) => _client.setToken(session?.token);
+
+  /// GET /api/auth/me：拿当前用户资料，同时校验 token 是否仍有效
+  /// （被禁用 / 删除 / 过期都会返回业务 code 401）。
+  Future<ApiResult<AuthSession>> me(String token) {
+    return _client.get<AuthSession>(
+      ApiConstants.me,
+      fromData: (data) => AuthSession.fromProfileJson(
+        token,
+        Map<String, dynamic>.from(data as Map),
+      ),
+    );
+  }
+
+  /// PUT /api/auth/profile：改昵称 / 邮箱（null 表示不改，空串表示清空头像）。
+  Future<ApiResult<AuthSession>> updateProfile(
+    String token, {
+    String? nickname,
+    String? email,
+    String? avatar,
+  }) {
+    final body = <String, dynamic>{};
+    if (nickname != null) body['nickname'] = nickname;
+    if (email != null) body['email'] = email;
+    if (avatar != null) body['avatar'] = avatar;
+
+    return _client.put<AuthSession>(
+      ApiConstants.profile,
+      body,
+      (data) => AuthSession.fromProfileJson(
+        token,
+        Map<String, dynamic>.from(data as Map),
+      ),
+    );
+  }
+
+  /// PUT /api/auth/password：自助改密，原密码错 → 业务 code 400。
+  Future<ApiResult<void>> changePassword({
+    required String oldPassword,
+    required String newPassword,
+  }) {
+    return _client.put<void>(ApiConstants.password, {
+      'oldPassword': oldPassword,
+      'newPassword': newPassword,
+    });
+  }
 }
