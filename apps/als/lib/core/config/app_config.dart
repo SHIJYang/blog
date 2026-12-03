@@ -1,15 +1,29 @@
+import 'package:flutter/foundation.dart' show kReleaseMode;
+
 /// 全局配置：后端地址、超时、开关。
 ///
-/// Web/桌面默认连本机后端；要指到别的后端时用 dart-define 覆盖：
-/// `flutter run --dart-define=ALS_BASE_URL=https://blog.example.com`
+/// 后端地址优先级：`--dart-define=ALS_BASE_URL=...` > release 生产域名 > debug 本机。
 class AppConfig {
   const AppConfig._();
 
+  /// 构建时覆盖（可选）：`flutter build apk --dart-define=ALS_BASE_URL=https://...`
+  static const String _overrideBaseUrl = String.fromEnvironment('ALS_BASE_URL');
+
+  /// 生产后端（公网经 Nginx 反代，源站同机）。
+  static const String productionBaseUrl = 'https://api.qisont.art';
+
+  /// 本机后端（`flutter run` 默认）。
+  static const String devBaseUrl = 'http://localhost:8080';
+
   /// 后端根地址（不带结尾斜杠）。
-  static const String baseUrl = String.fromEnvironment(
-    'ALS_BASE_URL',
-    defaultValue: 'http://localhost:8080',
-  );
+  ///
+  /// 为什么 release 默认指向生产：2026-12-03 打过一个包忘了传 dart-define，
+  /// 装到手机上连的是 localhost:8080（手机自己），表现为"网络请求失败，无法连接服务器"。
+  /// 把生产地址兜成 release 缺省值，这类"忘了传参"不会再变成安装即不可用。
+  static String get baseUrl {
+    if (_overrideBaseUrl.isNotEmpty) return _overrideBaseUrl;
+    return kReleaseMode ? productionBaseUrl : devBaseUrl;
+  }
 
   /// 连接超时。
   static const Duration connectTimeout = Duration(seconds: 10);
