@@ -31,6 +31,18 @@ public class SysUser {
      */
     private Integer status;
 
+    /** 最后登录成功时间（V4） */
+    private LocalDateTime lastLoginTime;
+
+    /** 最后登录成功来源 IP（V4，取 X-Forwarded-For 首个地址） */
+    private String lastLoginIp;
+
+    /** 连续登录失败次数，成功登录后清零（V4，与封存 PIN 的失败计数无关） */
+    private Integer loginFailedCount;
+
+    /** 登录锁定截止时间；为空或早于当前时间表示未锁定（V4） */
+    private LocalDateTime loginLockedUntil;
+
     /**
      * 逻辑删除：0-未删除, 1-已删除
      */

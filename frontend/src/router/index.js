@@ -33,76 +33,92 @@ const routes = [
     component: () => import('@/views/admin/Layout.vue'),
     redirect: '/admin/articles',
     children: [
+      // meta.roles 与后端 requireRoles / @PreAuthorize 一一对应；
+      // ADMIN 全量，AUTHOR 仅文章/分类/标签（自己的内容），READER 不进后台。
+      {
+        path: 'profile',
+        name: 'AdminProfile',
+        component: () => import('@/views/admin/Profile.vue'),
+        meta: { title: '个人中心', roles: ['ADMIN', 'AUTHOR'] }
+      },
       {
         path: 'users',
         name: 'AdminUsers',
-        component: () => import('@/views/admin/users/index.vue')
+        component: () => import('@/views/admin/users/index.vue'),
+        meta: { title: '用户管理', roles: ['ADMIN'] }
       },
       {
         path: 'articles',
         name: 'AdminArticles',
-        component: () => import('@/views/admin/articles/index.vue')
+        component: () => import('@/views/admin/articles/index.vue'),
+        meta: { title: '文章管理', roles: ['ADMIN', 'AUTHOR'] }
       },
       {
         path: 'categories',
         name: 'AdminCategories',
-        component: () => import('@/views/admin/categories/index.vue')
+        component: () => import('@/views/admin/categories/index.vue'),
+        meta: { title: '分类管理', roles: ['ADMIN', 'AUTHOR'] }
       },
       {
         path: 'tags',
         name: 'AdminTags',
-        component: () => import('@/views/admin/tags/index.vue')
+        component: () => import('@/views/admin/tags/index.vue'),
+        meta: { title: '标签管理', roles: ['ADMIN', 'AUTHOR'] }
       },
       {
         path: 'comments',
         name: 'AdminComments',
-        component: () => import('@/views/admin/comments/index.vue')
+        component: () => import('@/views/admin/comments/index.vue'),
+        meta: { title: '评论管理', roles: ['ADMIN'] }
       },
       {
         path: 'links',
         name: 'AdminLinks',
-        component: () => import('@/views/admin/links/index.vue')
+        component: () => import('@/views/admin/links/index.vue'),
+        meta: { title: '友链管理', roles: ['ADMIN'] }
       },
       {
         path: 'picture',
         name: 'picture',
-        component: () => import('@/views/admin/tools/picture.vue')
+        component: () => import('@/views/admin/tools/picture.vue'),
+        meta: { title: '在线图片链接', roles: ['ADMIN'] }
       },
       {
         path: 'agnes-video',
         name: 'AgnesVideo',
         component: () => import('@/views/admin/tools/agnesVideo.vue'),
-        meta: { title: 'Agnes 视频生成' }
+        meta: { title: 'Agnes 视频生成', roles: ['ADMIN'] }
       },
       {
         path: 'agnes-image',
         name: 'AgnesImage',
         component: () => import('@/views/admin/tools/agnesImage.vue'),
-        meta: { title: 'Agnes 图片生成' }
+        meta: { title: 'Agnes 图片生成', roles: ['ADMIN'] }
       },
     
       {
         path: 'configs',
         name: 'AdminConfigs',
-        component: () => import('@/views/admin/configs/index.vue')
+        component: () => import('@/views/admin/configs/index.vue'),
+        meta: { title: '系统配置', roles: ['ADMIN'] }
       },
       {
         path: 'ai-model',
         name: 'AdminAiModel',
         component: () => import('@/views/admin/configs/aiModel.vue'),
-        meta: { title: 'AI 对话配置' }
+        meta: { title: 'AI 对话配置', roles: ['ADMIN'] }
       },
       {
         path: 'memory',
         name: 'AdminMemory',
         component: () => import('@/views/admin/memory/index.vue'),
-        meta: { title: '记忆管理' }
+        meta: { title: '记忆管理', roles: ['ADMIN'] }
       },
       {
         path: 'ideas',
         name: 'AdminIdeas',
         component: () => import('@/views/admin/ideas/index.vue'),
-        meta: { title: '念生 · 想法' }
+        meta: { title: '念生 · 想法', roles: ['ADMIN'] }
       }
     ]
   }
@@ -125,18 +141,25 @@ router.beforeEach((to, from) => {
     }
   }
 
-  // 已登录但权限不足访问后台
-  if (to.path.startsWith('/admin') && token && role !== 'ADMIN') {
-    return '/'
+  if (to.path.startsWith('/admin') && token) {
+    // 后台只对 ADMIN / AUTHOR 开放（READER 一律回前台）
+    if (role !== 'ADMIN' && role !== 'AUTHOR') {
+      return '/'
+    }
+    // 页面级角色校验：AUTHOR 只能进文章/分类/标签，直接敲 URL 也进不去
+    const allowed = to.meta?.roles
+    if (Array.isArray(allowed) && !allowed.includes(role)) {
+      return '/admin/articles'
+    }
   }
 
   // 已登录访问登录/注册页 → 跳转首页
   if ((to.path === '/login' || to.path === '/register') && token) {
-    return role === 'ADMIN' ? '/admin' : '/'
+    return role === 'ADMIN' || role === 'AUTHOR' ? '/admin' : '/'
   }
 
   // 根路径分流（可选）
-  if (to.path === '/' && token && role === 'ADMIN') {
+  if (to.path === '/' && token && (role === 'ADMIN' || role === 'AUTHOR')) {
     return '/admin'
   }
 

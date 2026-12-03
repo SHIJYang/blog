@@ -31,9 +31,12 @@
         </template>
       </el-table-column>
 
-      <el-table-column label="状态" width="100" align="center">
+      <el-table-column label="状态" width="110" align="center">
         <template #default="scope">
-          <el-tag :type="scope.row.status === 1 ? 'success' : 'info'">
+          <el-tooltip v-if="isLockedRow(scope.row)" content="连续登录失败触发临时锁定，可编辑用户重置密码解锁" placement="top">
+            <el-tag type="warning">锁定中</el-tag>
+          </el-tooltip>
+          <el-tag v-else :type="scope.row.status === 1 ? 'success' : 'info'">
             {{ scope.row.status === 1 ? '正常' : '禁用' }}
           </el-tag>
         </template>
@@ -41,10 +44,13 @@
 
       <el-table-column prop="createTime" label="创建时间" width="180" align="center" :formatter="timeCell" />
 
+      <el-table-column prop="lastLoginTime" label="最后登录" width="180" align="center" :formatter="timeCell" />
+
       <el-table-column label="操作" width="180" align="center" fixed="right">
         <template #default="scope">
           <el-button size="small" :icon="Edit" @click="openDialog(scope.row)">编辑</el-button>
-          <el-button size="small" type="danger" :icon="Delete" @click="handleDelete(scope.row)">
+          <el-button size="small" type="danger" :icon="Delete" :disabled="scope.row.username === authStore.username"
+            @click="handleDelete(scope.row)">
             删除
           </el-button>
         </template>
@@ -78,8 +84,9 @@
         </el-form-item>
 
         <el-form-item label="密码" prop="password">
-          <el-input v-model="form.password" type="password" show-password
-            :placeholder="form.id ? '不修改请留空' : '请输入密码 (最少 6 位)'" />
+          <el-input v-model="form.password" type="password" show-password maxlength="20"
+            :placeholder="form.id ? '不修改请留空；填写即为重置密码' : '8-20 位，需含字母和数字'" />
+          <span class="field-hint">重置密码会同时解除该账号的登录锁定</span>
         </el-form-item>
 
         <el-form-item label="用户昵称" prop="nickname">
@@ -91,18 +98,20 @@
         </el-form-item>
 
         <el-form-item label="系统角色" prop="role">
-          <el-select v-model="form.role" style="width: 100%;">
+          <el-select v-model="form.role" style="width: 100%;" :disabled="isEditingSelf">
             <el-option label="系统管理员 (ADMIN)" value="ADMIN" />
             <el-option label="作者 (AUTHOR)" value="AUTHOR" />
             <el-option label="读者 (READER)" value="READER" />
           </el-select>
+          <span v-if="isEditingSelf" class="field-hint">不能修改自己的角色，请让其他管理员操作</span>
         </el-form-item>
 
         <el-form-item label="使用状态" prop="status">
-          <el-radio-group v-model="form.status">
+          <el-radio-group v-model="form.status" :disabled="isEditingSelf">
             <el-radio :value="1">启用</el-radio>
             <el-radio :value="0">锁定禁用</el-radio>
           </el-radio-group>
+          <span v-if="isEditingSelf" class="field-hint">不能禁用自己的账号</span>
         </el-form-item>
       </el-form>
       <template #footer>
@@ -116,14 +125,29 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, onMounted, computed } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Plus, Edit, Delete, Search } from '@element-plus/icons-vue'
 import { getUserPage, createUser, updateUser, deleteUser, getUserById } from '@/api/user'
 import { formatDateTime } from '@/utils/format'
+import { useAuthStore } from '@/stores/auth'
 
 // 表格时间列：后端可能给带 Z 的 UTC 串，统一按北京时间展示
 const timeCell = (row, column, cellValue) => formatDateTime(cellValue) || '-'
+
+const authStore = useAuthStore()
+
+/** 正在编辑的是不是自己：角色/状态不能自改，避免把自己锁在后台外 */
+const isEditingSelf = computed(
+  () => !!form.id && !!form.username && form.username === authStore.username
+)
+
+/** 是否处于登录失败锁定中 */
+const isLockedRow = (row) => {
+  if (!row?.loginLockedUntil) return false
+  const until = new Date(row.loginLockedUntil).getTime()
+  return Number.isFinite(until) && until > Date.now()
+}
 
 const loading = ref(false)
 const submitLoading = ref(false)
@@ -226,6 +250,12 @@ const handleSubmit = () => {
       return
     }
 
+    // 填了密码就按统一策略校验（新增初始密码 / 重置密码都走这里）
+    if (form.password && !/^(?=.*[A-Za-z])(?=.*\d).{8,20}$/.test(form.password)) {
+      ElMessage.warning('密码需 8-20 位，且同时包含字母和数字')
+      return
+    }
+
     submitLoading.value = true
     try {
       if (form.id) {
@@ -279,6 +309,15 @@ onMounted(() => {
     margin-top: 20px;
     display: flex;
     justify-content: flex-end;
+  }
+
+  // 表单项下方的说明文字
+  .field-hint {
+    display: block;
+    margin-top: 4px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #909399;
   }
 
   // 头像相关样式

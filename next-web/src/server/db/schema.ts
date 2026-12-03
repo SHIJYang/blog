@@ -27,6 +27,11 @@ export const sysUser = pgTable('sys_user', {
   avatar: varchar('avatar', { length: 255 }),
   role: varchar('role', { length: 20 }).notNull().default('READER'),
   status: smallint('status').notNull().default(1),
+  // V4：登录审计与失败锁定（与封存 PIN 的 pin_failed_count 互不影响）
+  lastLoginTime: timestamp('last_login_time', { withTimezone: true }),
+  lastLoginIp: varchar('last_login_ip', { length: 64 }),
+  loginFailedCount: smallint('login_failed_count').notNull().default(0),
+  loginLockedUntil: timestamp('login_locked_until', { withTimezone: true }),
   privacyPinHash: varchar('privacy_pin_hash', { length: 100 }),
   pinFailedCount: smallint('pin_failed_count').notNull().default(0),
   pinLockedUntil: timestamp('pin_locked_until', { withTimezone: true }),

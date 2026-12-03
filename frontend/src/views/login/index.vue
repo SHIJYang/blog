@@ -156,14 +156,15 @@ const handleLogin = async () => {
     const response = await authStore.login(loginForm)
     if (!response?.token) throw new Error('登录失败')
     const { token, role } = response
-    localStorage.setItem('token', token)
-    localStorage.setItem('role', role)
-    localStorage.setItem('username', loginForm.username)
+    // 存储与状态统一交给 store，避免各处漏写 tokenAt
     authStore.setAuth(token, role, loginForm.username)
+    // 拉一次资料填顶栏昵称/头像；失败不阻塞登录流程
+    authStore.fetchMe().catch(() => {})
+
     const redirectPath = route.query.redirect
-    if (role === 'ADMIN') {
+    if (role === 'ADMIN' || role === 'AUTHOR') {
       router.replace(redirectPath || '/admin')
-      ElMessage.success('管理员登录成功')
+      ElMessage.success(role === 'ADMIN' ? '管理员登录成功' : '作者登录成功')
     } else {
       router.replace(redirectPath || '/')
       ElMessage.success('登录成功')
@@ -187,7 +188,12 @@ const registerRules = {
   ],
   password: [
     { required: true, message: '请输入密码', trigger: 'blur' },
-    { min: 6, max: 20, message: '6-20个字符', trigger: 'blur' }
+    { min: 8, max: 20, message: '密码需 8-20 位', trigger: 'blur' },
+    {
+      pattern: /^(?=.*[A-Za-z])(?=.*\d).+$/,
+      message: '需同时包含字母和数字',
+      trigger: 'blur'
+    }
   ],
   nickname: [{ required: true, message: '请输入昵称', trigger: 'blur' }],
   email: [

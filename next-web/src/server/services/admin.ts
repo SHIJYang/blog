@@ -18,6 +18,7 @@ import type { AuthUser } from '../http/auth'
 import { clearCache } from '../cache'
 import { cleanHtml, cleanToPlainText } from './sanitize'
 import { getArticleDetail, queryArticlePage } from './articles'
+import { assertNotLastAdmin, assertPasswordStrength, resetPasswordByAdmin } from './user'
 
 type ArticleInput = {
   // 可选项都带 null：前端表单未填时提交 null，语义等同 undefined
@@ -463,6 +464,9 @@ const userSafeColumns = {
   role: sysUser.role,
   status: sysUser.status,
   isDeleted: sysUser.isDeleted,
+  // 登录审计：管理端列表展示"最近活跃"，也方便判断僵尸账号
+  lastLoginTime: sysUser.lastLoginTime,
+  loginLockedUntil: sysUser.loginLockedUntil,
   createTime: sysUser.createTime,
   updateTime: sysUser.updateTime,
 }
@@ -507,6 +511,7 @@ export type UserInput = {
 export async function createUser(input: UserInput) {
   if (!input.username?.trim()) throw new AppError(400, '用户名不能为空')
   if (!input.password?.trim()) throw new AppError(400, '密码不能为空')
+  assertPasswordStrength(input.password.trim())
 
   const db = getDb()
   const [conflict] = await db
@@ -532,9 +537,33 @@ export async function createUser(input: UserInput) {
   })
 }
 
-export async function updateUser(input: UserInput) {
+export async function updateUser(input: UserInput, operatorId: number) {
   if (!input.id) throw new AppError(400, '用户 ID 不能为空')
   const db = getDb()
+
+  const [target] = await db
+    .select({ role: sysUser.role, status: sysUser.status })
+    .from(sysUser)
+    .where(and(eq(sysUser.id, input.id), eq(sysUser.isDeleted, 0)))
+    .limit(1)
+  if (!target) throw new AppError(404, '用户不存在')
+
+  const isSelf = input.id === operatorId
+
+  // 自己改自己的角色/状态最容易把自己锁在后台外面，直接禁止（改昵称头像不受影响）
+  if (isSelf && input.role != null && input.role !== target.role) {
+    throw new AppError(400, '不能修改自己的角色，请让其他管理员操作')
+  }
+  if (isSelf && input.status != null && input.status !== 1) {
+    throw new AppError(400, '不能禁用自己的账号')
+  }
+
+  // 降级或禁用最后一个可用管理员 → 后台将无人可进
+  const demoting = input.role != null && target.role === 'ADMIN' && input.role !== 'ADMIN'
+  const disabling = input.status === 0 && target.status === 1
+  if (demoting || disabling) {
+    await assertNotLastAdmin(input.id)
+  }
 
   const patch: Partial<typeof sysUser.$inferInsert> = { updateTime: new Date() }
   // 表单里 null 表示"这项没填"，等同不传，不能拿去覆盖已有值
@@ -545,9 +574,17 @@ export async function updateUser(input: UserInput) {
   if (input.status != null) patch.status = input.status
 
   await db.update(sysUser).set(patch).where(eq(sysUser.id, input.id))
+
+  // 管理员填了密码 = 重置该用户密码（此前这里被静默忽略，前端提示"不修改请留空"形同虚设）
+  if (input.password?.trim()) {
+    await resetPasswordByAdmin(input.id, input.password.trim())
+  }
 }
 
-export async function deleteUser(id: number) {
+export async function deleteUser(id: number, operatorId: number) {
+  if (id === operatorId) throw new AppError(400, '不能删除当前登录的账号')
+  await assertNotLastAdmin(id)
+
   const db = getDb()
   await db
     .update(sysUser)

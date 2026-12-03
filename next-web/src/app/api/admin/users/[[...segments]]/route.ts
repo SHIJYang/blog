@@ -8,7 +8,8 @@ import { createUser, deleteUser, getUserById, pageUsers, updateUser } from '@/se
 const userSchema = z.object({
   id: z.number().int().positive().nullable().optional(),
   username: z.string().trim().min(1).max(50).nullable().optional(),
-  password: z.string().min(1).max(100).nullable().optional(),
+  // 编辑表单会把密码框留空提交，空串等价"不修改"，所以这里不能用 min(1)
+  password: z.string().max(100).nullable().optional(),
   nickname: z.string().trim().min(1).max(50).nullable().optional(),
   email: z.string().trim().max(100).nullable().optional(),
   avatar: z.string().max(255).nullable().optional(),
@@ -51,20 +52,20 @@ export async function POST(request: Request) {
 
 export async function PUT(request: Request) {
   return handle(async () => {
-    await requireRoles(request, ['ADMIN'])
+    const operator = await requireRoles(request, ['ADMIN'])
     const body = await parseJsonBody(request, userSchema)
-    await updateUser(body)
-    return ok('用户信息更新成功')
+    await updateUser(body, operator.id)
+    return ok(null, '用户信息更新成功')
   })
 }
 
 export async function DELETE(request: Request, { params }: RouteContext) {
   return handle(async () => {
-    await requireRoles(request, ['ADMIN'])
+    const operator = await requireRoles(request, ['ADMIN'])
     const { segments } = await params
     const id = Number(segments?.[0])
     if (!Number.isInteger(id)) throw new AppError(400, '用户 ID 不合法')
-    await deleteUser(id)
-    return ok('用户删除成功')
+    await deleteUser(id, operator.id)
+    return ok(null, '用户删除成功')
   })
 }

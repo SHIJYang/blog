@@ -13,9 +13,14 @@ public class Result<T> {
     }
 
     public static <T> Result<T> success(T data) {
+        return success(data, "操作成功");
+    }
+
+    /** 带自定义提示语的成功响应（与 next-web 的 ok(data, message) 对齐） */
+    public static <T> Result<T> success(T data, String message) {
         Result<T> result = new Result<>();
         result.setCode(200);
-        result.setMessage("操作成功");
+        result.setMessage(message);
         result.setData(data);
         return result;
     }
