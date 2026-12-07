@@ -41,12 +41,16 @@ class MemoryDetailPage extends StatefulWidget {
     super.key,
     required this.memoryId,
     this.freshPhoto = false,
+    this.firstMessage,
   });
 
   final int memoryId;
 
   /// 刚上传的照片记忆直达：加载后聚焦对话输入框。
   final bool freshPhoto;
+
+  /// 从首页开启对话时写下的第一句：加载后自动作为对话首条消息发送。
+  final String? firstMessage;
 
   @override
   State<MemoryDetailPage> createState() => _MemoryDetailPageState();
@@ -66,6 +70,7 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
   final _chatController = TextEditingController();
   final _chatScroll = ScrollController();
   bool _sending = false; // 网络在途
+  bool _autoSent = false; // 首页带来的第一句只自动发一次
   String? _opening;
   List<RecallItem>? _lastRecalls;
   final List<_Extra> _extras = [];
@@ -126,8 +131,14 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
         _extras.clear(); // 服务端历史已包含刚发的消息
         _loading = false;
       });
+      // 首页开启对话：把第一句记为对话首条消息（只发一次），已有首句就不再取开场白
+      if (widget.firstMessage != null && !_autoSent && detail.messages.isEmpty) {
+        _autoSent = true;
+        _sendText(widget.firstMessage!);
+        return;
+      }
       // 空对话时取开场白（留白哲学：只铺一次，不追问）
-      if (detail.messages.isEmpty && _opening == null) {
+      if (detail.messages.isEmpty && _opening == null && widget.firstMessage == null) {
         try {
           _opening = await _memoryService.aiOpening(
             widget.memoryId,
@@ -160,6 +171,7 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
   }
 
   Future<void> _sendText(String content) async {
+    if (_sending || _typingFull != null) return;
     setState(() {
       _sending = true;
       _extras.add(_Extra.userText(content));

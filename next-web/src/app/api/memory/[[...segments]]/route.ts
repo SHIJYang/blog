@@ -12,6 +12,7 @@ import {
   condenseMemory,
   createFragment,
   createPhotoMemory,
+  createTextMemory,
   getOpening,
 } from '@/server/services/memory/core'
 import {
@@ -212,6 +213,10 @@ const chatSchema = z.object({
   content: z.string().trim().min(1, '消息内容不能为空'),
 })
 
+const chatStartSchema = z.object({
+  content: z.string().trim().min(1, '内容不能为空').max(2000, '内容不能超过 2000 字'),
+})
+
 const condenseSchema = z.object({
   memoryId: z.number().int().positive('memoryId 不能为空'),
   customTitle: z.string().nullable().optional(),
@@ -258,6 +263,11 @@ export async function POST(request: Request, { params }: RouteContext) {
         return ok(await createPhotoMemory(user, requireFile(form)))
       }
       case 'chat': {
+        if (segments[1] === 'start') {
+          const body = await parseJsonBody(request, chatStartSchema)
+          assertAiRateLimit(user.id)
+          return ok(await createTextMemory(user, body))
+        }
         if (segments[1] === 'send') {
           const body = await parseJsonBody(request, chatSchema)
           assertAiRateLimit(user.id)

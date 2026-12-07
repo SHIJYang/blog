@@ -164,6 +164,64 @@ export async function createFragment(
 
 // ==================== 对话 ====================
 
+const TEXT_TITLE_SYSTEM = '你是「拾光」，擅长为一句心情起简洁有画面感的标题。'
+
+/** 首行兜底标题：AI 不可用时保证标题非空 */
+function fallbackTitle(content: string) {
+  const firstLine = (content.replace(/\r\n/g, '\n').split('\n')[0] ?? '').trim()
+  return firstLine.slice(0, 16) || '碎念'
+}
+
+/** AI 依据第一句话生成标题；失败或为空时取首行前 16 字 */
+async function generateTextTitle(content: string) {
+  try {
+    const raw = await chat(
+      TEXT_TITLE_SYSTEM,
+      [`请用不超过15个字概括下面这句话的核心内容，直接输出标题，不要加引号和标点，不要解释：\n${content}`],
+      50,
+      0.7,
+    )
+    const title = (raw ?? '').replace(/["“”'‘’]/g, '').replace(/[\r\n]+/g, ' ').trim()
+    if (!title) return fallbackTitle(content)
+    return title.length > 30 ? title.slice(0, 30) : title
+  } catch (error) {
+    console.warn('[memory] 对话标题生成失败，使用首行兜底:', (error as Error).message)
+    return fallbackTitle(content)
+  }
+}
+
+/**
+ * 文字开启对话：创建一条「未开始」的记忆，标题由 AI 依据第一句话生成。
+ * 第一句由 /chat/send 记为对话首条消息并把状态推进为「对话中」；
+ * 此处不落向量、不投影（尚未凝聚，没有正文）。
+ */
+export async function createTextMemory(user: AuthUser, input: { content?: string }) {
+  const content = (input.content ?? '').trim()
+  if (!content) throw new AppError(400, '内容不能为空')
+  if (content.length > 2000) throw new AppError(400, '内容不能超过 2000 字')
+
+  const title = await generateTextTitle(content)
+  const db = getDb()
+  const [note] = await db
+    .insert(memoryNote)
+    .values({
+      userId: user.id,
+      kind: NOTE_KIND.FRAGMENT,
+      status: NOTE_STATUS.NOT_STARTED,
+      privacy: PRIVACY_PRIVATE,
+      autoTitle: title,
+      coverPhoto: '',
+      coverThumb: '',
+      emotions: [],
+    })
+    .returning()
+
+  if (!note) throw new AppError(500, '记忆创建失败')
+
+  await ensureStat(user.id)
+  return note
+}
+
 /** AI 开场白 */
 export async function getOpening(user: AuthUser, memoryId: number, request: Request) {
   const note = await getOwnedNote(user, memoryId, request)

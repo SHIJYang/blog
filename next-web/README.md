@@ -2,6 +2,8 @@
 
 用 Next.js 16 Route Handlers 重写的博客后端，**接口契约与旧 Spring Boot 后端保持一致**，目标是替换公开读与后台 CRUD 的慢链路。
 
+> 状态：**已取代 `../backend`（Spring Boot）。旧后端已淘汰（2026-12-07），只读不改；后续所有后端改动只在本项目进行。**
+
 ## 技术选型
 
 | 项 | 选择 | 说明 |
@@ -27,7 +29,7 @@
 ### 拾光（`/api/memory/**`，沿用旧路径）
 
 - 记忆：`create`、`list`、`search`、`detail`、`stat`、`abandon`、`update`、`privacy`、`fragment`
-- 对话：`ai/opening`、`chat/send`、`chat/img`、`condense`
+- 对话：`ai/opening`、`chat/start`（文字开启对话，标题由 AI 生成）、`chat/send`、`chat/img`、`condense`
 - 封存：`pin/status`、`pin/set`、`pin/verify`（5 分钟滑动令牌，5 次错误锁 30 分钟）
 - 闪光点：`insights`、`insight/add`、`insight/delete`
 - 情绪：`emotion/stats`、`emotion/merge`

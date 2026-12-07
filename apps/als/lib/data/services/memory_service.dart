@@ -94,6 +94,13 @@ class MemoryService {
     return MemoryNote.fromJson(data as Map<String, dynamic>);
   }
 
+  /// POST /api/memory/chat/start：写下一句话 → 创建文字记忆并开启对话（status=1 未开始），
+  /// 标题由 AI 生成；这句话随后由 [chatSend] 记为对话首条消息。
+  Future<MemoryNote> createText(String content) async {
+    final data = await _client.post('/api/memory/chat/start', body: {'content': content});
+    return MemoryNote.fromJson(data as Map<String, dynamic>);
+  }
+
   /// POST /api/memory/create：上传照片创建记忆（kind=1，status=1 未开始），
   /// 对齐 Android 参考：上传成功后立即进入对话页。
   Future<MemoryNote> createPhoto(Uint8List bytes, String filename) async {

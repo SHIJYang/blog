@@ -453,7 +453,7 @@ class _MonthHeader extends StatelessWidget {
   }
 }
 
-/// 碎念快速输入：一次输入即「已成念」，回车或点发送直接落地。
+/// 首页输入框：写下一句 → 开启与拾光的对话（这句作为对话第一条消息，标题由 AI 写）。
 /// 左侧照片按钮 = 照片记忆入口（上传后进入与拾光的对话）。
 class FragmentComposer extends StatefulWidget {
   const FragmentComposer({super.key, required this.state, this.onPhoto});
@@ -468,7 +468,6 @@ class FragmentComposer extends StatefulWidget {
 class _FragmentComposerState extends State<FragmentComposer> {
   final _controller = TextEditingController();
   final _focus = FocusNode();
-  bool _public = false;
   bool _sending = false;
 
   @override
@@ -482,13 +481,18 @@ class _FragmentComposerState extends State<FragmentComposer> {
     final content = _controller.text.trim();
     if (content.isEmpty || _sending) return;
     setState(() => _sending = true);
+    showAppMessage(context, '正在开启对话…');
     try {
-      await widget.state.submitFragment(content, privacy: _public ? 0 : 1);
+      final note = await widget.state.createText(content);
+      if (!mounted) return;
       _controller.clear();
-      _focus.requestFocus();
-      if (mounted) {
-        showAppMessage(context, _public ? '已落地，并同步发布到博客公开列表' : '已轻轻放下');
-      }
+      await Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => MemoryDetailPage(memoryId: note.id, firstMessage: content),
+        ),
+      );
+      // 对话里可能凝聚 / 改了隐私 / 废弃，回来刷新
+      if (mounted) widget.state.refreshAll();
     } on ApiException catch (e) {
       if (mounted) showAppMessage(context, e.message);
     } finally {
@@ -538,7 +542,7 @@ class _FragmentComposerState extends State<FragmentComposer> {
               maxLines: 5,
               textInputAction: TextInputAction.newline,
               decoration: const InputDecoration(
-                hintText: '记一点什么…',
+                hintText: '写一句，开启和拾光的对话…',
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
                 focusedBorder: InputBorder.none,
@@ -564,49 +568,10 @@ class _FragmentComposerState extends State<FragmentComposer> {
                 onPressed: widget.onPhoto,
                 icon: const Icon(Icons.add_a_photo_outlined, size: 19),
               ),
-              // 公开开关：默认私密；公开会立即投影到博客
-              InkWell(
-                borderRadius: BorderRadius.circular(20),
-                onTap: () => setState(() => _public = !_public),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.sm,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: _public
-                        ? AppColors.success.withValues(alpha: 0.10)
-                        : AppColors.surface,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        _public
-                            ? Icons.public_outlined
-                            : Icons.lock_outline,
-                        size: 14,
-                        color: _public
-                            ? AppColors.success
-                            : AppColors.textMuted,
-                      ),
-                      const SizedBox(width: 3),
-                      Text(
-                        _public ? '公开' : '私密',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: _public
-                              ? AppColors.success
-                              : AppColors.textMuted,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+              // 公开开关已移除：对话未凝聚时没有正文，公开会投影出空文章；
+              // 需要公开时走详情页的「凝聚并发布」或隐私菜单（带二次确认）。
               IconButton(
-                tooltip: '落地',
+                tooltip: '开启对话',
                 style: IconButton.styleFrom(
                   backgroundColor:
                       canSend ? AppColors.primary : AppColors.surface,
@@ -654,7 +619,7 @@ class _FragmentComposerState extends State<FragmentComposer> {
                     ),
                     if (!compact)
                       Text(
-                        'Enter 落地',
+                        'Enter 开启对话',
                         style: TextStyle(
                           fontSize: 10.5,
                           letterSpacing: 0.4,
@@ -728,6 +693,13 @@ class ShiguangState extends ChangeNotifier {
   /// 照片记忆创建（kind=1，status=1 未开始），随后进对话页。
   Future<MemoryNote> createPhoto(Uint8List bytes, String filename) async {
     final note = await _service.createPhoto(bytes, filename);
+    await refreshAll();
+    return note;
+  }
+
+  /// 文字开启对话（kind=2，status=1 未开始，标题由 AI 写），随后进对话页发第一句。
+  Future<MemoryNote> createText(String content) async {
+    final note = await _service.createText(content);
     await refreshAll();
     return note;
   }

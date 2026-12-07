@@ -162,6 +162,68 @@ void main() {
     expect(find.text('说点什么，或者只发一张照片…'), findsOneWidget);
   });
 
+  testWidgets('文字入口：写一句 → 开启对话 → 首句自动发出', (tester) async {
+    var startBody = <String, dynamic>{};
+    var sendBody = <String, dynamic>{};
+    var openingCalled = false;
+    await tester.pumpWidget(host(memoryApiMock(overrides: {
+      '/api/memory/chat/start': (request) {
+        startBody = jsonDecode((request as http.Request).body) as Map<String, dynamic>;
+        return jsonResponse({
+          'code': 200, 'message': 'ok',
+          'data': {'id': 88, 'kind': 2, 'status': 1, 'privacy': 1, 'autoTitle': '很圆的月亮'},
+        });
+      },
+      '/api/memory/detail': (_) => jsonResponse({
+            'code': 200, 'message': 'ok',
+            'data': {
+              'note': {'id': 88, 'kind': 2, 'status': 1, 'privacy': 1, 'autoTitle': '很圆的月亮'},
+              'messages': [],
+              'messageCount': 0,
+              'relatedMemories': [],
+            },
+          }),
+      '/api/memory/insights': (_) => jsonResponse({
+            'code': 200, 'message': 'ok', 'data': [],
+          }),
+      '/api/memory/ai/opening': (_) {
+        openingCalled = true;
+        return jsonResponse({'code': 200, 'message': 'ok', 'data': {'opening': ''}});
+      },
+      '/api/memory/chat/send': (request) {
+        sendBody = jsonDecode((request as http.Request).body) as Map<String, dynamic>;
+        return jsonResponse({
+          'code': 200, 'message': 'ok',
+          'data': {
+            'reply': '月亮很圆，我看见了。',
+            'emotion': '松弛',
+            'status': 2,
+            'recalled': false,
+            'relatedMemories': [],
+          },
+        });
+      },
+    }), const ShiguangHomePage()));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField).first, '今天下班路上看到很圆的月亮');
+    await tester.pump(); // 让输入框重建，发送按钮解除禁用
+    await tester.tap(find.byIcon(Icons.send_outlined));
+    await tester.pumpAndSettle();
+
+    // 标题由 AI 写：创建时不再传标题，只传第一句
+    expect(startBody['content'], '今天下班路上看到很圆的月亮');
+    expect(startBody.containsKey('title'), isFalse);
+    // 第一句作为对话首条消息发出
+    expect(sendBody['memoryId'], 88);
+    expect(sendBody['content'], '今天下班路上看到很圆的月亮');
+    // 已有首句，不再取开场白
+    expect(openingCalled, isFalse);
+    // 对话页：AI 标题 + 回复
+    expect(find.text('很圆的月亮'), findsOneWidget);
+    expect(find.text('月亮很圆，我看见了。'), findsOneWidget);
+  });
+
   testWidgets('对话：直接发送 → 打字机显现回复', (tester) async {
     var sendBody = <String, dynamic>{};
     await tester.pumpWidget(host(MockClient((request) async {
