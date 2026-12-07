@@ -5,8 +5,8 @@
 | 目录 | 是什么 | 技术栈 | 状态 |
 |---|---|---|---|
 | `frontend/` | **公开创作端**（博客前台 + 管理后台） | Vue 3.5 · Vite 8 · Element Plus · Pinia | 在跑 |
-| `backend/` | **统一底座**（博客 + 拾光 + 念生 同一个 Spring Boot 服务） | Java 21 · Spring Boot 4.0.6 · MyBatis-Plus · PostgreSQL 17 | 在跑（本地 PG / 生产 Supabase PG） |
-| `next-web/` | **新后端实验**（Route Handlers 重写，接口契约与旧后端一致） | Next.js 16.4 · TypeScript 5 · Drizzle ORM · zod | 并行演进，未替换旧后端 |
+| `backend/` | **旧统一底座**（Spring Boot 单服务，已被 `next-web/` 取代） | Java 21 · Spring Boot 4.0.6 · MyBatis-Plus · PostgreSQL 17 | **已淘汰（2026-12-07）：只读不改，仅作参考** |
+| `next-web/` | **后端唯一实现**（博客 + 拾光 + 念生，接口契约与旧后端一致） | Next.js 16.4 · TypeScript 5 · Drizzle ORM · zod | **在用；后续后端改动只改这里** |
 | `apps/als/` | **拾光 / 念生 客户端**（单 App 双域，Android + Web + Windows） | Flutter | M0~M2 完成，M3 部分 |
 | `apps/addtoblog/` | **Markdown 发布器**（桌面端，拖文件发博客） | Flutter | 可用，独立演进 |
 | `archive/android-memory/` | 旧 Android 客户端（已下线，仅存档参考） | Kotlin + ViewBinding | **只读，不改** |
@@ -56,28 +56,25 @@ docs/                        架构与调研文档（先看这里）
 依赖产物（`node_modules`、`.next`、`dist`、`build`、`.dart_tool`）不入库，首次运行先自行安装。
 
 ```bash
-# 1) 后端（需 JDK 21；连接与密钥在 application.yml，Flyway 启动时建表）
-cd backend
-# IDEA 里运行 BlogApplication（默认 8080，直连 Supabase PG17）
-# 想改用本地库：docker compose up -d，并把 datasource.url 换成 jdbc:postgresql://localhost:5432/blog
-
-# 2) 前端（vite 代理固定指向本机 8080，无 .env 文件）
-cd frontend
-npm install
-npm run dev
-
-# 3) 新后端实验（可选，需 next-web/.env.local 提供 DATABASE_URL / JWT_SECRET）
+# 1) 后端（唯一实现，需 next-web/.env.local 提供 DATABASE_URL / JWT_SECRET）
 cd next-web
 npm install
 npm run dev
 
-# 4) 客户端 / 发布器（可选，需 Flutter SDK）
+# 2) 前端（vite 代理指向后端，无 .env 文件）
+cd frontend
+npm install
+npm run dev
+
+# 3) 客户端 / 发布器（可选，需 Flutter SDK）
 cd apps/als && flutter pub get && flutter run -d windows   # 或 -d chrome / Android
 cd apps/addtoblog && flutter pub get && flutter run -d windows
 ```
 
+> `backend/`（Java 21 + Spring Boot）已于 2026-12-07 淘汰：**只读，不再启动、不再修改**。历史启动方式见 git 历史。
+
 ## 仓库约定
 
 - 产物与依赖一律不入库，根目录 `.gitignore` 是唯一忽略清单（子目录不再各自维护规则）；本地密钥（`.env.local`、`application-local*.yml`、签名文件）**绝不提交**。
-- `main` 是唯一主干；`next-web/` 与 `backend/` 并存期间，任何接口改动需双向同步，契约以 `docs/legacy/api-2026-08.openapi.json` 为基线。
+- `main` 是唯一主干。**后端统一改 `next-web/`**：`backend/`（Java/Spring Boot）已于 2026-12-07 淘汰，只读不改，也不再是生产实现；接口契约以 `next-web/src/app/api/` 现实现为准，`docs/legacy/api-2026-08.openapi.json` 仅作历史基线参考。
 - `archive/` 只读；改历史代码请开分支，不要就地改存档。

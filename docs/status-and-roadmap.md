@@ -1,5 +1,7 @@
 # 项目计划书 · 拾光 / 念生
 
+> **2026-12-07 更新（后端选型定稿）**：`backend/`（Java 21 + Spring Boot）**已淘汰，后续不再修改**，仅作存档参考。后端唯一实现是 `next-web/`（Next.js Route Handlers + Drizzle）。本文下文若提到“后端 / `Memory*Service` / `@Scheduled`”等旧实现，请按 `next-web/src/server/services/` 的对应实现理解，不要再去改 `backend/`。
+
 > 更新：2026-11-02 ｜ 适用对象：接下来要写 Flutter 客户端的自己（含三个月后接手的人）
 > 结论先说：**后端与 Web 管理端可用；Flutter 客户端（`apps/als`，单 App 双域）已完成 M0 地基 + M1 拾光 MVP + M2 念生 MVP，并落地 M3 的公开内容闭环（公开广场记忆/文章双 Tab、公开记忆详情、公开文章阅读、发布后直达阅读），`flutter analyze` 0 issues、32 个测试全绿、Web 构建通过、CORS 跨源登录链路实测打通。下一阶段：M3 其余动效/离线项 → M4 移动端。**
 
