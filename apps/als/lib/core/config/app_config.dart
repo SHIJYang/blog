@@ -34,6 +34,9 @@ class AppConfig {
   /// 应用展示名。
   static const String appName = '念生';
 
+  /// 展示用版本号（与 pubspec.yaml 的 version 保持一致，改版本时一起改）。
+  static const String version = '1.0.2+3';
+
   // ---- 万年历（接口盒 getday） ----
   // 默认内置项目自己的 ID/KEY，可用 dart-define 覆盖：
   // `flutter build apk --dart-define=ALS_ALMANAC_ID=xxx --dart-define=ALS_ALMANAC_KEY=yyy`

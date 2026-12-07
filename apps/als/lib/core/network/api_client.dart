@@ -116,11 +116,14 @@ class ApiClient {
       throw ApiException(ApiException.networkError, '请求超时，请稍后再试');
     } on Exception catch (e) {
       // ClientException / SocketException / HandshakeException 等。
-      // 括号里带上底层原因，手机端排障用（DNS/TLS/被拒一眼可辨）。
-      final brief = e.toString();
+      // 文案里带上「实际请求的地址 + 底层原因」：手机端排障时，
+      // 一眼能看出是连错了 host（如残留 localhost）、DNS 还是 TLS 握手失败。
+      final url = request.url.toString();
+      final brief = e.toString().replaceAll('\n', ' ');
+      final trimmed = brief.length > 140 ? brief.substring(0, 140) : brief;
       throw ApiException(
         ApiException.networkError,
-        '无法连接服务器（${brief.length > 140 ? brief.substring(0, 140) : brief}）',
+        '无法连接服务器 $url（$trimmed）',
       );
     }
     return _handleResponse(response);

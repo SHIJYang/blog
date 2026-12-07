@@ -118,6 +118,13 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                     ],
                   ),
+                  const SizedBox(height: AppSpacing.md),
+                  // 登录页就亮出后端地址：连不上时第一眼能判断装的是不是对的包
+                  Text(
+                    'v${AppConfig.version} · ${AppConfig.baseUrl}',
+                    textAlign: TextAlign.center,
+                    style: AppFonts.mono(size: 10, color: AppColors.textMuted),
+                  ),
                 ],
               ),
             ),
