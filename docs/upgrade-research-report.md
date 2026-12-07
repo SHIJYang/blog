@@ -1,5 +1,7 @@
 # SHIJYang/blog 升级调研报告
 
+> **2026-12-07 状态说明（先读）**：本文是 2026-10 的**历史决策快照**，其中「D15 后端继续 Spring Boot」与「MySQL 默认线」均已被后续实现取代：**后端定为 `next-web`（Next.js Route Handlers + Drizzle），`backend/`（Spring Boot）已淘汰、只读不改，数据库为 PostgreSQL 17 + pgvector**。下文 Java / MySQL / Flyway 相关结论仅作调研记录，不要再据此施工。
+
 > 调研时间：2026-10-27（**v5 · 数据库结论回正，MySQL 默认线**）　｜　对象：GitHub `SHIJYang/blog`（本地 `D:/sjy/blog` 同源）
 > 方式：只读。`git ls-tree` / `git show` / `git merge-tree` 逐分支读取 + `SHOW CREATE TABLE` 原文 + 生产域名只读探测。**未改任何分支、未提交。**
 > 标注：`来源：xxx` 可验证；`推断` 无直接证据；`待确认` 需你补充。

@@ -1,12 +1,12 @@
 # 拾光（als）
 
-拾光 + 念生 双域 Flutter 客户端。按 `docs/status-and-roadmap.md` §6 蓝图实现，当前进度：**M0 地基、M1 拾光 MVP、M2 念生 MVP 全部落地；M3 的「公开内容闭环」已完成**（公开广场记忆/文章双 Tab、公开记忆详情、公开文章阅读、凝聚发布后直达文章），M3 其余项与 M4（移动端）未开工。
+拾光 + 念生 双域 Flutter 客户端。按 `docs/status-and-roadmap.md` §6 蓝图实现，当前进度：**M0 地基、M1 拾光、M2 念生、M3 公开内容闭环 + 三级沉淀/年度报告/阶段聚合/关系图谱/记忆↔文章联动均已完成**；M4 已产出正式签名 APK（`flutter_secure_storage`、`FLAG_SECURE` 尚未接入），iOS 未生成。后端唯一实现是 `next-web`，Java 后端已淘汰。
 
 ## 怎么跑
 
 ```bash
-# 后端（8080，需先启动）
-cd backend && mvn spring-boot:run
+# 后端（唯一实现；默认 3000，需 next-web/.env.local 提供 DATABASE_URL / JWT_SECRET）
+cd next-web && npm run dev
 
 # Flutter（Windows 桌面需要 VS C++ 工具链；Web 开箱即用）
 cd apps/als
@@ -40,7 +40,7 @@ lib/
 └── presentation/
     ├── shell/app_shell.dart          # 宽屏 NavigationRail / 窄屏 NavigationBar
     ├── auth/                         # 登录 / 注册
-    ├── shiguang/                     # 时光轴、碎念、详情、那年今日、情绪、公开广场（记忆/文章双 Tab）、PIN 门
+    ├── shiguang/                     # 时光轴、开启对话、详情、那年今日、情绪、公开广场（记忆/文章双 Tab）、PIN 门、年度报告入口、阶段卡
     │   ├── public_square_page.dart   # 公开广场壳：记忆 / 文章两个只读 Tab
     │   ├── public_memory_detail_page.dart
     │   ├── public_article_detail_page.dart
@@ -66,14 +66,12 @@ lib/
 ## 打包
 
 ```bash
-# 后端 JAR（产物 backend/target/blog-backend-1.0.0.jar）
-cd backend && mvn -DskipTests package
-
 # Android APK（产物 build/app/outputs/flutter-apk/app-release.apk）
-# 指向生产后端（2026-11-01 起的正式包都这么打）：
+# applicationId = art.qisont.niansheng；release 签名读 android/key.properties + android/keystore/*.jks（均不入库，请自行备份）
+# 指向生产后端（next-web 公网入口）：
 cd apps/als && flutter build apk --release --dart-define=ALS_BASE_URL=https://api.qisont.art
-# 本地后端调试包（默认 localhost:8080，不用 dart-define）：
-flutter build apk --release
+# 本地后端调试包（debug 默认 localhost:3000；release 默认生产域名，调试请显式传 dart-define）：
+flutter build apk --release --dart-define=ALS_BASE_URL=http://localhost:3000
 # 更小的安装包（按 ABI 拆分，单包约 1/3 体积）
 flutter build apk --release --split-per-abi --dart-define=ALS_BASE_URL=https://api.qisont.art
 ```
@@ -92,14 +90,14 @@ flutter build apk --release --split-per-abi --dart-define=ALS_BASE_URL=https://a
 
 ```bash
 flutter analyze   # 0 issues
-flutter test      # 31 个用例：ApiClient 解包/401/403/sealed头/图片URL、模型解析、AuthState、壳/页面加载冒烟、公开记忆/文章读面、照片与对话流
+flutter test      # 10 个测试文件、50+ 用例：ApiClient、模型、AuthState、壳/页面加载、公开读面、照片与对话流、年度报告/图谱/阶段卡
 ```
 
 ## 已知边界
 
 - Windows 原生构建需自装 Visual Studio 2022（含 "Desktop development with C++"）；Web 已构建验证。
-- 碎念「公开」开关在输入框上直接切换；设公开同样会立即投影到博客（输入时已可见提示）。
-- 碎念框左侧的照片按钮 = 照片记忆入口：选图 → 本地压缩（1600px/JPEG85，对齐 Android 参考）→ `POST /memory/create` → 直进对话页（聚焦输入框）。
+- 首页输入框「写一句，开启和拾光的对话…」= 开启对话入口：创建文字记忆（标题由 AI 生成）→ 进对话页自动把第一句作为首条消息发出；不再有「公开/私密」开关，公开走详情页「凝聚并发布」或隐私菜单。
+- 首页输入框左侧照片按钮 = 照片记忆入口：选图 → 本地压缩（1600px/JPEG85，对齐 Android 参考）→ `POST /memory/create` → 直进对话页（聚焦输入框）。
 - 对话对齐原 Android ChatFragment（archive/android-memory）：打字机效果 + 「拾光正在输入…」+ 凝聚并发布一键。
 - 封存数量占位来自解锁后本人列表计数（后端无专用计数端点）。
 - 公开文章正文走轻量 HTML 渲染（标题/段落/列表/引用/代码/图片）；表格等复杂标签降级为纯文本，不引 WebView。
