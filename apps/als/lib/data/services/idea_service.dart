@@ -39,6 +39,12 @@ class IdeaService {
     return Idea.fromJson(data as Map<String, dynamic>);
   }
 
+  /// GET /api/idea/graph：关系图谱（idea_relation 边 + 共享标签兜底）。
+  Future<IdeaGraph> graph() async {
+    final data = await _client.get('/api/idea/graph');
+    return IdeaGraph.fromJson(data as Map<String, dynamic>);
+  }
+
   /// GET /api/idea/{id}。
   Future<Idea> get(int id) async {
     final data = await _client.get('/api/idea/$id');

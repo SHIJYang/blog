@@ -10,6 +10,7 @@ import '../../state/auth_state.dart';
 import '../../state/pin_state.dart';
 import '../shiguang/emotions_page.dart';
 import '../shiguang/public_square_page.dart';
+import 'annual_report_page.dart';
 import 'profile_edit_page.dart';
 
 /// 我的：账号信息 / 封存 PIN / 入口 / 退出。
@@ -233,6 +234,19 @@ class _ProfilePageState extends State<ProfilePage> {
                       ),
                       onTap: () => Navigator.of(context).push(
                         MaterialPageRoute(builder: (_) => const EmotionsPage()),
+                      ),
+                    ),
+                    ListTile(
+                      leading: const Icon(Icons.auto_graph_outlined, size: 20),
+                      title: const Text('年度报告'),
+                      subtitle: const Text(
+                        '这一年的记忆、对话与公开文章',
+                        style: TextStyle(fontSize: 12),
+                      ),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const AnnualReportPage(),
+                        ),
                       ),
                     ),
                   ],

@@ -12,8 +12,8 @@ class AppConfig {
   /// 生产后端（公网经 Nginx 反代，源站同机）。
   static const String productionBaseUrl = 'https://api.qisont.art';
 
-  /// 本机后端（`flutter run` 默认）。
-  static const String devBaseUrl = 'http://localhost:8080';
+  /// 本机后端（`flutter run` 默认）：next-web `npm run dev` 的 3000 端口。
+  static const String devBaseUrl = 'http://localhost:3000';
 
   /// 后端根地址（不带结尾斜杠）。
   ///

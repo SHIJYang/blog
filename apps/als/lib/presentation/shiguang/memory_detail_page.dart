@@ -18,6 +18,7 @@ import '../../state/pin_state.dart';
 import 'widgets/authed_image.dart';
 import 'widgets/chat_widgets.dart';
 import 'widgets/privacy_menu.dart';
+import 'widgets/sediment_badge.dart';
 import 'public_article_detail_page.dart';
 import '../widgets/states.dart';
 
@@ -65,6 +66,7 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
   int? _articleId; // 公开记忆已投影的博客文章 id（用于「查看公开文章」）
   bool _loading = true;
   String? _error;
+  bool _sedimentPulse = false;
 
   // 对话
   final _chatController = TextEditingController();
@@ -314,6 +316,12 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
         sealed: _sealed,
       );
       await _load();
+      if (mounted) {
+        setState(() => _sedimentPulse = true);
+        Future<void>.delayed(const Duration(milliseconds: 1200), () {
+          if (mounted) setState(() => _sedimentPulse = false);
+        });
+      }
       return true;
     } on ApiException catch (e) {
       if (mounted) showAppMessage(context, e.message);
@@ -671,6 +679,10 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
             // 对话是主体（照片记忆进来第一步就是聊）
             _buildChat(jwt, sealedToken),
             const SizedBox(height: AppSpacing.lg),
+            if (_sedimentPulse) ...[
+              _SedimentRipple(level: note.sedimentLevel),
+              const SizedBox(height: AppSpacing.sm),
+            ],
             _buildCondenseRow(),
             const SizedBox(height: AppSpacing.xl),
             _buildDiary(note),
@@ -731,6 +743,8 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
               text: statusLabel(note.status),
               color: statusColor(note.status),
             ),
+            if (note.sedimentLevel > 0)
+              SedimentBadge(level: note.sedimentLevel),
             for (final e in note.emotionList)
               MiniBadge(text: e, color: emotionColor(e)),
             Text(
@@ -758,6 +772,11 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
   }
 
   Widget _buildCondenseRow() {
+    final note = _detail?.note;
+    final canDraft = note != null &&
+        note.status == 3 &&
+        note.privacy != 0 &&
+        (note.finalDiary?.trim().isNotEmpty ?? false);
     return Wrap(
       spacing: AppSpacing.sm,
       runSpacing: AppSpacing.sm,
@@ -772,8 +791,62 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
           icon: const Icon(Icons.publish_outlined, size: 16),
           label: const Text('凝聚并发布'),
         ),
+        if (canDraft)
+          OutlinedButton.icon(
+            onPressed: _toDraft,
+            icon: const Icon(Icons.post_add_outlined, size: 16),
+            label: const Text('转为博客草稿'),
+          ),
       ],
     );
+  }
+
+  /// 私念转公文：AI 把私密日记提炼成公开稿，落为博客草稿（status=0），不改变记忆隐私。
+  Future<void> _toDraft() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('转为博客草稿？'),
+        content: const Text(
+          'AI 会把这篇私密日记提炼成可公开发表的稿子，存为博客草稿（不会自动发布，也不会改变记忆的隐私状态）。你可以在博客后台继续编辑并发布。',
+          style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('取消'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('生成草稿'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    showAppMessage(context, 'AI 正在提炼公开稿…');
+    try {
+      final result = await _memoryService.toDraft(widget.memoryId);
+      if (!mounted) return;
+      await showDialog<void>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(result.created ? '已存为博客草稿' : '草稿已更新'),
+          content: Text(
+            '《${result.title ?? '未命名'}》\n\n可在博客后台编辑并发布；重复点击只会更新同一篇草稿。',
+            style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('知道了'),
+            ),
+          ],
+        ),
+      );
+    } on ApiException catch (e) {
+      if (mounted) showAppMessage(context, e.message);
+    }
   }
 
   Widget _buildDiary(MemoryNote note) {
@@ -1007,6 +1080,68 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
       ],
     );
   }
+}
+
+/// 凝聚成功后的沉淀扩散动画：三圈按等级逐层亮起。
+class _SedimentRipple extends StatelessWidget {
+  const _SedimentRipple({required this.level});
+
+  final int level;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = switch (level) {
+      3 => AppColors.primaryStrong,
+      2 => AppColors.primary,
+      _ => AppColors.textMuted,
+    };
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 1100),
+      curve: Curves.easeOutCubic,
+      builder: (context, value, _) => SizedBox(
+        height: 56,
+        child: Center(
+          child: CustomPaint(
+            size: const Size(160, 56),
+            painter: _RipplePainter(progress: value, level: level, color: color),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _RipplePainter extends CustomPainter {
+  _RipplePainter({
+    required this.progress,
+    required this.level,
+    required this.color,
+  });
+
+  final double progress;
+  final int level;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final paint = Paint()..style = PaintingStyle.stroke..strokeWidth = 1.2;
+    final rings = level.clamp(1, 3);
+    for (var i = 0; i < rings; i += 1) {
+      final local = ((progress - i * 0.18).clamp(0.0, 1.0));
+      if (local <= 0) continue;
+      final radius = 6 + local * (28 + i * 10);
+      paint.color = color.withValues(alpha: (1 - local) * 0.55);
+      canvas.drawCircle(center, radius, paint);
+    }
+    final dot = Paint()..color = color.withValues(alpha: 0.85);
+    canvas.drawCircle(center, 3, dot);
+  }
+
+  @override
+  bool shouldRepaint(_RipplePainter oldDelegate) =>
+      oldDelegate.progress != progress || oldDelegate.level != level;
 }
 
 

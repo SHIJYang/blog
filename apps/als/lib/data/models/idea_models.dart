@@ -116,6 +116,71 @@ class Idea {
       );
 }
 
+/// 关系图谱（后端 /api/idea/graph）。
+class IdeaGraph {
+  const IdeaGraph({
+    required this.nodes,
+    required this.edges,
+    required this.source,
+  });
+
+  final List<IdeaGraphNode> nodes;
+  final List<IdeaGraphEdge> edges;
+
+  /// relation / tag / mixed：边来自关系表、标签兜底或两者混合。
+  final String source;
+
+  static IdeaGraph fromJson(Map<String, dynamic> j) => IdeaGraph(
+        nodes: asMapList(j['nodes']).map(IdeaGraphNode.fromJson).toList(),
+        edges: asMapList(j['edges']).map(IdeaGraphEdge.fromJson).toList(),
+        source: asStr(j['source']) ?? 'relation',
+      );
+}
+
+class IdeaGraphNode {
+  const IdeaGraphNode({
+    required this.id,
+    required this.title,
+    required this.state,
+    required this.priority,
+    required this.tags,
+  });
+
+  final int id;
+  final String title;
+  final String state;
+  final int priority;
+  final List<String> tags;
+
+  static IdeaGraphNode fromJson(Map<String, dynamic> j) => IdeaGraphNode(
+        id: asInt(j['id']) ?? 0,
+        title: asStr(j['title']) ?? '',
+        state: asStr(j['state']) ?? '',
+        priority: asInt(j['priority']) ?? 0,
+        tags: (j['tags'] as List?)?.map((e) => e.toString()).toList() ?? const [],
+      );
+}
+
+class IdeaGraphEdge {
+  const IdeaGraphEdge({
+    required this.from,
+    required this.to,
+    required this.type,
+    required this.weight,
+  });
+
+  final int from;
+  final int to;
+  final String type;
+  final double weight;
+
+  static IdeaGraphEdge fromJson(Map<String, dynamic> j) => IdeaGraphEdge(
+        from: asInt(j['from']) ?? 0,
+        to: asInt(j['to']) ?? 0,
+        type: asStr(j['type']) ?? 'related',
+        weight: (j['weight'] as num?)?.toDouble() ?? 1,
+      );
+}
 /// 迁移流水（后端 IdeaTransition）。trigger：manual / ai / rule。
 class IdeaTransition {
   const IdeaTransition({

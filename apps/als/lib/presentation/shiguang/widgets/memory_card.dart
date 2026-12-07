@@ -4,6 +4,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/labels.dart';
 import '../../../data/models/memory_models.dart';
 import 'authed_image.dart';
+import 'sediment_badge.dart';
 
 /// 记忆 / 碎念卡片（列表、时光轴、那年今日共用）。
 class MemoryCard extends StatelessWidget {
@@ -88,6 +89,8 @@ class MemoryCard extends StatelessWidget {
                       children: [
                         _Badge(text: kindLabel(item.kind), color: AppColors.textSecondary, icon: kindIcon(item.kind)),
                         _Badge(text: statusLabel(item.status), color: statusColor(item.status)),
+                        if (item.sedimentLevel > 0)
+                          SedimentBadge(level: item.sedimentLevel, showLabel: false),
                         for (final e in item.emotionList.take(3))
                           _Badge(text: e, color: emotionColor(e)),
                         Text(

@@ -22,6 +22,7 @@ import 'public_square_page.dart';
 import 'emotions_page.dart';
 import 'widgets/almanac_card.dart';
 import 'widgets/memory_card.dart';
+import 'widgets/phase_card.dart';
 import 'widgets/pin_gate.dart';
 import '../widgets/states.dart';
 
@@ -206,6 +207,106 @@ class _ShiguangHomePageState extends State<ShiguangHomePage> {
     );
   }
 
+  /// 阶段卡片：点某一段，列出这段日期内的记忆。
+  void _openPhaseSegment(PhaseSegment segment) {
+    final start = _parseMonthDay(segment.start);
+    if (start == null) return;
+    final parsedEnd = _parseMonthDay(segment.end, year: start.year);
+    if (parsedEnd == null) return;
+    final end = parsedEnd.isBefore(start)
+        ? DateTime(parsedEnd.year + 1, parsedEnd.month, parsedEnd.day)
+        : parsedEnd;
+    final matched = _state.groups
+        .expand((group) => group.memories)
+        .where((item) {
+          final time = item.finishTime ?? item.createTime;
+          if (time == null) return false;
+          return !time.isBefore(start) &&
+              time.isBefore(end.add(const Duration(days: 1)));
+        })
+        .toList();
+    final token = context.read<AuthState>().token;
+
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.background,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.dialog)),
+      ),
+      builder: (sheetContext) {
+        return SafeArea(
+          child: SizedBox(
+            height: MediaQuery.of(sheetContext).size.height * 0.55,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.md,
+                    AppSpacing.md,
+                    AppSpacing.md,
+                    AppSpacing.sm,
+                  ),
+                  child: Row(
+                    children: [
+                      Text(
+                        '${segment.start} ~ ${segment.end}',
+                        style: Theme.of(sheetContext).textTheme.titleMedium,
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      Text(
+                        '${matched.length} 条',
+                        style: Theme.of(sheetContext).textTheme.labelSmall,
+                      ),
+                    ],
+                  ),
+                ),
+                const Divider(),
+                Expanded(
+                  child: matched.isEmpty
+                      ? const EmptyState(
+                          message: '这一段没有留下记录。',
+                          icon: Icons.nights_stay_outlined,
+                        )
+                      : ListView.separated(
+                          padding: const EdgeInsets.all(AppSpacing.md),
+                          itemCount: matched.length,
+                          separatorBuilder: (_, _) =>
+                              const SizedBox(height: AppSpacing.sm),
+                          itemBuilder: (context, index) => MemoryCard(
+                            item: matched[index],
+                            token: token,
+                            onTap: () {
+                              Navigator.of(sheetContext).pop();
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) => MemoryDetailPage(
+                                    memoryId: matched[index].id,
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  DateTime? _parseMonthDay(String value, {int? year}) {
+    final parts = value.split('-');
+    if (parts.length != 2) return null;
+    final month = int.tryParse(parts[0]);
+    final day = int.tryParse(parts[1]);
+    if (month == null || day == null) return null;
+    return DateTime(year ?? DateTime.now().year, month, day);
+  }
+
   Widget _buildBody() {
     if (_state.loading && _state.groups.isEmpty) {
       return const _HomeSkeleton();
@@ -238,6 +339,14 @@ class _ShiguangHomePageState extends State<ShiguangHomePage> {
                 sealedCount: _state.sealedCount,
               ),
               const SizedBox(height: AppSpacing.lg),
+              if (_state.phase != null) ...[
+                PhaseCard(
+                  phase: _state.phase,
+                  loading: _state.phaseLoading,
+                  onTapSegment: _openPhaseSegment,
+                ),
+                const SizedBox(height: AppSpacing.lg),
+              ],
               FragmentComposer(state: _state, onPhoto: _pickPhoto),
               const SizedBox(height: AppSpacing.xl),
             ]),
@@ -661,6 +770,8 @@ class ShiguangState extends ChangeNotifier {
   MemoryStat? stat;
   List<TimelineGroup> groups = [];
   int? sealedCount;
+  PhaseState? phase;
+  bool phaseLoading = false;
   bool loading = false;
   String? error;
 
@@ -682,6 +793,15 @@ class ShiguangState extends ChangeNotifier {
       final page = await listFuture;
       sealedCount = page?.records.where((m) => m.privacy == 2).length;
       error = null;
+      phaseLoading = true;
+      notifyListeners();
+      try {
+        phase = await _service.phase();
+      } on ApiException {
+        phase = null; // 阶段状态失败不影响首页主链路
+      } finally {
+        phaseLoading = false;
+      }
     } on ApiException catch (e) {
       error = e.message;
     } finally {

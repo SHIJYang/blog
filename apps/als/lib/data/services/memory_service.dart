@@ -226,6 +226,42 @@ class MemoryService {
     return asMapList(data).map(EmotionStat.fromJson).toList();
   }
 
+  // ---------------- 年度报告 / 阶段状态 ----------------
+
+  /// GET /api/memory/annual?year=：年度报告（公私双轴）。
+  Future<AnnualReport> annual(int year) async {
+    final data = await _client.get('/api/memory/annual', query: {'year': '$year'});
+    return AnnualReport.fromJson(data as Map<String, dynamic>);
+  }
+
+  /// GET /api/memory/phase?days=：阶段性状态聚合（服务端 6h 缓存）。
+  Future<PhaseState> phase({int days = 30}) async {
+    final data = await _client.get('/api/memory/phase', query: {'days': '$days'});
+    final map = data is Map<String, dynamic> ? data : const <String, dynamic>{};
+    return PhaseState.fromJson(map);
+  }
+
+  // ---------------- 记忆 ↔ 文章联动 ----------------
+
+  /// POST /api/memory/to-article：私密日记 → AI 提炼 → 博客草稿（可重复调用，幂等更新）。
+  Future<DraftResult> toDraft(int memoryId) async {
+    final data = await _client.post('/api/memory/to-article', body: {'memoryId': memoryId});
+    return DraftResult.fromJson(data as Map<String, dynamic>);
+  }
+
+  /// GET /api/memory/article-mine?articleId=：当前登录用户是否为该文章作者。
+  Future<bool> articleMine(int articleId) async {
+    final data = await _client.get('/api/memory/article-mine', query: {'articleId': '$articleId'});
+    final map = data is Map<String, dynamic> ? data : const <String, dynamic>{};
+    return asBool(map['mine']) ?? false;
+  }
+
+  /// POST /api/memory/from-article：本人公开文章 → 私密记忆，返回 memoryId。
+  Future<int?> fromArticle(int articleId) async {
+    final data = await _client.post('/api/memory/from-article', body: {'articleId': articleId});
+    return asInt((data as Map<String, dynamic>)['memoryId']);
+  }
+
   // ---------------- PIN ----------------
 
   /// GET /api/memory/pin/status。`unlocked` 取决于当前请求是否带有效解锁令牌。

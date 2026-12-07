@@ -8,6 +8,7 @@ import '../../data/models/idea_models.dart';
 import '../../data/services/idea_service.dart';
 import 'idea_detail_page.dart';
 import 'idea_edit_page.dart';
+import 'idea_graph_page.dart';
 import 'widgets/idea_card.dart';
 import '../widgets/states.dart';
 
@@ -63,6 +64,15 @@ class _NianshengBoardPageState extends State<NianshengBoardPage> {
           appBar: AppBar(
             title: const Text('念生'),
             actions: [
+              IconButton(
+                tooltip: '关系图谱',
+                icon: const Icon(Icons.hub_outlined),
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => IdeaGraphPage(state: _state),
+                  ),
+                ),
+              ),
               IconButton(
                 tooltip: '刷新',
                 icon: const Icon(Icons.refresh),

@@ -19,6 +19,7 @@ class MemoryNote {
     this.createTime,
     this.updateTime,
     this.emotions,
+    this.sediment,
   });
 
   final int id;
@@ -32,6 +33,23 @@ class MemoryNote {
   final DateTime? finishTime;
   final DateTime? createTime;
   final DateTime? updateTime;
+
+  /// 三级沉淀：light 轻沉淀 / deep 深沉淀 / time 时光沉淀；未凝聚为 null。
+  final String? sediment;
+
+  int get sedimentLevel => switch (sediment) {
+        'time' => 3,
+        'deep' => 2,
+        'light' => 1,
+        _ => 0,
+      };
+
+  String get sedimentLabel => switch (sediment) {
+        'time' => '时光沉淀',
+        'deep' => '深沉淀',
+        'light' => '轻沉淀',
+        _ => '',
+      };
 
   /// emotions 在实体上是逗号分隔字符串（DB text[]）。
   final String? emotions;
@@ -55,6 +73,7 @@ class MemoryNote {
         createTime: asDate(j['createTime']),
         updateTime: asDate(j['updateTime']),
         emotions: asStr(j['emotions']),
+        sediment: asStr(j['sediment']),
       );
 }
 
@@ -74,6 +93,7 @@ class MemoryListItem {
     required this.messageCount,
     this.createTime,
     this.finishTime,
+    this.sediment,
   });
 
   final int id;
@@ -89,6 +109,23 @@ class MemoryListItem {
   final int messageCount;
   final DateTime? createTime;
   final DateTime? finishTime;
+
+  /// 三级沉淀：light / deep / time；未凝聚为 null。
+  final String? sediment;
+
+  int get sedimentLevel => switch (sediment) {
+        'time' => 3,
+        'deep' => 2,
+        'light' => 1,
+        _ => 0,
+      };
+
+  String get sedimentLabel => switch (sediment) {
+        'time' => '时光沉淀',
+        'deep' => '深沉淀',
+        'light' => '轻沉淀',
+        _ => '',
+      };
 
   List<String> get emotionList => (emotions ?? '')
       .split(',')
@@ -110,6 +147,7 @@ class MemoryListItem {
         messageCount: asInt(j['messageCount']) ?? 0,
         createTime: asDate(j['createTime']),
         finishTime: asDate(j['finishTime']),
+        sediment: asStr(j['sediment']),
       );
 }
 
@@ -336,5 +374,177 @@ class SealToken {
   static SealToken fromJson(Map<String, dynamic> j) => SealToken(
         token: asStr(j['token']) ?? '',
         expiresIn: asInt(j['expiresIn']) ?? 300,
+      );
+}
+
+/// 年度报告（后端 annual）。
+class AnnualReport {
+  const AnnualReport({
+    required this.year,
+    required this.memory,
+    required this.publicPart,
+    required this.ideaStates,
+  });
+
+  final int year;
+  final AnnualMemory memory;
+  final AnnualPublic publicPart;
+  final List<AnnualIdeaState> ideaStates;
+
+  static AnnualReport fromJson(Map<String, dynamic> j) => AnnualReport(
+        year: asInt(j['year']) ?? DateTime.now().year,
+        memory: AnnualMemory.fromJson((j['memory'] as Map<String, dynamic>?) ?? const {}),
+        publicPart: AnnualPublic.fromJson((j['public'] as Map<String, dynamic>?) ?? const {}),
+        ideaStates: asMapList((j['idea'] as Map<String, dynamic>?)?['distribution'])
+            .map(AnnualIdeaState.fromJson)
+            .toList(),
+      );
+}
+
+class AnnualMemory {
+  const AnnualMemory({
+    required this.total,
+    required this.messageCount,
+    required this.months,
+    required this.topEmotions,
+    this.peakMonth,
+    required this.highlights,
+  });
+
+  final int total;
+  final int messageCount;
+  final List<AnnualMonth> months;
+  final List<EmotionStat> topEmotions;
+  final int? peakMonth;
+  final List<AnnualHighlight> highlights;
+
+  static AnnualMemory fromJson(Map<String, dynamic> j) => AnnualMemory(
+        total: asInt(j['total']) ?? 0,
+        messageCount: asInt(j['messageCount']) ?? 0,
+        months: asMapList(j['months']).map(AnnualMonth.fromJson).toList(),
+        topEmotions: asMapList(j['topEmotions']).map(EmotionStat.fromJson).toList(),
+        peakMonth: asInt(j['peakMonth']),
+        highlights: asMapList(j['highlights']).map(AnnualHighlight.fromJson).toList(),
+      );
+}
+
+class AnnualMonth {
+  const AnnualMonth({required this.month, required this.count});
+
+  final int month;
+  final int count;
+
+  static AnnualMonth fromJson(Map<String, dynamic> j) => AnnualMonth(
+        month: asInt(j['month']) ?? 0,
+        count: asInt(j['count']) ?? 0,
+      );
+}
+
+class AnnualHighlight {
+  const AnnualHighlight({
+    required this.id,
+    this.title,
+    this.emotions,
+    this.time,
+  });
+
+  final int id;
+  final String? title;
+  final String? emotions;
+  final DateTime? time;
+
+  static AnnualHighlight fromJson(Map<String, dynamic> j) => AnnualHighlight(
+        id: asInt(j['id']) ?? 0,
+        title: asStr(j['title']),
+        emotions: asStr(j['emotions']),
+        time: asDate(j['time']),
+      );
+}
+
+class AnnualPublic {
+  const AnnualPublic({required this.articleCount, required this.views});
+
+  final int articleCount;
+  final int views;
+
+  static AnnualPublic fromJson(Map<String, dynamic> j) => AnnualPublic(
+        articleCount: asInt(j['articleCount']) ?? 0,
+        views: asInt(j['views']) ?? 0,
+      );
+}
+
+class AnnualIdeaState {
+  const AnnualIdeaState({required this.state, required this.count});
+
+  final String state;
+  final int count;
+
+  static AnnualIdeaState fromJson(Map<String, dynamic> j) => AnnualIdeaState(
+        state: asStr(j['state']) ?? '',
+        count: asInt(j['count']) ?? 0,
+      );
+}
+
+/// 阶段性状态（后端 phase）。
+class PhaseState {
+  const PhaseState({
+    required this.days,
+    required this.statement,
+    required this.source,
+    this.generatedAt,
+    required this.segments,
+  });
+
+  final int days;
+  final String statement;
+  final String source; // ai / fallback / empty
+  final DateTime? generatedAt;
+  final List<PhaseSegment> segments;
+
+  static PhaseState fromJson(Map<String, dynamic> j) => PhaseState(
+        days: asInt(j['days']) ?? 30,
+        statement: asStr(j['statement']) ?? '',
+        source: asStr(j['source']) ?? 'fallback',
+        generatedAt: asDate(j['generatedAt']),
+        segments: asMapList(j['segments']).map(PhaseSegment.fromJson).toList(),
+      );
+}
+
+class PhaseSegment {
+  const PhaseSegment({
+    required this.start,
+    required this.end,
+    required this.memoryCount,
+    required this.emotions,
+    required this.titles,
+  });
+
+  final String start;
+  final String end;
+  final int memoryCount;
+  final List<EmotionStat> emotions;
+  final List<String> titles;
+
+  static PhaseSegment fromJson(Map<String, dynamic> j) => PhaseSegment(
+        start: asStr(j['start']) ?? '',
+        end: asStr(j['end']) ?? '',
+        memoryCount: asInt(j['memoryCount']) ?? 0,
+        emotions: asMapList(j['emotions']).map(EmotionStat.fromJson).toList(),
+        titles: (j['titles'] as List?)?.map((e) => e.toString()).toList() ?? const [],
+      );
+}
+
+/// 记忆转草稿结果（后端 to-article）。
+class DraftResult {
+  const DraftResult({required this.articleId, this.title, required this.created});
+
+  final int articleId;
+  final String? title;
+  final bool created;
+
+  static DraftResult fromJson(Map<String, dynamic> j) => DraftResult(
+        articleId: asInt(j['articleId']) ?? 0,
+        title: asStr(j['title']),
+        created: asBool(j['created']) ?? false,
       );
 }

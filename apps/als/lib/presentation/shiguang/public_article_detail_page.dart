@@ -7,6 +7,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/article_markdown.dart';
 import '../../core/utils/labels.dart';
 import '../../data/models/public_models.dart';
+import '../../data/services/memory_service.dart';
 import '../../data/services/public_service.dart';
 import '../../state/auth_state.dart';
 import '../widgets/states.dart';
@@ -27,14 +28,19 @@ class PublicArticleDetailPage extends StatefulWidget {
 
 class _PublicArticleDetailPageState extends State<PublicArticleDetailPage> {
   late final PublicArticleService _service;
+  late final MemoryService _memoryService;
   PublicArticle? _article;
   bool _loading = true;
   String? _error;
+  bool _mine = false;
+  bool _collecting = false;
 
   @override
   void initState() {
     super.initState();
-    _service = PublicArticleService(context.read<ApiClient>());
+    final client = context.read<ApiClient>();
+    _service = PublicArticleService(client);
+    _memoryService = MemoryService(client);
     _load();
   }
 
@@ -44,10 +50,20 @@ class _PublicArticleDetailPageState extends State<PublicArticleDetailPage> {
       _error = null;
     });
     try {
+      final token = context.read<AuthState>().token;
       final article = await _service.detail(widget.articleId);
+      var mine = false;
+      if (token != null) {
+        try {
+          mine = await _memoryService.articleMine(widget.articleId);
+        } on ApiException {
+          mine = false;
+        }
+      }
       if (!mounted) return;
       setState(() {
         _article = article;
+        _mine = mine;
         _loading = false;
       });
     } on ApiException catch (e) {
@@ -56,6 +72,50 @@ class _PublicArticleDetailPageState extends State<PublicArticleDetailPage> {
         _error = e.message;
         _loading = false;
       });
+    }
+  }
+
+  /// 公文映私念：本人博客文章 → AI 提炼创作心境 → 私密记忆。
+  Future<void> _collectToShiguang() async {
+    if (_collecting) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('收进拾光？'),
+        content: const Text(
+          'AI 会体会写下这篇文字时的心境，生成一条只属于你的私密记忆。收进后可以继续和拾光聊。',
+          style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('取消'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('收进拾光'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    setState(() => _collecting = true);
+    try {
+      final memoryId = await _memoryService.fromArticle(widget.articleId);
+      if (!mounted) return;
+      setState(() => _collecting = false);
+      if (memoryId == null) return;
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => MemoryDetailPage(memoryId: memoryId),
+        ),
+      );
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() => _collecting = false);
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(e.message)));
     }
   }
 
@@ -178,6 +238,23 @@ class _PublicArticleDetailPageState extends State<PublicArticleDetailPage> {
               ),
               icon: const Icon(Icons.chat_bubble_outline, size: 16),
               label: const Text('回到原记忆'),
+            ),
+          ),
+        ],
+        // 公文映私念：本人的纯博客文章可以收进拾光，变成一条私密记忆
+        if (token != null && _mine && article.sourceMemoryId == null) ...[
+          const SizedBox(height: AppSpacing.md),
+          Center(
+            child: OutlinedButton.icon(
+              onPressed: _collecting ? null : _collectToShiguang,
+              icon: _collecting
+                  ? const SizedBox(
+                      width: 14,
+                      height: 14,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.bookmark_add_outlined, size: 16),
+              label: Text(_collecting ? '正在收进…' : '收进拾光'),
             ),
           ),
         ],
