@@ -14,6 +14,7 @@ import {
 import { getDb } from '../../db/client'
 import {
   memoryEmbedding,
+  memoryInsight,
   memoryMessage,
   memoryNote,
   memoryUserStat,
@@ -97,7 +98,33 @@ export function messageVo(message: MemoryMessageRow) {
   }
 }
 
-function listVo(note: MemoryNoteRow, messageCount: number, username: string | null) {
+/**
+ * 三级沉淀等级：轻 / 深 / 时光。
+ * 只在「已成念」的记忆上评级，未凝聚返回 null。
+ */
+export function sedimentOf(
+  note: MemoryNoteRow,
+  messageCount: number,
+  insightCount: number,
+): 'light' | 'deep' | 'time' | null {
+  if (note.status !== NOTE_STATUS.CONDENSED) return null
+  const diaryLength = (note.finalDiary ?? '').trim().length
+  const emotionCount = (note.emotions ?? []).filter(Boolean).length
+  if (messageCount >= 12 && insightCount >= 2 && emotionCount >= 2 && diaryLength >= 500) {
+    return 'time'
+  }
+  if (messageCount >= 4 || emotionCount >= 2 || insightCount >= 1 || diaryLength >= 200) {
+    return 'deep'
+  }
+  return 'light'
+}
+
+function listVo(
+  note: MemoryNoteRow,
+  messageCount: number,
+  username: string | null,
+  insightCount = 0,
+) {
   return {
     id: note.id,
     userId: note.userId,
@@ -112,6 +139,7 @@ function listVo(note: MemoryNoteRow, messageCount: number, username: string | nu
     sealedAt: note.sealedAt,
     emotions: joinEmotions(note.emotions),
     messageCount,
+    sediment: sedimentOf(note, messageCount, insightCount),
     createTime: note.createTime,
     finishTime: note.finishTime,
   }
@@ -131,6 +159,20 @@ async function loadMessageCounts(ids: number[]) {
   return new Map(rows.map((row) => [row.memoryId, Number(row.count)]))
 }
 
+async function loadInsightCounts(ids: number[]) {
+  if (ids.length === 0) return new Map<number, number>()
+  const db = getDb()
+  const rows = await db
+    .select({
+      memoryId: memoryInsight.memoryId,
+      count: sql<number>`count(*)::int`,
+    })
+    .from(memoryInsight)
+    .where(inArray(memoryInsight.memoryId, ids))
+    .groupBy(memoryInsight.memoryId)
+  return new Map(rows.map((row) => [row.memoryId, Number(row.count)]))
+}
+
 async function loadUsernames(notes: MemoryNoteRow[]) {
   const ids = [...new Set(notes.map((note) => note.userId))]
   if (ids.length === 0) return new Map<number, string>()
@@ -142,18 +184,31 @@ async function loadUsernames(notes: MemoryNoteRow[]) {
   return new Map(rows.map((row) => [row.id, row.nickname?.trim() || row.username]))
 }
 
+/** 批量组装列表 VO（消息数 + 闪光点数用于三级沉淀评级） */
+async function listVos(notes: MemoryNoteRow[], showUsername: boolean) {
+  const ids = notes.map((note) => note.id)
+  const [counts, insights, usernames] = await Promise.all([
+    loadMessageCounts(ids),
+    loadInsightCounts(ids),
+    showUsername ? loadUsernames(notes) : Promise.resolve(new Map<number, string>()),
+  ])
+  return notes.map((note) =>
+    listVo(
+      note,
+      counts.get(note.id) ?? 0,
+      usernames.get(note.userId) ?? null,
+      insights.get(note.id) ?? 0,
+    ),
+  )
+}
+
 async function toListPage(
   rows: MemoryNoteRow[],
   total: number,
   query: PageQuery,
   showUsername: boolean,
 ) {
-  const counts = await loadMessageCounts(rows.map((row) => row.id))
-  const usernames = showUsername ? await loadUsernames(rows) : new Map<number, string>()
-  const records = rows.map((note) =>
-    listVo(note, counts.get(note.id) ?? 0, usernames.get(note.userId) ?? null),
-  )
-  return pageResult(records, total, query)
+  return pageResult(await listVos(rows, showUsername), total, query)
 }
 
 /** 分页列表（管理员可传 userId 查指定用户；不传查全部） */
@@ -252,8 +307,13 @@ export async function memoryDetail(
     .where(and(eq(memoryMessage.memoryId, memoryId), eq(memoryMessage.isDeleted, 0)))
     .orderBy(asc(memoryMessage.createTime))
 
+  const insights = await loadInsightCounts([memoryId])
+
   return {
-    note: noteVo(note),
+    note: {
+      ...noteVo(note),
+      sediment: sedimentOf(note, messages.length, insights.get(memoryId) ?? 0),
+    },
     messages: messages.map(messageVo),
     messageCount: messages.length,
     relatedMemories: [],
@@ -495,15 +555,22 @@ export async function memoryTimeline(
     grouped.set(key, list)
   }
 
-  return [...grouped.entries()].map(([key, items]) => {
+  const timeline: Array<{
+    year: number
+    month: number
+    count: number
+    memories: ReturnType<typeof listVo>[]
+  }> = []
+  for (const [key, items] of grouped.entries()) {
     const [yearValue, monthValue] = key.split('-').map(Number)
-    return {
+    timeline.push({
       year: yearValue,
       month: monthValue,
       count: items.length,
-      memories: items.map((note) => listVo(note, 0, null)),
-    }
-  })
+      memories: await listVos(items, false),
+    })
+  }
+  return timeline
 }
 
 /** 那年今日：按月-日匹配所有年份 */
@@ -530,7 +597,7 @@ export async function memoriesOnThisDay(user: AuthUser, request: Request, date?:
     .where(and(...conditions))
     .orderBy(desc(memoryNote.finishTime))
 
-  return notes.map((note) => listVo(note, 0, null))
+  return listVos(notes, false)
 }
 
 // ==================== 公开读面 ====================

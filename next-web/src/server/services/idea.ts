@@ -3,6 +3,7 @@ import { getDb } from '../db/client'
 import {
   idea,
   ideaAnalysis,
+  ideaRelation,
   ideaState,
   ideaTransition,
   ideaTransitionRule,
@@ -157,6 +158,141 @@ async function embedIdeaSafe(ideaId: number, text: string) {
   } catch (error) {
     console.warn('[idea] 向量化失败（不阻断）:', (error as Error).message)
   }
+}
+
+const GRAPH_NODE_LIMIT = 120
+const GRAPH_EDGE_LIMIT = 300
+const GRAPH_TAG_EDGE_PER_NODE = 5
+
+type GraphNode = {
+  id: number
+  title: string
+  state: string
+  priority: number
+  tags: string[]
+}
+
+type GraphEdge = {
+  from: number
+  to: number
+  type: string
+  weight: number
+}
+
+/**
+ * 关系图谱：节点 = 想法；边优先取 idea_relation，
+ * 边过少时用共享标签补弱边（权重 = 共享标签数），保证图谱不空。
+ */
+export async function ideaGraph(user: AuthUser, targetUserId?: number | null) {
+  const db = getDb()
+  const scope = resolveScope(user, targetUserId)
+  const conditions = [eq(idea.isDeleted, 0)]
+  if (scope !== null) conditions.push(eq(idea.userId, scope))
+
+  const rows = await db
+    .select({
+      id: idea.id,
+      content: idea.content,
+      state: idea.state,
+      priority: idea.priority,
+      tags: idea.tags,
+    })
+    .from(idea)
+    .where(and(...conditions))
+    .orderBy(desc(idea.priority), desc(idea.updateTime))
+    .limit(GRAPH_NODE_LIMIT)
+
+  const nodes: GraphNode[] = rows.map((row) => {
+    const firstLine = (row.content ?? '').split('\n')[0].trim()
+    return {
+      id: row.id,
+      title: firstLine.length > 60 ? `${firstLine.slice(0, 60)}…` : firstLine,
+      state: row.state,
+      priority: row.priority,
+      tags: row.tags ?? [],
+    }
+  })
+
+  if (nodes.length === 0) {
+    return { nodes: [], edges: [], source: 'relation' as const }
+  }
+
+  const nodeIds = new Set(nodes.map((node) => node.id))
+  const relationConditions = [inArray(ideaRelation.fromIdeaId, [...nodeIds])]
+  if (scope !== null) relationConditions.push(eq(ideaRelation.userId, scope))
+  const relations = await db
+    .select({
+      from: ideaRelation.fromIdeaId,
+      to: ideaRelation.toIdeaId,
+      type: ideaRelation.relType,
+      weight: ideaRelation.weight,
+    })
+    .from(ideaRelation)
+    .where(and(...relationConditions))
+
+  const edges: GraphEdge[] = []
+  const seen = new Set<string>()
+  for (const relation of relations) {
+    if (!nodeIds.has(relation.from) || !nodeIds.has(relation.to)) continue
+    const key = edgeKey(relation.from, relation.to)
+    if (seen.has(key)) continue
+    seen.add(key)
+    edges.push({
+      from: relation.from,
+      to: relation.to,
+      type: relation.type ?? 'related',
+      weight: Number(relation.weight ?? 1),
+    })
+    if (edges.length >= GRAPH_EDGE_LIMIT) break
+  }
+  const relationEdgeCount = edges.length
+
+  if (edges.length < Math.max(1, nodes.length * 0.15)) {
+    const tagEdges: Array<GraphEdge & { shared: number }> = []
+    for (let i = 0; i < nodes.length; i += 1) {
+      let perNode = 0
+      for (let j = i + 1; j < nodes.length; j += 1) {
+        if (perNode >= GRAPH_TAG_EDGE_PER_NODE) break
+        const key = edgeKey(nodes[i].id, nodes[j].id)
+        if (seen.has(key)) continue
+        const shared = sharedTagCount(nodes[i].tags, nodes[j].tags)
+        if (shared === 0) continue
+        tagEdges.push({
+          from: nodes[i].id,
+          to: nodes[j].id,
+          type: 'tag',
+          weight: shared,
+          shared,
+        })
+        perNode += 1
+      }
+    }
+    tagEdges.sort((a, b) => b.shared - a.shared)
+    for (const edge of tagEdges) {
+      if (edges.length >= GRAPH_EDGE_LIMIT) break
+      const key = edgeKey(edge.from, edge.to)
+      if (seen.has(key)) continue
+      seen.add(key)
+      edges.push({ from: edge.from, to: edge.to, type: edge.type, weight: edge.weight })
+    }
+  }
+
+  const source = relationEdgeCount === 0 ? 'tag' : edges.length > relationEdgeCount ? 'mixed' : 'relation'
+  return { nodes, edges, source }
+}
+
+function edgeKey(a: number, b: number) {
+  return a < b ? `${a}-${b}` : `${b}-${a}`
+}
+
+function sharedTagCount(a: string[], b: string[]) {
+  if (a.length === 0 || b.length === 0) return 0
+  const set = new Set(a)
+  let count = 0
+  for (const tag of new Set(b)) {
+    if (set.has(tag)) count += 1
+  }
+  return count
 }
 
 export async function listStates() {

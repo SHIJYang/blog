@@ -11,6 +11,7 @@ import {
   ideaAnalyses,
   ideaBoard,
   ideaDetail,
+  ideaGraph,
   ideaHistory,
   listStates,
   moveIdea,
@@ -55,6 +56,7 @@ export async function GET(request: Request, { params }: RouteContext) {
     if (segments.length === 1) {
       if (segments[0] === 'states') return ok(await listStates())
       if (segments[0] === 'board') return ok(await ideaBoard(user, targetUserId))
+      if (segments[0] === 'graph') return ok(await ideaGraph(user, targetUserId))
       return ok(await ideaDetail(user, ideaIdOf(segments), targetUserId))
     }
 

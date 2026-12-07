@@ -34,12 +34,14 @@
 - 闪光点：`insights`、`insight/add`、`insight/delete`
 - 情绪：`emotion/stats`、`emotion/merge`
 - 时光：`timeline`、`on-this-day`、`publish`、`publish-status`
+- 聚合：`annual?year=`（年度报告）、`phase?days=`（阶段性状态，6h 缓存）
+- 记忆↔文章：`to-article`（私密日记 → AI 公开稿草稿）、`article-mine?articleId=`、`from-article`（本人公开文章 → 私密记忆）
 - 照片：`GET /api/memory/photo/{id}`（public 匿名可读；private 仅本人/管理员；sealed 需 `sealedToken`）
 - 公开读：`/api/public/memories/page`、`/api/public/memories/{id}`
 
 ### 念生（`/api/idea/**`）
 
-`states`、`board`、`{id}`（GET/PUT/DELETE）、`{id}/move`、`{id}/history`、`{id}/analyze`、`{id}/challenge`、`{id}/analyses`、`from-insight`。
+`states`、`board`、`graph`（关系图谱：`idea_relation` 边 + 共享标签兜底）、`{id}`（GET/PUT/DELETE）、`{id}/move`、`{id}/history`、`{id}/analyze`、`{id}/challenge`、`{id}/analyses`、`from-insight`。
 
 ### AI 治理（仅 ADMIN）
 

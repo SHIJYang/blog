@@ -46,7 +46,7 @@ function escapeHtml(value: string) {
 }
 
 /** 纯文本日记 → HTML 段落（空行分段，Markdown 标题转 h2/h3） */
-function diaryToHtml(text: string | null | undefined) {
+export function diaryToHtml(text: string | null | undefined) {
   if (!text?.trim()) return ''
   const paragraphs: string[] = []
   let current = ''
@@ -108,7 +108,7 @@ ${plainText}`
   }
 }
 
-async function findBySourceMemoryId(memoryId: number) {
+export async function findBySourceMemoryId(memoryId: number) {
   const db = getDb()
   const [row] = await db
     .select()
@@ -297,7 +297,9 @@ export async function getPublishedArticleId(memoryId: number, userId: number, is
   if (note.userId !== userId && !isAdmin) throw new AppError(403, '无权操作他人的记忆')
 
   const article = await findBySourceMemoryId(memoryId)
-  return article?.id ?? note.publishedArticleId ?? null
+  // 只有已发布（status=1）的文章才算公开；AI 草稿（status=0）不算
+  if (article && article.status === 1) return article.id
+  return article ? null : (note.publishedArticleId ?? null)
 }
 
 export const memoryPrivacy = { PUBLIC: PRIVACY_PUBLIC, PRIVATE: PRIVACY_PRIVATE, SEALED: PRIVACY_SEALED }

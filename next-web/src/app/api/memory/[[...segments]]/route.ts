@@ -38,6 +38,9 @@ import {
   verifyPin,
 } from '@/server/services/memory/pin'
 import { getPublishedArticleId, publishMemory } from '@/server/services/memory/projection'
+import { annualReport } from '@/server/services/memory/annual'
+import { phaseState } from '@/server/services/memory/phase'
+import { articleIsMine, articleToMemory, memoryToArticle } from '@/server/services/memory/bridge'
 import { assertAiRateLimit } from '@/server/services/memory/rate-limit'
 import { scheduleAutoCondense } from '@/server/services/memory/auto-condense'
 import {
@@ -184,6 +187,20 @@ export async function GET(request: Request, { params }: RouteContext) {
         )
       case 'on-this-day':
         return ok(await memoriesOnThisDay(user, request, url.searchParams.get('date')))
+      case 'annual': {
+        const year = optionalInt(url.searchParams.get('year'), 'year') ?? new Date().getFullYear()
+        if (year < 2000 || year > 2100) throw new AppError(400, 'year 参数不合法')
+        return ok(await annualReport(user, year))
+      }
+      case 'phase':
+        return ok(await phaseState(user, optionalInt(url.searchParams.get('days'), 'days')))
+      case 'article-mine':
+        return ok(
+          await articleIsMine(
+            user,
+            requiredInt(url.searchParams.get('articleId'), 'articleId'),
+          ),
+        )
       case 'pin': {
         if (segments[1] === 'status') return ok(await pinStatus(user.id, request))
         throw new AppError(404, '接口不存在')
@@ -251,6 +268,10 @@ const insightAddSchema = z.object({
 })
 
 const pinSchema = z.object({ pin: z.string() })
+
+const articleIdSchema = z.object({
+  articleId: z.number().int().positive('articleId 不能为空'),
+})
 
 export async function POST(request: Request, { params }: RouteContext) {
   return handle(async () => {
@@ -361,6 +382,16 @@ export async function POST(request: Request, { params }: RouteContext) {
       case 'publish': {
         const body = await parseJsonBody(request, memoryIdSchema)
         return ok(await publishMemory(request, user.id, user.role === 'ADMIN', body.memoryId))
+      }
+      case 'to-article': {
+        const body = await parseJsonBody(request, memoryIdSchema)
+        assertAiRateLimit(user.id)
+        return ok(await memoryToArticle(user, body.memoryId))
+      }
+      case 'from-article': {
+        const body = await parseJsonBody(request, articleIdSchema)
+        assertAiRateLimit(user.id)
+        return ok(await articleToMemory(user, body.articleId))
       }
       case 'fragment': {
         const body = await parseJsonBody(request, fragmentSchema)
