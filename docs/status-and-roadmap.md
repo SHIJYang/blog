@@ -14,7 +14,7 @@
 | 后端实现 | ✅ | `next-web`（Next.js Route Handlers + Drizzle），本地 `npm run dev` → 3000，生产 `https://api.qisont.art` |
 | 数据库 | ✅ | PostgreSQL 17 + pgvector（Supabase）；`next-web/src/server/db/schema.ts` 只做表映射，未维护迁移目录 |
 | 接口规模 | ✅ | `next-web/src/app/api/**`：memory / idea / article / public / admin / auth 等 catch-all 路由 |
-| 鉴权边界 | ✅ | 未登录访问 `/api/memory/*` → `code=401`；公开接口匿名可读 |
+| 鉴权边界 | ✅ | App 内所有人（含管理员）只看本人记忆与想法（不传 `scope=all`）；前端管理端 ADMIN 通过 `scope=all` 可查看全站列表/详情/照片（封存除外）；写操作始终只允许本人，情绪归并也只作用于自己 |
 | 封存 PIN | ✅ | 5 次错误锁 30 分钟（423）、5 分钟滑动令牌、改 PIN 吊销旧令牌（`memory/pin.ts`） |
 | 记忆投影 | ✅ | `privacy=0` 即建/更新文章；改回 1/2 立即下架；人工编辑后只标 `needsReview`（`memory/projection.ts`） |
 | 公开读面 | ✅ | `/api/public/memories/page`、`/{id}` 不暴露 `userId`；非公开详情 404 |
@@ -264,6 +264,7 @@ flutter run -d windows     # 桌面（需 VS C++ 工具链）
 6. **不在请求期做重活**：聚合类（年度/阶段）走缓存；自动凝聚用惰性扫描（`auto-condense.ts`）。
 7. **密钥不进前端**：前端不得出现 `sk-`；AI Key 只放后端配置或后台配置表。
 8. **照片新数据必须受控**：不得再把新私密照片传公网图床；历史 `storage=2` 是既定事实，不回滚。
+9. **记忆与念生默认只对本人开放**：App 不传 `scope=all`，管理员在 App 里也只看到自己的；仅前端管理端的 ADMIN 可用 `scope=all` 跨用户查看（封存仍限本人 PIN），不得据此放开写权限。
 
 ---
 
