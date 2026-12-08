@@ -255,7 +255,7 @@ export async function syncFromNote(note: MemoryNoteRow | null | undefined) {
 }
 
 /** 手动发布（兼容旧入口）：等价于设为公开后投影 */
-export async function publishMemory(request: Request, userId: number, isAdmin: boolean, memoryId: number) {
+export async function publishMemory(request: Request, userId: number, memoryId: number) {
   const db = getDb()
   const [note] = await db
     .select()
@@ -264,7 +264,7 @@ export async function publishMemory(request: Request, userId: number, isAdmin: b
     .limit(1)
 
   if (!note) throw new AppError(404, '记忆不存在')
-  if (note.userId !== userId && !isAdmin) throw new AppError(403, '无权操作他人的记忆')
+  if (note.userId !== userId) throw new AppError(403, '无权操作他人的记忆')
   await requireSealedAccess(note, request)
 
   if (note.status !== NOTE_STATUS.CONDENSED) {
@@ -285,7 +285,7 @@ export async function publishMemory(request: Request, userId: number, isAdmin: b
   return articleId
 }
 
-export async function getPublishedArticleId(memoryId: number, userId: number, isAdmin: boolean) {
+export async function getPublishedArticleId(memoryId: number, userId: number) {
   const db = getDb()
   const [note] = await db
     .select()
@@ -294,7 +294,7 @@ export async function getPublishedArticleId(memoryId: number, userId: number, is
     .limit(1)
 
   if (!note) throw new AppError(404, '记忆不存在')
-  if (note.userId !== userId && !isAdmin) throw new AppError(403, '无权操作他人的记忆')
+  if (note.userId !== userId) throw new AppError(403, '无权操作他人的记忆')
 
   const article = await findBySourceMemoryId(memoryId)
   // 只有已发布（status=1）的文章才算公开；AI 草稿（status=0）不算

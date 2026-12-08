@@ -49,7 +49,7 @@ export async function getOwnedNote(user: AuthUser, memoryId: number, request: Re
     .limit(1)
 
   if (!note) throw new AppError(404, '记忆不存在')
-  if (note.userId !== user.id && user.role !== 'ADMIN') {
+  if (note.userId !== user.id) {
     throw new AppError(403, '无权访问该记忆')
   }
   await requireSealedAccess(note, request)

@@ -57,8 +57,9 @@ async function visibilityConditions(
   user: AuthUser,
   targetUserId: number | null | undefined,
   request: Request,
+  allowAll = false,
 ): Promise<SQL[]> {
-  const scope = resolveScope(user.role === 'ADMIN', user.id, targetUserId)
+  const scope = resolveScope(user.role === 'ADMIN', user.id, targetUserId, allowAll)
   const unlocked = scope !== null && scope === user.id && (await isUnlocked(scope, request))
   return noteConditionsForScope(scope, unlocked)
 }
@@ -124,6 +125,7 @@ function listVo(
   messageCount: number,
   username: string | null,
   insightCount = 0,
+  options: { mine?: boolean } = {},
 ) {
   return {
     id: note.id,
@@ -140,6 +142,8 @@ function listVo(
     emotions: joinEmotions(note.emotions),
     messageCount,
     sediment: sedimentOf(note, messageCount, insightCount),
+    mine: options.mine ?? true,
+    publishedArticleId: note.publishedArticleId,
     createTime: note.createTime,
     finishTime: note.finishTime,
   }
@@ -185,12 +189,15 @@ async function loadUsernames(notes: MemoryNoteRow[]) {
 }
 
 /** 批量组装列表 VO（消息数 + 闪光点数用于三级沉淀评级） */
-async function listVos(notes: MemoryNoteRow[], showUsername: boolean) {
+async function listVos(
+  notes: MemoryNoteRow[],
+  options: { showUsername?: boolean; viewerId?: number } = {},
+) {
   const ids = notes.map((note) => note.id)
   const [counts, insights, usernames] = await Promise.all([
     loadMessageCounts(ids),
     loadInsightCounts(ids),
-    showUsername ? loadUsernames(notes) : Promise.resolve(new Map<number, string>()),
+    options.showUsername ? loadUsernames(notes) : Promise.resolve(new Map<number, string>()),
   ])
   return notes.map((note) =>
     listVo(
@@ -198,6 +205,7 @@ async function listVos(notes: MemoryNoteRow[], showUsername: boolean) {
       counts.get(note.id) ?? 0,
       usernames.get(note.userId) ?? null,
       insights.get(note.id) ?? 0,
+      { mine: options.viewerId == null || note.userId === options.viewerId },
     ),
   )
 }
@@ -206,19 +214,26 @@ async function toListPage(
   rows: MemoryNoteRow[],
   total: number,
   query: PageQuery,
-  showUsername: boolean,
+  viewer: AuthUser,
 ) {
-  return pageResult(await listVos(rows, showUsername), total, query)
+  return pageResult(
+    await listVos(rows, {
+      showUsername: viewer.role === 'ADMIN',
+      viewerId: viewer.id,
+    }),
+    total,
+    query,
+  )
 }
 
 /** 分页列表（管理员可传 userId 查指定用户；不传查全部） */
 export async function pageMemories(
   user: AuthUser,
   request: Request,
-  query: PageQuery & { status?: number; order?: string; userId?: number | null },
+  query: PageQuery & { status?: number; order?: string; userId?: number | null; allowAll?: boolean },
 ) {
   const db = getDb()
-  const conditions = await visibilityConditions(user, query.userId, request)
+  const conditions = await visibilityConditions(user, query.userId, request, query.allowAll === true)
   if (query.status !== undefined) conditions.push(eq(memoryNote.status, query.status))
 
   const where = and(...conditions)
@@ -241,17 +256,17 @@ export async function pageMemories(
       .offset(query.offset),
   ])
 
-  return toListPage(rows, Number(totalRow[0]?.value ?? 0), query, user.role === 'ADMIN')
+  return toListPage(rows, Number(totalRow[0]?.value ?? 0), query, user)
 }
 
 /** 全文搜索：标题 / 对话内容 / 日记正文 */
 export async function searchMemories(
   user: AuthUser,
   request: Request,
-  query: PageQuery & { keyword?: string; userId?: number | null },
+  query: PageQuery & { keyword?: string; userId?: number | null; allowAll?: boolean },
 ) {
   const db = getDb()
-  const conditions = await visibilityConditions(user, query.userId, request)
+  const conditions = await visibilityConditions(user, query.userId, request, query.allowAll === true)
   const keyword = query.keyword?.trim()
 
   if (keyword) {
@@ -282,14 +297,15 @@ export async function searchMemories(
       .offset(query.offset),
   ])
 
-  return toListPage(rows, Number(totalRow[0]?.value ?? 0), query, user.role === 'ADMIN')
+  return toListPage(rows, Number(totalRow[0]?.value ?? 0), query, user)
 }
 
-/** 记忆详情（管理员可查任意记忆；封存需 PIN 解锁） */
+/** 记忆详情：本人可读；管理员仅在前端管理端显式 scope=all 时可读他人非封存记忆 */
 export async function memoryDetail(
   user: AuthUser,
   request: Request,
   memoryId: number,
+  allowAll = false,
 ) {
   const db = getDb()
   const [note] = await db
@@ -299,7 +315,7 @@ export async function memoryDetail(
     .limit(1)
 
   if (!note) throw new AppError(404, '记忆不存在')
-  await requireReadable(note, user.id, request)
+  await requireReadable(note, user.id, request, allowAll)
 
   const messages = await db
     .select()
@@ -321,9 +337,9 @@ export async function memoryDetail(
 }
 
 /** 用户统计（管理员不传 userId 时返回全站聚合） */
-export async function memoryStat(user: AuthUser, targetUserId?: number | null) {
+export async function memoryStat(user: AuthUser, targetUserId?: number | null, allowAll = false) {
   const db = getDb()
-  const scope = resolveScope(user.role === 'ADMIN', user.id, targetUserId)
+  const scope = resolveScope(user.role === 'ADMIN', user.id, targetUserId, allowAll)
 
   if (scope !== null) {
     const [stat] = await db
@@ -372,7 +388,7 @@ export async function abandonMemory(user: AuthUser, memoryId: number) {
     .where(and(eq(memoryNote.id, memoryId), eq(memoryNote.isDeleted, 0)))
     .limit(1)
   if (!note) throw new AppError(404, '记忆不存在')
-  if (note.userId !== user.id && user.role !== 'ADMIN') {
+  if (note.userId !== user.id) {
     throw new AppError(403, '无权操作该记忆')
   }
 
@@ -398,7 +414,7 @@ export async function updateMemory(
     .where(and(eq(memoryNote.id, memoryId), eq(memoryNote.isDeleted, 0)))
     .limit(1)
   if (!note) throw new AppError(404, '记忆不存在')
-  if (note.userId !== user.id && user.role !== 'ADMIN') {
+  if (note.userId !== user.id) {
     throw new AppError(403, '无权操作该记忆')
   }
   await requireSealedAccess(note, request)
@@ -458,7 +474,7 @@ export async function setMemoryPrivacy(
     .where(and(eq(memoryNote.id, memoryId), eq(memoryNote.isDeleted, 0)))
     .limit(1)
   if (!note) throw new AppError(404, '记忆不存在')
-  if (note.userId !== user.id && user.role !== 'ADMIN') {
+  if (note.userId !== user.id) {
     throw new AppError(403, '无权操作该记忆')
   }
   if (!Number.isInteger(privacy) || privacy < 0 || privacy > 2) {
@@ -494,9 +510,9 @@ export async function setMemoryPrivacy(
 }
 
 /** 情绪标签统计（封存不参与，避免泄漏） */
-export async function emotionStats(user: AuthUser, targetUserId?: number | null) {
+export async function emotionStats(user: AuthUser, targetUserId?: number | null, allowAll = false) {
   const db = getDb()
-  const scope = resolveScope(user.role === 'ADMIN', user.id, targetUserId)
+  const scope = resolveScope(user.role === 'ADMIN', user.id, targetUserId, allowAll)
   const conditions: SQL[] = [eq(memoryNote.isDeleted, 0), ne(memoryNote.privacy, PRIVACY_SEALED)]
   if (scope !== null) conditions.push(eq(memoryNote.userId, scope))
 
@@ -567,7 +583,7 @@ export async function memoryTimeline(
       year: yearValue,
       month: monthValue,
       count: items.length,
-      memories: await listVos(items, false),
+      memories: await listVos(items, {}),
     })
   }
   return timeline
@@ -597,7 +613,7 @@ export async function memoriesOnThisDay(user: AuthUser, request: Request, date?:
     .where(and(...conditions))
     .orderBy(desc(memoryNote.finishTime))
 
-  return listVos(notes, false)
+  return listVos(notes, {})
 }
 
 // ==================== 公开读面 ====================

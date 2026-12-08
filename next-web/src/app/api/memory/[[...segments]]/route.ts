@@ -78,8 +78,7 @@ function requireFile(form: FormData) {
 }
 
 /** 照片由端点自行鉴权：public 允许匿名；private 仅本人/管理员；sealed 还需 PIN 令牌 */
-async function servePhoto(request: Request, id: number) {
-  const db = getDb()
+async function servePhoto(request: Request, id: number) {  const db = getDb()
   const [photo] = await db
     .select()
     .from(memoryPhoto)
@@ -98,10 +97,12 @@ async function servePhoto(request: Request, id: number) {
   if (!note) {
     if (!user || user.id !== photo.userId) return new Response(null, { status: 403 })
   } else if (note.privacy !== 0) {
+    // 私密照片：本人或管理员（前端管理端）可读；封存仍需本人 PIN 令牌
     const owner = !!user && user.id === note.userId
     const admin = user?.role === 'ADMIN'
     if (!owner && !admin) return new Response(null, { status: 403 })
     if (note.privacy === 2) {
+      if (!owner) return new Response(null, { status: 403 })
       const unlocked = await isUnlockedByToken(note.userId, getSealedToken(request))
       if (!unlocked) return new Response(null, { status: 403 })
     }
@@ -134,6 +135,8 @@ export async function GET(request: Request, { params }: RouteContext) {
   return handle(async () => {
     const user = await requireUser(request)
     const url = new URL(request.url)
+    // 只有管理员在前端管理端显式声明 scope=all 才跨用户；App 永远不传，因此只看自己
+    const allowAll = user.role === 'ADMIN' && url.searchParams.get('scope') === 'all'
 
     switch (segments[0]) {
       case 'list': {
@@ -142,6 +145,7 @@ export async function GET(request: Request, { params }: RouteContext) {
           status: optionalInt(url.searchParams.get('status'), 'status'),
           order: url.searchParams.get('order') ?? undefined,
           userId: optionalInt(url.searchParams.get('userId'), 'userId'),
+          allowAll,
         })
         scheduleAutoCondense()
         return ok(data)
@@ -151,18 +155,36 @@ export async function GET(request: Request, { params }: RouteContext) {
           ...parsePage(url),
           keyword: url.searchParams.get('keyword') ?? undefined,
           userId: optionalInt(url.searchParams.get('userId'), 'userId'),
+          allowAll,
         })
         return ok(data)
       }
       case 'detail':
         return ok(
-          await memoryDetail(user, request, requiredInt(url.searchParams.get('memoryId'), 'memoryId')),
+          await memoryDetail(
+            user,
+            request,
+            requiredInt(url.searchParams.get('memoryId'), 'memoryId'),
+            allowAll,
+          ),
         )
       case 'stat':
-        return ok(await memoryStat(user, optionalInt(url.searchParams.get('userId'), 'userId')))
+        return ok(
+          await memoryStat(
+            user,
+            optionalInt(url.searchParams.get('userId'), 'userId'),
+            allowAll,
+          ),
+        )
       case 'emotion': {
         if (segments[1] !== 'stats') throw new AppError(404, '接口不存在')
-        return ok(await emotionStats(user, optionalInt(url.searchParams.get('userId'), 'userId')))
+        return ok(
+          await emotionStats(
+            user,
+            optionalInt(url.searchParams.get('userId'), 'userId'),
+            allowAll,
+          ),
+        )
       }
       case 'insights': {
         const memoryId = requiredInt(url.searchParams.get('memoryId'), 'memoryId')
@@ -173,7 +195,7 @@ export async function GET(request: Request, { params }: RouteContext) {
           .where(and(eq(memoryNote.id, memoryId), eq(memoryNote.isDeleted, 0)))
           .limit(1)
         if (!note) throw new AppError(404, '记忆不存在')
-        await requireReadable(note, user.id, request)
+        await requireReadable(note, user.id, request, allowAll)
         return ok(await listByMemoryId(note.userId, memoryId))
       }
       case 'timeline':
@@ -210,7 +232,6 @@ export async function GET(request: Request, { params }: RouteContext) {
           await getPublishedArticleId(
             requiredInt(url.searchParams.get('memoryId'), 'memoryId'),
             user.id,
-            user.role === 'ADMIN',
           ),
         )
       case 'ai': {
@@ -337,20 +358,8 @@ export async function POST(request: Request, { params }: RouteContext) {
       }
       case 'emotion': {
         if (segments[1] !== 'merge') throw new AppError(404, '接口不存在')
-        const url = new URL(request.url)
-        const targetUserId = optionalInt(url.searchParams.get('userId'), 'userId')
-        if (user.role !== 'ADMIN') {
-          await mergeEmotions(user.id)
-        } else if (targetUserId !== undefined) {
-          await mergeEmotions(targetUserId)
-        } else {
-          const db = getDb()
-          const rows = await db
-            .selectDistinct({ userId: memoryNote.userId })
-            .from(memoryNote)
-            .where(eq(memoryNote.isDeleted, 0))
-          for (const row of rows) await mergeEmotions(row.userId)
-        }
+        // 情绪归并只作用于自己的记忆；管理员也不能批量改写他人记忆
+        await mergeEmotions(user.id)
         return ok('情绪归并完成')
       }
       case 'insight': {
@@ -363,7 +372,7 @@ export async function POST(request: Request, { params }: RouteContext) {
             .where(and(eq(memoryNote.id, body.memoryId), eq(memoryNote.isDeleted, 0)))
             .limit(1)
           if (!note) throw new AppError(404, '记忆不存在')
-          if (note.userId !== user.id && user.role !== 'ADMIN') {
+          if (note.userId !== user.id) {
             throw new AppError(403, '无权操作该记忆')
           }
           assertAiRateLimit(user.id)
@@ -374,14 +383,14 @@ export async function POST(request: Request, { params }: RouteContext) {
             request,
             z.object({ insightId: z.number().int().positive('insightId 不能为空') }),
           )
-          await deleteInsight(user.id, body.insightId, user.role === 'ADMIN')
+          await deleteInsight(user.id, body.insightId)
           return ok('已删除')
         }
         throw new AppError(404, '接口不存在')
       }
       case 'publish': {
         const body = await parseJsonBody(request, memoryIdSchema)
-        return ok(await publishMemory(request, user.id, user.role === 'ADMIN', body.memoryId))
+        return ok(await publishMemory(request, user.id, body.memoryId))
       }
       case 'to-article': {
         const body = await parseJsonBody(request, memoryIdSchema)

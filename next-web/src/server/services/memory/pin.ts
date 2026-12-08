@@ -157,14 +157,20 @@ function privacyOf(note: MemoryNoteRow) {
   return note.privacy ?? PRIVACY_PRIVATE
 }
 
-/** 单条记忆是否可读 */
-export async function canRead(note: MemoryNoteRow, currentUserId: number | null, request: Request) {
+/** 单条记忆是否可读：本人；公开；或管理员在前端管理端显式请求 scope=all（封存仍除外） */
+export async function canRead(
+  note: MemoryNoteRow,
+  currentUserId: number | null,
+  request: Request,
+  allowAll = false,
+) {
   const privacy = privacyOf(note)
   const owner = currentUserId !== null && currentUserId === note.userId
   if (privacy === PRIVACY_SEALED) {
     return owner && (await isUnlocked(note.userId, request))
   }
   if (owner) return true
+  if (allowAll && privacy !== PRIVACY_SEALED) return true
   return privacy === PRIVACY_PUBLIC
 }
 
@@ -173,8 +179,9 @@ export async function requireReadable(
   note: MemoryNoteRow,
   currentUserId: number | null,
   request: Request,
+  allowAll = false,
 ) {
-  if (!(await canRead(note, currentUserId, request))) {
+  if (!(await canRead(note, currentUserId, request, allowAll))) {
     if (privacyOf(note) === PRIVACY_SEALED && currentUserId === note.userId) {
       throw new AppError(403, '该记忆已封存，请先输入 PIN 解锁')
     }

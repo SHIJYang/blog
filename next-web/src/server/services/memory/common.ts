@@ -77,9 +77,16 @@ export function splitEmotions(value: string | null | undefined): string[] {
 }
 
 /**
- * 查询范围：普通用户强制查自己；管理员传 targetUserId 查指定用户，不传查全部（null）。
+ * 查询范围：默认永远只查自己（App 内管理员也一样）。
+ * 只有管理员在前端管理端显式传 allowAll（scope=all）时才允许跨用户；
+ * 传 targetUserId 也必须在 allowAll 之下才生效。
  */
-export function resolveScope(isAdmin: boolean, currentUserId: number, targetUserId?: number | null): number | null {
-  if (!isAdmin) return currentUserId
+export function resolveScope(
+  isAdmin: boolean,
+  currentUserId: number,
+  targetUserId?: number | null,
+  allowAll = false,
+): number | null {
+  if (!isAdmin || !allowAll) return currentUserId
   return targetUserId ?? null
 }

@@ -61,7 +61,7 @@ async function getOwnedNote(user: AuthUser, memoryId: number) {
     .where(and(eq(memoryNote.id, memoryId), eq(memoryNote.isDeleted, 0)))
     .limit(1)
   if (!note) throw new AppError(404, '记忆不存在')
-  if (note.userId !== user.id && user.role !== 'ADMIN') {
+  if (note.userId !== user.id) {
     throw new AppError(403, '无权操作该记忆')
   }
   return note
@@ -193,7 +193,7 @@ async function getOwnedArticle(user: AuthUser, articleId: number) {
     .where(and(eq(blogArticle.id, articleId), eq(blogArticle.isDeleted, 0)))
     .limit(1)
   if (!row) throw new AppError(404, '文章不存在')
-  if (row.authorId !== user.id && user.role !== 'ADMIN') {
+  if (row.authorId !== user.id) {
     throw new AppError(403, '只能收录自己的文章')
   }
   if (row.status !== 1) throw new AppError(400, '只能收录已发布的文章')

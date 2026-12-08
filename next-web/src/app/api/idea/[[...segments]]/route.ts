@@ -51,7 +51,7 @@ export async function GET(request: Request, { params }: RouteContext) {
     const user = await requireUser(request)
     const { segments = [] } = await params
     const url = new URL(request.url)
-    const targetUserId = optionalInt(url.searchParams.get('targetUserId'), 'targetUserId')
+    const targetUserId = scopedTarget(user.role === 'ADMIN', user.id, url)
 
     if (segments.length === 1) {
       if (segments[0] === 'states') return ok(await listStates())
@@ -72,12 +72,22 @@ export async function GET(request: Request, { params }: RouteContext) {
   })
 }
 
+/**
+ * 念生查询/操作范围：App 不传 scope=all，管理员在 App 里也只作用于自己；
+ * 只有前端管理端显式传 scope=all 时才允许跨用户。
+ */
+function scopedTarget(isAdmin: boolean, userId: number, url: URL) {
+  const raw = optionalInt(url.searchParams.get('targetUserId'), 'targetUserId')
+  const allowAll = isAdmin && url.searchParams.get('scope') === 'all'
+  return isAdmin && !allowAll ? userId : raw
+}
+
 export async function POST(request: Request, { params }: RouteContext) {
   return handle(async () => {
     const user = await requireUser(request)
     const { segments = [] } = await params
     const url = new URL(request.url)
-    const targetUserId = optionalInt(url.searchParams.get('targetUserId'), 'targetUserId')
+    const targetUserId = scopedTarget(user.role === 'ADMIN', user.id, url)
 
     if (segments.length === 0) {
       const body = await parseJsonBody(request, saveSchema)
@@ -111,7 +121,7 @@ export async function PUT(request: Request, { params }: RouteContext) {
     if (segments.length !== 1) throw new AppError(404, '接口不存在')
 
     const url = new URL(request.url)
-    const targetUserId = optionalInt(url.searchParams.get('targetUserId'), 'targetUserId')
+    const targetUserId = scopedTarget(user.role === 'ADMIN', user.id, url)
     const body = await parseJsonBody(request, saveSchema)
     return ok(await updateIdea(user, ideaIdOf(segments), body, targetUserId))
   })
@@ -124,7 +134,7 @@ export async function PATCH(request: Request, { params }: RouteContext) {
     if (segments.length !== 2 || segments[1] !== 'move') throw new AppError(404, '接口不存在')
 
     const url = new URL(request.url)
-    const targetUserId = optionalInt(url.searchParams.get('targetUserId'), 'targetUserId')
+    const targetUserId = scopedTarget(user.role === 'ADMIN', user.id, url)
     const body = await parseJsonBody(request, moveSchema)
     return ok(await moveIdea(user, ideaIdOf(segments), body.toState, body.reason, targetUserId))
   })
@@ -137,7 +147,7 @@ export async function DELETE(request: Request, { params }: RouteContext) {
     if (segments.length !== 1) throw new AppError(404, '接口不存在')
 
     const url = new URL(request.url)
-    const targetUserId = optionalInt(url.searchParams.get('targetUserId'), 'targetUserId')
+    const targetUserId = scopedTarget(user.role === 'ADMIN', user.id, url)
     await deleteIdea(user, ideaIdOf(segments), targetUserId)
     return ok('已删除')
   })

@@ -223,7 +223,7 @@ export async function addInsight(
 }
 
 /** 删除一条闪光点（软删） */
-export async function deleteInsight(userId: number, insightId: number, admin: boolean) {
+export async function deleteInsight(userId: number, insightId: number) {
   const db = getDb()
   const [insight] = await db
     .select()
@@ -231,7 +231,7 @@ export async function deleteInsight(userId: number, insightId: number, admin: bo
     .where(and(eq(memoryInsight.id, insightId), eq(memoryInsight.isDeleted, 0)))
     .limit(1)
   if (!insight) throw new AppError(404, '闪光点不存在')
-  if (!admin && insight.userId !== userId) {
+  if (insight.userId !== userId) {
     throw new AppError(403, '无权删除他人的闪光点')
   }
 
