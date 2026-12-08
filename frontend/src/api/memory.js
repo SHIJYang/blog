@@ -2,7 +2,7 @@ import request from '@/utils/request'
 
 /**
  * Memory 记忆管理接口
- * 封装自 docs/legacy/api-2026-08.openapi.json 的 /api/memory/* 端点（该快照已过期，以 springdoc 重新导出为准）。
+ * 后端唯一实现为 next-web（/api/memory/**）；管理端通过 scope=all 显式声明跨用户查看。
  */
 
 /** 统计概览 */
@@ -10,7 +10,7 @@ export function getMemoryStat(userId) {
   return request({
     url: '/memory/stat',
     method: 'get',
-    params: userId ? { userId } : {}
+    params: { scope: 'all', ...(userId ? { userId } : {}) }
   })
 }
 
@@ -23,8 +23,8 @@ export function getMemoryList(query, userId) {
   return request({
     url: '/memory/list',
     method: 'get',
-    // 后端 MemoryQueryDto 按平铺参数绑定（current / size / status / order），不能包成 query[...]
-    params: { ...query, ...(userId ? { userId } : {}) }
+    // 后端按平铺参数绑定（current / size / status / order）；scope=all 仅管理员生效
+    params: { ...query, scope: 'all', ...(userId ? { userId } : {}) }
   })
 }
 
@@ -37,8 +37,7 @@ export function searchMemory(dto, userId) {
   return request({
     url: '/memory/search',
     method: 'get',
-    // 同上：MemorySearchDto 走平铺参数绑定
-    params: { ...dto, ...(userId ? { userId } : {}) }
+    params: { ...dto, scope: 'all', ...(userId ? { userId } : {}) }
   })
 }
 
@@ -47,7 +46,7 @@ export function getMemoryDetail(memoryId) {
   return request({
     url: '/memory/detail',
     method: 'get',
-    params: { memoryId }
+    params: { memoryId, scope: 'all' }
   })
 }
 
@@ -221,19 +220,17 @@ export function getMemoryEmotionStats(userId) {
   return request({
     url: '/memory/emotion/stats',
     method: 'get',
-    params: userId ? { userId } : {}
+    params: { scope: 'all', ...(userId ? { userId } : {}) }
   })
 }
 
 /**
- * 触发情绪归并
- * @param {number} [userId] 管理员可选
+ * 触发情绪归并（仅作用于当前登录账号自己的记忆）
  */
-export function mergeMemoryEmotions(userId) {
+export function mergeMemoryEmotions() {
   return request({
     url: '/memory/emotion/merge',
-    method: 'post',
-    params: userId ? { userId } : {}
+    method: 'post'
   })
 }
 

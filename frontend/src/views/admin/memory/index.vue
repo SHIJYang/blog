@@ -141,13 +141,15 @@
         <el-table-column label="操作" width="360" align="center" fixed="right">
           <template #default="scope">
             <el-button size="small" link type="primary" @click="openDetail(scope.row)">详情</el-button>
-            <el-button size="small" link @click="openEditDialog(scope.row)">编辑</el-button>
-            <el-button v-if="scope.row.status === 3 && !scope.row.publishedArticleId" size="small" link type="success"
-              @click="handlePublish(scope.row)">转文章</el-button>
-            <el-button size="small" link @click="openCondense(scope.row)">浓缩</el-button>
-            <el-button size="small" link type="warning" @click="openChat(scope.row)">对话</el-button>
-            <el-button size="small" link type="info" @click="openPrivacy(scope.row)">隐私</el-button>
-            <el-button v-if="scope.row.status !== 4" size="small" link type="danger" @click="handleAbandon(scope.row)">废弃</el-button>
+            <template v-if="!isAdmin || scope.row.mine">
+              <el-button size="small" link @click="openEditDialog(scope.row)">编辑</el-button>
+              <el-button v-if="scope.row.status === 3 && !scope.row.publishedArticleId" size="small" link type="success"
+                @click="handlePublish(scope.row)">转文章</el-button>
+              <el-button size="small" link @click="openCondense(scope.row)">浓缩</el-button>
+              <el-button size="small" link type="warning" @click="openChat(scope.row)">对话</el-button>
+              <el-button size="small" link type="info" @click="openPrivacy(scope.row)">隐私</el-button>
+              <el-button v-if="scope.row.status !== 4" size="small" link type="danger" @click="handleAbandon(scope.row)">废弃</el-button>
+            </template>
           </template>
         </el-table-column>
       </el-table>
@@ -333,7 +335,6 @@ import {
   searchMemory,
   getMemoryDetail,
   getMemoryOpening,
-  getMemoryPublishStatus,
   createMemory,
   publishMemory,
   abandonMemory,
@@ -428,23 +429,6 @@ async function getList() {
     }
     tableData.value = res?.records || []
     total.value = res?.total || 0
-
-    // MemoryListVo 不含 publishedArticleId，仅对“已成念”状态逐行查询发布状态
-    const rows = tableData.value
-    if (rows.length) {
-      await Promise.all(rows.map(async (row) => {
-        if (row.status !== 3) {
-          row.publishedArticleId = null
-          return
-        }
-        try {
-          const aid = await getMemoryPublishStatus(row.id)
-          row.publishedArticleId = aid || null
-        } catch (e) {
-          row.publishedArticleId = null
-        }
-      }))
-    }
   } catch (e) {
     ElMessage.error(e?.message || '获取记忆列表失败')
   } finally {
@@ -609,8 +593,8 @@ async function handleChatSend() {
 async function handleMergeEmotions() {
   mergingEmotion.value = true
   try {
-    await mergeMemoryEmotions(queryParams.userId || undefined)
-    ElMessage.success('情绪标签已归并')
+    await mergeMemoryEmotions()
+    ElMessage.success('已归并当前账号的情绪标签')
     loadEmotionStats()
     getList()
   } catch (e) {

@@ -13,7 +13,7 @@ export function getIdeaBoard(targetUserId) {
   return request({
     url: '/idea/board',
     method: 'get',
-    params: targetUserId ? { targetUserId } : {}
+    params: { scope: 'all', ...(targetUserId ? { targetUserId } : {}) }
   })
 }
 
@@ -21,7 +21,7 @@ export function getIdeaDetail(id, targetUserId) {
   return request({
     url: `/idea/${id}`,
     method: 'get',
-    params: targetUserId ? { targetUserId } : {}
+    params: { scope: 'all', ...(targetUserId ? { targetUserId } : {}) }
   })
 }
 
@@ -34,7 +34,7 @@ export function updateIdea(id, data, targetUserId) {
     url: `/idea/${id}`,
     method: 'put',
     data,
-    params: targetUserId ? { targetUserId } : {}
+    params: { scope: 'all', ...(targetUserId ? { targetUserId } : {}) }
   })
 }
 
@@ -42,7 +42,7 @@ export function deleteIdea(id, targetUserId) {
   return request({
     url: `/idea/${id}`,
     method: 'delete',
-    params: targetUserId ? { targetUserId } : {}
+    params: { scope: 'all', ...(targetUserId ? { targetUserId } : {}) }
   })
 }
 
@@ -52,7 +52,7 @@ export function moveIdea(id, toState, reason, targetUserId) {
     url: `/idea/${id}/move`,
     method: 'patch',
     data: { toState, reason },
-    params: targetUserId ? { targetUserId } : {}
+    params: { scope: 'all', ...(targetUserId ? { targetUserId } : {}) }
   })
 }
 
@@ -60,7 +60,7 @@ export function getIdeaHistory(id, targetUserId) {
   return request({
     url: `/idea/${id}/history`,
     method: 'get',
-    params: targetUserId ? { targetUserId } : {}
+    params: { scope: 'all', ...(targetUserId ? { targetUserId } : {}) }
   })
 }
 
@@ -68,7 +68,7 @@ export function analyzeIdea(id, targetUserId) {
   return request({
     url: `/idea/${id}/analyze`,
     method: 'post',
-    params: targetUserId ? { targetUserId } : {}
+    params: { scope: 'all', ...(targetUserId ? { targetUserId } : {}) }
   })
 }
 
@@ -76,7 +76,7 @@ export function challengeIdea(id, targetUserId) {
   return request({
     url: `/idea/${id}/challenge`,
     method: 'post',
-    params: targetUserId ? { targetUserId } : {}
+    params: { scope: 'all', ...(targetUserId ? { targetUserId } : {}) }
   })
 }
 
@@ -84,7 +84,7 @@ export function getIdeaAnalyses(id, kind, targetUserId) {
   return request({
     url: `/idea/${id}/analyses`,
     method: 'get',
-    params: { ...(kind ? { kind } : {}), ...(targetUserId ? { targetUserId } : {}) }
+    params: { ...(kind ? { kind } : {}), scope: 'all', ...(targetUserId ? { targetUserId } : {}) }
   })
 }
 
