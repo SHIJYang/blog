@@ -7,7 +7,7 @@
         <span v-else class="resume-id__avatar resume-id__avatar--text">{{ contact.name.slice(0, 1) }}</span>
         <div class="resume-id__info">
           <h1 class="resume-head__title">{{ contact.name }}</h1>
-          <p class="resume-head__role">AI 应用开发 · 前端工程</p>
+          <p class="resume-head__role">全栈开发 · AI 应用</p>
         </div>
         <button type="button" class="btn btn--line btn--sm resume-print no-print" @click="printResume">
           <Printer :size="14" />
@@ -38,11 +38,12 @@
       <h2 class="rs-label">个人简介</h2>
       <div class="rs-body">
         <p class="rs-intro">
-          计算机科学与技术本科在读，专注 AI 应用开发与前端工程。有 AI 翻译产品与设备管理中台的实习经历，熟悉 LLM 接入、流式交互、RAG 与 Agent 编排的完整链路，习惯用工程化手段把模型能力落到可用产品里。
+          计算机科学与技术本科在读，专注全栈开发与 AI 应用落地。现参与时光国际 SaaS 项目开发，曾负责国际园区展示项目的链上交易与 Agent 功能，也有 AI 翻译产品与设备管理中台的实习经历。熟悉从 LLM 接入、流式交互到 RAG / Agent 编排的完整链路，习惯用工程化手段把模型能力落到可用产品里。
         </p>
         <ul class="rs-facts">
-          <li><span>求职方向</span>AI 应用开发 / 前端开发</li>
+          <li><span>求职方向</span>全栈开发 / AI 应用开发</li>
           <li><span>教育背景</span>上海杉达学院 · 计算机科学与技术（本科）</li>
+          <li><span>工作经历</span>浙江肯菲 · 浙江霖昀科技</li>
           <li><span>实习经历</span>邻米科技 · 软通动力</li>
         </ul>
       </div>
@@ -52,11 +53,13 @@
     <section class="rs-section container">
       <h2 class="rs-label">当前专注</h2>
       <div class="rs-body">
-        <p class="rs-focus__title">LLM 应用开发</p>
+        <p class="rs-focus__title">全栈开发 · AI 应用</p>
         <p class="rs-focus__desc">
-          大模型 API 集成 · Prompt 工程 · RAG 检索增强 · AI Agent 编排，把模型能力落到真实产品里。
+          全栈工程 · 链上交易 · 大模型 API 集成 · Prompt 工程 · RAG 检索增强 · AI Agent 编排，把技术能力落到真实产品里。
         </p>
         <p class="rs-focus__stack">
+          <span>链上交易</span>
+          <span>Agent</span>
           <span>OpenAI / DeepSeek</span>
           <span>LangChain</span>
           <span>MCP</span>
@@ -66,12 +69,12 @@
       </div>
     </section>
 
-    <!-- 实习与教育 -->
+    <!-- 工作经历 -->
     <section class="rs-band">
       <div class="rs-section container">
-        <h2 class="rs-label">实习与教育</h2>
+        <h2 class="rs-label">工作经历</h2>
         <div class="rs-body">
-          <div v-for="exp in experiences" :key="exp.title" class="rs-exp">
+          <div v-for="exp in workExperiences" :key="exp.title" class="rs-exp">
             <div class="rs-exp__meta">
               <time class="rs-exp__date">{{ exp.date }}</time>
               <span class="rs-exp__tag" :class="{ active: exp.active }">{{ exp.tag }}</span>
@@ -83,6 +86,23 @@
               </ul>
               <p v-else class="rs-exp__desc" v-html="exp.desc"></p>
             </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 教育背景 -->
+    <section class="rs-section container">
+      <h2 class="rs-label">教育背景</h2>
+      <div class="rs-body">
+        <div class="rs-exp">
+          <div class="rs-exp__meta">
+            <time class="rs-exp__date">{{ education.date }}</time>
+            <span class="rs-exp__tag">{{ education.tag }}</span>
+          </div>
+          <div class="rs-exp__main">
+            <h3 class="rs-exp__title">{{ education.title }}</h3>
+            <p class="rs-exp__desc" v-html="education.desc"></p>
           </div>
         </div>
       </div>
@@ -153,11 +173,23 @@ function printResume() {
   window.print()
 }
 
-const experiences = [
+const workExperiences = [
+  {
+    date: '2026.11 — 至今',
+    tag: '工作经历',
+    active: true,
+    title: '浙江肯菲 · 时光国际 SaaS 项目',
+    desc: '参与<strong>时光国际 SaaS 项目</strong>开发。'
+  },
+  {
+    date: '2026.09 — 2026.10',
+    tag: '全栈开发',
+    title: '浙江霖昀科技 · 全栈工程师',
+    desc: '参与<strong>国际园区展示项目</strong>，负责<strong>链上交易</strong>与 <strong>Agent</strong> 相关功能开发。'
+  },
   {
     date: '2025.09 — 2026.01',
     tag: 'AI 产品实习',
-    active: true,
     title: '邻米科技 · AI 应用前端开发实习',
     bullets: [
       '主导「环视译迅」AI 翻译产品前端架构，Vue3 + Vite 搭建性能级组件底座。',
@@ -173,14 +205,15 @@ const experiences = [
       '参与设备管理中台开发，负责权限安全过滤与可视化监控看板。',
       '使用 Pinia 与本地并发分片控制，大幅缩短接口加载响应耗时。'
     ]
-  },
-  {
-    date: '2022.09 — 至今',
-    tag: '学术背景',
-    title: '上海杉达学院 · 计算机科学与技术（本科）',
-    desc: '系统学习数据结构、操作系统与软件工程；课外科研方向聚焦 <strong>LLM 应用开发</strong>（RAG、Agent、Prompt 工程）。'
   }
 ]
+
+const education = {
+  date: '2022.09 — 至今',
+  tag: '学术背景',
+  title: '上海杉达学院 · 计算机科学与技术（本科）',
+  desc: '系统学习数据结构、操作系统与软件工程；课外科研方向聚焦 <strong>LLM 应用开发</strong>（RAG、Agent、Prompt 工程）。'
+}
 
 const projects = [
   {
