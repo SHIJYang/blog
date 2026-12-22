@@ -117,7 +117,7 @@ yarn-error.log*
 .screenshots/
 *.ipr
 *.iws
-
+.agents/
 # ========== OS / IDE ==========
 .DS_Store
 Thumbs.db
