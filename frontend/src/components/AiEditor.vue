@@ -1,4 +1,3 @@
-<!-- src/components/AiEditor.vue -->
 <template>
   <div class="aieditor-container">
     <div ref="editorRef" class="aieditor-mount"></div>
@@ -17,7 +16,7 @@ const props = defineProps({
   },
   placeholder: {
     type: String,
-    default: '开始你的创作...'
+    default: '开始你的创作…'
   },
   height: {
     type: String,
@@ -30,11 +29,95 @@ const emit = defineEmits(['update:modelValue'])
 const editorRef = ref(null)
 let aiEditor = null
 
-const AGNES_API_KEY = 'sk-gnwF7Jzc7ETWgLzTp73Xf0KrnCGPlPnPvEsMl56gweMWdoc7'
 const AGNES_ENDPOINT = 'https://apihub.agnes-ai.com/v1/chat/completions'
 const AGNES_MODEL = 'agnes-3.0-flash'
 
+/**
+ * AI 写作密钥不再写死在源码里：
+ * 优先读构建环境变量 VITE_AGNES_API_KEY，其次复用「Agnes 图片/视频」工具保存在本地的 agnes_api_key。
+ * 没有密钥时编辑器仍可正常写作，只是不启用 AI 润色。
+ */
+function resolveApiKey() {
+  return import.meta.env.VITE_AGNES_API_KEY || localStorage.getItem('agnes_api_key') || ''
+}
+
+function buildAiConfig(apiKey) {
+  return {
+    models: {
+      custom: {
+        url: AGNES_ENDPOINT,
+
+        headers: () => ({
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${apiKey}`
+        }),
+
+        // 把 AiEditor 传入的 prompt 转为 Agnes 请求体（兼容 OpenAI 格式）
+        wrapPayload: (message) => {
+          return JSON.stringify({
+            model: AGNES_MODEL,
+            stream: true,
+            temperature: 0.7,
+            max_tokens: 4096,
+            messages: [
+              {
+                role: 'system',
+                content: [
+                  '你是一位专业的中文写作助手。',
+                  '请根据用户的指令处理以下内容。',
+                  '要求：',
+                  '1. 直接输出结果，不要添加解释说明；',
+                  '2. 保持原文的核心意思不变；',
+                  '3. 使用流畅自然的中文；',
+                  '4. 如果是润色/改写，保持与原文相近的篇幅。'
+                ].join('\n')
+              },
+              {
+                role: 'user',
+                content: message
+              }
+            ]
+          })
+        },
+
+        // 解析 Agnes 返回的 OpenAI SSE 流式数据
+        parseMessage: (message) => {
+          if (typeof message === 'string' && message.trim() === '[DONE]') {
+            return { role: 'assistant', content: '', index: 0, status: 2 }
+          }
+
+          try {
+            const data = typeof message === 'string' ? JSON.parse(message) : message
+            const choice = data.choices?.[0]
+            if (!choice) {
+              return { role: 'assistant', content: '', index: 0, status: 1 }
+            }
+
+            const content = choice.delta?.content || ''
+            const isFinish = choice.finish_reason === 'stop'
+
+            return {
+              role: 'assistant',
+              content,
+              index: choice.index ?? 0,
+              status: isFinish ? 2 : 1
+            }
+          } catch {
+            return {
+              role: 'assistant',
+              content: typeof message === 'string' ? message : '',
+              index: 0,
+              status: 1
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
 onMounted(() => {
+  const apiKey = resolveApiKey()
   aiEditor = new AiEditor({
     element: editorRef.value,
     placeholder: props.placeholder,
@@ -43,81 +126,7 @@ onMounted(() => {
     onChange: (editor) => {
       emit('update:modelValue', editor.getHtml())
     },
-    ai: {
-      models: {
-        custom: {
-          url: AGNES_ENDPOINT,
-
-          headers: () => ({
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${AGNES_API_KEY}`
-          }),
-
-          // 将 AiEditor 传入的 prompt 转为 Agnes 请求体
-          // Agnes 2.0 Flash 格式完全兼容 OpenAI
-          wrapPayload: (message) => {
-            return JSON.stringify({
-              model: AGNES_MODEL,
-              stream: true,
-              temperature: 0.7,
-              max_tokens: 4096,
-              messages: [
-                {
-                  role: 'system',
-                  content: [
-                    '你是一位专业的中文写作助手。',
-                    '请根据用户的指令处理以下内容。',
-                    '要求：',
-                    '1. 直接输出结果，不要添加解释说明',
-                    '2. 保持原文的核心意思不变',
-                    '3. 使用流畅自然的中文',
-                    '4. 如果是润色/改写，保持与原文相近的篇幅'
-                  ].join('\n')
-                },
-                {
-                  role: 'user',
-                  content: message
-                }
-              ]
-            })
-          },
-
-          // 解析 Agnes 返回的 OpenAI SSE 流式数据
-          // SSE 格式: data: {"id":"...","choices":[{"index":0,"delta":{"content":"字"},"finish_reason":null}]}
-          parseMessage: (message) => {
-            // 处理 [DONE] 信号
-            if (typeof message === 'string' && message.trim() === '[DONE]') {
-              return { role: 'assistant', content: '', index: 0, status: 2 }
-            }
-
-            try {
-              const data = typeof message === 'string' ? JSON.parse(message) : message
-              const choice = data.choices?.[0]
-              if (!choice) {
-                return { role: 'assistant', content: '', index: 0, status: 1 }
-              }
-
-              const content = choice.delta?.content || ''
-              const isFinish = choice.finish_reason === 'stop'
-
-              return {
-                role: 'assistant',
-                content: content,
-                index: choice.index ?? 0,
-                status: isFinish ? 2 : 1
-              }
-            } catch {
-              return {
-                role: 'assistant',
-                content: typeof message === 'string' ? message : '',
-                index: 0,
-                status: 1
-              }
-            }
-          }
-        }
-      }
-    }
+    ...(apiKey ? { ai: buildAiConfig(apiKey) } : {})
   })
 })
 
@@ -160,19 +169,19 @@ defineExpose({
   :deep(.aie-container) {
     border: none !important;
     border-radius: 0 !important;
-    background-color: #ffffff;
+    background-color: var(--bg-elevated);
 
     .aie-toolbar {
-      border-bottom: 1px solid #f3f4f6;
+      border-bottom: 1px solid var(--border-subtle);
       border-radius: 0;
-      background-color: #fafafa;
+      background-color: var(--surface);
     }
 
     .aie-content {
       padding: 16px 24px;
       font-size: 1rem;
       line-height: 1.8;
-      color: #1f2937;
+      color: var(--text-primary);
       min-height: 400px;
 
       p {
@@ -183,29 +192,29 @@ defineExpose({
       h2,
       h3,
       h4 {
-        color: #111827;
+        color: var(--text-primary);
         font-weight: 700;
         margin-top: 1.5em;
         margin-bottom: 0.5em;
       }
 
       blockquote {
-        border-left: 3px solid #d1d5db;
+        border-left: 3px solid var(--border);
         padding-left: 16px;
-        color: #6b7280;
+        color: var(--text-secondary);
         font-style: italic;
       }
 
       code {
-        background-color: #f3f4f6;
+        background-color: var(--surface);
         padding: 2px 6px;
         border-radius: 4px;
         font-size: 0.9em;
       }
 
       pre {
-        background-color: #1f2937;
-        color: #e5e7eb;
+        background-color: #1d1b18;
+        color: #e8e2d6;
         border-radius: 8px;
         padding: 16px;
         overflow-x: auto;

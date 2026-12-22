@@ -36,6 +36,7 @@
         :rows="compact ? 2 : 4"
         maxlength="2000"
         :placeholder="placeholder"
+        :aria-label="compact ? '回复内容' : '评论内容'"
         @focus="focused = true"
         @blur="focused = false"
         @keydown.ctrl.enter.prevent="submit"
@@ -113,9 +114,9 @@ defineExpose({ clear })
 <style lang="scss" scoped>
 .cf:not(.compact) {
   padding: 24px;
-  background: #ffffff;
+  background: var(--bg-elevated);
   border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
+  border-radius: 6px;
   box-shadow: 0 1px 2px rgba(60, 45, 15, 0.03);
 }
 
@@ -142,24 +143,23 @@ defineExpose({ clear })
 }
 
 .cf-label {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
 }
 
 .cf-input,
 .cf-textarea {
   width: 100%;
-  font-family: inherit;
-  font-size: 0.9rem;
+  font-family: var(--font-ui);
+  font-size: 0.92rem;
   line-height: 1.7;
   color: var(--text-primary);
-  background: #fbf9f5;
+  background: var(--bg);
   border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+  border-radius: 2px;
   padding: 10px 14px;
   transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
   outline: none;
@@ -236,11 +236,12 @@ defineExpose({ clear })
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 7px 18px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 500;
-  border-radius: 100px;
+  padding: 8px 18px;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  border-radius: 2px;
   transition: all 0.25s;
   border: none;
   cursor: pointer;
@@ -258,15 +259,13 @@ defineExpose({ clear })
 }
 
 .cf-btn.submit {
-  color: #ffffff;
-  background: var(--accent);
-  border: 1px solid var(--accent);
+  color: #fbf8f1;
+  background: var(--ink);
+  border: 1px solid var(--ink);
 
   &:hover:not(:disabled) {
-    background: #a97d1f;
-    border-color: #a97d1f;
-    box-shadow: 0 6px 16px rgba(184, 134, 11, 0.22);
-    transform: translateY(-1px);
+    background: var(--ink-hover);
+    border-color: var(--ink-hover);
   }
 
   &:disabled {

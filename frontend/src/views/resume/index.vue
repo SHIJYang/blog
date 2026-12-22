@@ -1,0 +1,615 @@
+<template>
+  <article class="resume">
+    <!-- 头部 -->
+    <header class="resume-head container">
+      <h1 class="resume-head__title">AI 应用开发</h1>
+      <p class="resume-head__lede">用大模型与工程化思维，构建真正可用的智能产品。</p>
+
+      <div class="resume-profile">
+        <img v-if="avatar" :src="avatar" :alt="siteName" class="resume-profile__avatar" />
+        <span v-else class="resume-profile__avatar resume-profile__avatar--text">{{ siteName.slice(0, 1) }}</span>
+        <div class="resume-profile__info">
+          <p class="resume-profile__name">{{ siteName }}</p>
+          <p v-if="bio" class="resume-profile__bio">{{ bio }}</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- 当前专注 -->
+    <section class="rs-section container">
+      <h2 class="rs-label">当前专注</h2>
+      <div class="rs-body">
+        <p class="rs-focus__title">LLM 应用开发</p>
+        <p class="rs-focus__desc">
+          大模型 API 集成 · Prompt 工程 · RAG 检索增强 · AI Agent 编排，把模型能力落到真实产品里。
+        </p>
+        <p class="rs-focus__stack">
+          <span>OpenAI / DeepSeek</span>
+          <span>LangChain</span>
+          <span>MCP</span>
+          <span>Function Calling</span>
+          <span>向量数据库</span>
+        </p>
+      </div>
+    </section>
+
+    <!-- 成长轨迹 -->
+    <section class="rs-band">
+      <div class="rs-section container">
+        <h2 class="rs-label">成长轨迹</h2>
+        <div class="rs-body">
+          <div v-for="exp in experiences" :key="exp.title" class="rs-exp">
+            <div class="rs-exp__meta">
+              <time class="rs-exp__date">{{ exp.date }}</time>
+              <span class="rs-exp__tag" :class="{ active: exp.active }">{{ exp.tag }}</span>
+            </div>
+            <div class="rs-exp__main">
+              <h3 class="rs-exp__title">{{ exp.title }}</h3>
+              <ul v-if="exp.bullets" class="rs-bullets">
+                <li v-for="(b, i) in exp.bullets" :key="i" v-html="b"></li>
+              </ul>
+              <p v-else class="rs-exp__desc" v-html="exp.desc"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AI 实战成果 -->
+    <section class="rs-section container">
+      <h2 class="rs-label">AI 实战成果</h2>
+      <div class="rs-body rs-projects">
+        <article v-for="p in projects" :key="p.title" class="rs-project">
+          <p class="rs-project__tag">{{ p.tag }}</p>
+          <h3 class="rs-project__title">{{ p.title }}</h3>
+          <p class="rs-project__desc">{{ p.desc }}</p>
+          <p class="rs-project__stack">{{ p.stack }}</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 技术武器库 -->
+    <section class="rs-section container">
+      <h2 class="rs-label">技术武器库</h2>
+      <div class="rs-body">
+        <div v-for="group in skillGroups" :key="group.label" class="rs-skill">
+          <h3 class="rs-skill__label">{{ group.label }}</h3>
+          <p class="rs-skill__items">{{ group.items.join('、') }}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 核心自驱特质 -->
+    <section class="rs-band rs-band--traits">
+      <div class="rs-section container">
+        <h2 class="rs-label">核心自驱特质</h2>
+        <div class="rs-body">
+          <blockquote class="rs-quote">
+            “不只会调 API —— 理解模型能力边界，用工程化手段把 AI 变成可靠的产品。”
+          </blockquote>
+          <ul class="rs-traits">
+            <li v-for="t in traits" :key="t">{{ t }}</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <p class="rs-sign container">保持对技术的专注与热爱。</p>
+  </article>
+</template>
+
+<script setup>
+import { computed } from 'vue'
+import { useConfigStore } from '@/stores/config'
+
+const configStore = useConfigStore()
+
+const siteName = computed(() => configStore.configData?.blogname || '蒜泡水')
+const avatar = computed(() => {
+  const v = configStore.configData?.blogavatar
+  return v && v !== 'null' && v !== 'undefined' ? v : ''
+})
+const bio = computed(() => {
+  const v = configStore.configData?.blogbio
+  return v && v !== 'null' && v !== 'undefined' ? v : ''
+})
+
+const experiences = [
+  {
+    date: '2025.09 — 2026.01',
+    tag: 'AI 产品实习',
+    active: true,
+    title: '邻米科技 · AI 应用前端开发实习',
+    bullets: [
+      '主导「环视译迅」AI 翻译产品前端架构，Vue3 + Vite 搭建性能级组件底座。',
+      '对接 LLM 翻译引擎，负责<strong>流式输出</strong>与多模型<strong>路由切换</strong>的交互链路实现。',
+      '参与翻译质量 Prompt 调优与多机型兼容优化，首屏渲染时延实测<strong>缩减 20%</strong>。'
+    ]
+  },
+  {
+    date: '2024.03 — 2024.08',
+    tag: '研发实践',
+    title: '软通动力（上海杉达梦工场）· 全栈开发实习',
+    bullets: [
+      '参与设备管理中台开发，负责权限安全过滤与可视化监控看板。',
+      '使用 Pinia 与本地并发分片控制，大幅缩短接口加载响应耗时。'
+    ]
+  },
+  {
+    date: '2022.09 — 至今',
+    tag: '学术背景',
+    title: '上海杉达学院 · 计算机科学与技术（本科）',
+    desc: '系统学习数据结构、操作系统与软件工程；课外科研方向聚焦 <strong>LLM 应用开发</strong>（RAG、Agent、Prompt 工程）。'
+  }
+]
+
+const projects = [
+  {
+    tag: 'LLM 集成',
+    title: '环视译迅 · AI 翻译助手',
+    desc: '集成多模型 LLM 翻译引擎，实现流式译文渲染、语种自动识别与多模型路由降本；Prompt 分层调优提升专有名词翻译准确率。',
+    stack: 'Vue3 · Vite · LLM API · SSE'
+  },
+  {
+    tag: 'RAG',
+    title: '个人知识库问答系统',
+    desc: '文档解析 → 切片 → Embedding 入库 → 向量检索 → LLM 生成，搭建完整 RAG 链路；支持流式问答与引用溯源。',
+    stack: 'Python · LangChain · Milvus · DeepSeek'
+  },
+  {
+    tag: 'AI Agent',
+    title: '智能行程规划 Agent',
+    desc: '基于 Function Calling 实现工具调用：天气、地图、票务 API 自主编排，多轮对话中动态规划行程并给出理由。',
+    stack: 'LangGraph · Function Calling · 工具调用'
+  },
+  {
+    tag: '全栈',
+    title: '食堂订餐系统',
+    desc: '基于 Vue2 + SpringBoot，负责数据库 ER 设计、订单生命周期控制在内的完整业务闭环。',
+    stack: 'Vue2 · SpringBoot · MySQL'
+  }
+]
+
+const skillGroups = [
+  {
+    label: 'LLM / Agent',
+    items: ['LangChain / LangGraph', 'RAG 检索增强', 'Prompt Engineering', 'Embedding', 'MCP 协议', 'HuggingFace', 'Fine-tuning']
+  },
+  {
+    label: '前端工程',
+    items: ['Vue 3 / Vue 2', 'React', 'TypeScript', 'Vite', 'UniApp', 'GSAP / TresJS']
+  },
+  {
+    label: '后端 / 数据',
+    items: ['Python', 'SpringBoot', 'Node.js', 'MySQL', 'Redis', 'Milvus / FAISS']
+  }
+]
+
+const traits = [
+  '懂 LLM 全链路交互',
+  'Prompt 工程调优',
+  '前端工程级生态',
+  '跨端多端架构',
+  '性能深度审计'
+]
+</script>
+
+<style scoped lang="scss">
+.resume {
+  padding-bottom: 40px;
+}
+
+/* ---- 头部 ---- */
+.resume-head {
+  padding-top: 64px;
+  padding-bottom: 48px;
+}
+
+.resume-head__title {
+  margin: 0 0 18px;
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 7vw, 5.2rem);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  color: var(--text-primary);
+  animation: rise-in 0.8s var(--ease-out) both;
+}
+
+.resume-head__lede {
+  max-width: 26em;
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 1.15rem;
+  line-height: 1.85;
+  color: var(--text-secondary);
+  animation: rise-in 0.8s 0.08s var(--ease-out) both;
+}
+
+.resume-profile {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 34px;
+}
+
+.resume-profile__avatar {
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.resume-profile__avatar--text {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  color: var(--accent-strong);
+  background: var(--accent-soft);
+}
+
+.resume-profile__info {
+  min-width: 0;
+}
+
+.resume-profile__name {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.resume-profile__bio {
+  margin: 2px 0 0;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+/* ---- 通用版块 ---- */
+.rs-section {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: 40px;
+  padding-top: 52px;
+  padding-bottom: 52px;
+}
+
+.rs-label {
+  margin: 0;
+  padding-top: 4px;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+}
+
+.rs-body {
+  min-width: 0;
+}
+
+.rs-band {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.rs-band .rs-section {
+  padding-top: 48px;
+  padding-bottom: 48px;
+}
+
+/* ---- 当前专注 ---- */
+.rs-focus__title {
+  margin: 0 0 14px;
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 3.2vw, 2.4rem);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+
+.rs-focus__desc {
+  max-width: 32em;
+  margin: 0 0 20px;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.85;
+  color: var(--text-secondary);
+}
+
+.rs-focus__stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 0;
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  color: var(--accent-strong);
+}
+
+.rs-focus__stack span:not(:last-child)::after {
+  content: '/';
+  margin: 0 10px;
+  color: var(--border);
+}
+
+/* ---- 成长轨迹 ---- */
+.rs-exp {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 24px;
+  padding: 26px 0;
+  border-top: 1px solid var(--border);
+}
+
+.rs-exp:first-child {
+  padding-top: 0;
+  border-top: none;
+}
+
+.rs-exp__meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.rs-exp__date {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.rs-exp__tag {
+  font-family: var(--font-ui);
+  font-size: 12px;
+  padding: 2px 8px;
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+}
+
+.rs-exp__tag.active {
+  color: var(--accent-strong);
+  background: var(--accent-soft);
+  border-color: var(--accent-medium);
+}
+
+.rs-exp__title {
+  margin: 0 0 10px;
+  font-family: var(--font-display);
+  font-size: 1.32rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.4;
+  color: var(--text-primary);
+}
+
+.rs-bullets {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rs-bullets li {
+  position: relative;
+  padding-left: 16px;
+  font-family: var(--font-body);
+  font-size: 0.94rem;
+  line-height: 1.8;
+  color: var(--text-secondary);
+}
+
+.rs-bullets li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.78em;
+  width: 7px;
+  height: 1px;
+  background: var(--accent);
+}
+
+.rs-bullets :deep(strong),
+.rs-exp__desc :deep(strong) {
+  color: var(--accent-strong);
+  font-weight: 600;
+}
+
+.rs-exp__desc {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 0.94rem;
+  line-height: 1.8;
+  color: var(--text-secondary);
+}
+
+/* ---- 项目 ---- */
+.rs-projects {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px 40px;
+}
+
+.rs-project {
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+}
+
+.rs-project__tag {
+  margin: 0 0 10px;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--accent-strong);
+}
+
+.rs-project__title {
+  margin: 0 0 10px;
+  font-family: var(--font-display);
+  font-size: 1.32rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.35;
+}
+
+.rs-project__desc {
+  flex: 1;
+  margin: 0 0 16px;
+  font-family: var(--font-body);
+  font-size: 0.93rem;
+  line-height: 1.8;
+  color: var(--text-secondary);
+}
+
+.rs-project__stack {
+  margin: 0;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  color: var(--text-muted);
+}
+
+/* ---- 技术栈 ---- */
+.rs-skill {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 24px;
+  padding: 16px 0;
+  border-top: 1px solid var(--border);
+}
+
+.rs-skill:first-child {
+  padding-top: 0;
+  border-top: none;
+}
+
+.rs-skill__label {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--text-primary);
+}
+
+.rs-skill__items {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  line-height: 1.8;
+  color: var(--text-secondary);
+}
+
+/* ---- 自驱特质 ---- */
+.rs-quote {
+  margin: 0 0 24px;
+  max-width: 26em;
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 2.4vw, 1.7rem);
+  font-weight: 500;
+  line-height: 1.6;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+}
+
+.rs-traits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 26px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rs-traits li {
+  position: relative;
+  padding-left: 14px;
+  font-family: var(--font-body);
+  font-size: 0.94rem;
+  color: var(--text-secondary);
+}
+
+.rs-traits li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.72em;
+  width: 6px;
+  height: 1px;
+  background: var(--accent);
+}
+
+.rs-sign {
+  margin-top: 0;
+  padding-top: 36px;
+  padding-bottom: 12px;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+@media (max-width: 900px) {
+  .rs-section {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    padding-top: 40px;
+    padding-bottom: 40px;
+  }
+
+  .rs-label {
+    padding-top: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .resume-head {
+    padding-top: 36px;
+    padding-bottom: 32px;
+  }
+
+  .resume-head__lede {
+    font-size: 1rem;
+  }
+
+  .rs-exp {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding: 20px 0;
+  }
+
+  .rs-exp__meta {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .rs-projects {
+    grid-template-columns: 1fr;
+    gap: 26px;
+  }
+
+  .rs-skill {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}
+</style>

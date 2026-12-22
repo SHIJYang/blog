@@ -245,13 +245,13 @@ onMounted(async () => {
       margin: 0 0 6px;
       font-size: 1.25rem;
       font-weight: 700;
-      color: #111827;
+      color: var(--text-primary);
     }
 
     p {
       margin: 0;
       font-size: 0.85rem;
-      color: #6b7280;
+      color: var(--text-secondary);
     }
   }
 
@@ -287,13 +287,13 @@ onMounted(async () => {
     .avatar-hint {
       margin: 0;
       font-size: 0.75rem;
-      color: #9ca3af;
+      color: var(--text-muted);
     }
   }
 
   .field-hint {
     font-size: 0.75rem;
-    color: #9ca3af;
+    color: var(--text-muted);
     line-height: 1.6;
   }
 
@@ -310,7 +310,7 @@ onMounted(async () => {
     }
 
     span {
-      color: #6b7280;
+      color: var(--text-secondary);
     }
   }
 }

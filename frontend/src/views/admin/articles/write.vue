@@ -76,6 +76,7 @@
 import { ref, reactive, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import 'element-plus/dist/index.css'
 import { ArrowLeft } from '@element-plus/icons-vue'
 
 import AiEditor from '@/components/AiEditor.vue'
@@ -208,14 +209,14 @@ onMounted(async () => {
   display: flex;
   flex-direction: column;
   height: 100vh;
-  background-color: #fafafa;
+  background-color: var(--bg);
   overflow: hidden;
 }
 
 .write-header {
   height: 60px;
   background-color: #ffffff;
-  border-bottom: 1px solid #f3f4f6;
+  border-bottom: 1px solid var(--border-subtle);
   padding: 0 24px;
   display: flex;
   align-items: center;
@@ -230,7 +231,7 @@ onMounted(async () => {
 
   .editor-status-text {
     font-size: 0.85rem;
-    color: #9ca3af;
+    color: var(--text-muted);
     font-weight: 500;
   }
 }
@@ -263,18 +264,18 @@ onMounted(async () => {
     outline: none;
     font-size: 1.8rem;
     font-weight: 800;
-    color: #111827;
+    color: var(--text-primary);
     background: transparent;
     padding: 8px 0;
     border-bottom: 2px solid transparent;
     transition: border-color 0.3s;
 
     &::placeholder {
-      color: #d1d5db;
+      color: var(--border);
     }
 
     &:focus {
-      border-color: #f3f4f6;
+      border-color: var(--border-subtle);
     }
   }
 }
@@ -283,7 +284,7 @@ onMounted(async () => {
 .editor-wrapper {
   background-color: #ffffff;
   border-radius: 12px;
-  border: 1px solid #f3f4f6;
+  border: 1px solid var(--border-subtle);
   min-height: 0; // 防止 flex 子元素溢出
   flex: 1;
   overflow: hidden; // AiEditor 内部自带滚动条
@@ -297,17 +298,17 @@ onMounted(async () => {
 .sidebar-inner-card {
   background-color: #ffffff;
   border-radius: 12px;
-  border: 1px solid #f3f4f6;
+  border: 1px solid var(--border-subtle);
   padding: 20px;
 
   .panel-title {
     font-size: 1rem;
     font-weight: 700;
-    color: #111827;
+    color: var(--text-primary);
     margin-top: 0;
     margin-bottom: 20px;
     padding-bottom: 10px;
-    border-bottom: 1px solid #f9fafb;
+    border-bottom: 1px solid var(--bg);
   }
 }
 </style>

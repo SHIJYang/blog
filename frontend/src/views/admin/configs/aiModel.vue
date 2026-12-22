@@ -3,7 +3,7 @@
     <el-card shadow="never">
       <template #header>
         <div class="card-header">
-          <span class="title">🤖 AI 对话供应商</span>
+          <span class="title">AI 对话供应商</span>
           <div class="header-actions">
             <el-select v-model="templateId" placeholder="选择供应商模板" style="width: 180px" class="template-select">
               <el-option
@@ -220,7 +220,7 @@ onMounted(load)
   }
   .hint {
     font-size: 0.75rem;
-    color: #94a3b8;
+    color: var(--text-muted);
     margin-top: 4px;
   }
 }

@@ -65,3 +65,36 @@ export function formatDateTimeShort(value) {
   const p = shanghaiParts(d)
   return `${p.y}-${pad(p.m)}-${pad(p.d)} ${pad(p.h)}:${pad(p.mi)}`
 }
+
+/** 2026.12.16 */
+export function formatDateDot(value) {
+  const d = toDate(value)
+  if (!d) return ''
+  const p = shanghaiParts(d)
+  return `${p.y}.${pad(p.m)}.${pad(p.d)}`
+}
+
+/** 12 月 16 日 */
+export function formatDateCN(value) {
+  const d = toDate(value)
+  if (!d) return ''
+  const p = shanghaiParts(d)
+  return `${p.m} 月 ${p.d} 日`
+}
+
+/**
+ * 列表摘要：后端 summary 常常以标题开头且夹带多余空白，
+ * 这里去掉与标题重复的前缀并截断到指定长度，避免卡片里标题出现两遍。
+ */
+export function cleanSummary(summary, title = '', max = 110) {
+  if (!summary) return ''
+  let s = String(summary).replace(/\s+/g, ' ').trim()
+  const t = String(title || '').replace(/\s+/g, ' ').trim()
+  if (t && s.startsWith(t)) {
+    s = s.slice(t.length).replace(/^[\s·:：\-—|]+/, '')
+  }
+  if (max && s.length > max) {
+    s = s.slice(0, max).replace(/[，,。.、；;：:\s]+$/, '') + '…'
+  }
+  return s
+}

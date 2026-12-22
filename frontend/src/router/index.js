@@ -1,40 +1,76 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
+const SITE_NAME = '蒜泡水'
+
 const routes = [
   {
     path: '/',
-    redirect: '/home'
+    component: () => import('@/layouts/SiteLayout.vue'),
+    children: [
+      {
+        path: '',
+        name: 'Home',
+        component: () => import('@/views/home/index.vue'),
+        meta: { title: '' }
+      },
+      {
+        path: 'blog',
+        name: 'Blog',
+        component: () => import('@/views/blog/index.vue'),
+        meta: { title: '文章' }
+      },
+      {
+        path: 'article/:id',
+        name: 'ArticleBrowse',
+        component: () => import('@/views/article/index.vue'),
+        meta: { title: '文章' }
+      },
+      {
+        path: 'life',
+        name: 'Life',
+        component: () => import('@/views/life/index.vue'),
+        meta: { title: '拾光碎念' }
+      },
+      {
+        path: 'resume',
+        name: 'Resume',
+        component: () => import('@/views/resume/index.vue'),
+        meta: { title: '简历' }
+      }
+    ]
   },
+  // 旧版 /home 标签页入口：保留兼容，映射到新路由
   {
     path: '/home',
-    name: 'Home',
-    component: () => import('@/views/home/index.vue')
+    redirect: (to) => {
+      const tabMap = { one: '/', two: '/blog', three: '/life', four: '/resume' }
+      const tab = typeof to.query.tab === 'string' ? to.query.tab : ''
+      const path = tabMap[tab] || '/'
+      const query = { ...to.query }
+      delete query.tab
+      return { path, query }
+    }
   },
-{
-  path: '/article/:id',
-  name: 'ArticleBrowse',
-  component: () => import('@/views/home/blog/index.vue'),
-  meta: { title: '文章详情' }
-},{
+  {
+    path: '/login',
+    name: 'Login',
+    component: () => import('@/views/login/index.vue'),
+    meta: { title: '登录' }
+  },
+  {
     path: '/admin/write',
     name: 'WriteArticle',
     component: () => import('@/views/admin/articles/write.vue'),
     meta: { title: '撰写文章', requiresAuth: true }
   },
   {
-    path: '/login',
-    name: 'Login',
-    component: () => import('@/views/login/index.vue')
-  },
-
-  {
     path: '/admin',
     name: 'AdminLayout',
     component: () => import('@/views/admin/Layout.vue'),
     redirect: '/admin/articles',
     children: [
-      // meta.roles 与后端 requireRoles / @PreAuthorize 一一对应；
-      // ADMIN 全量，AUTHOR 仅文章/分类/标签（自己的内容），READER 不进后台。
+      // meta.roles 与后端 requireRoles / @PreAuthorize 一一对应：
+      // ADMIN 全量，AUTHOR 仅文章/分类/标签（自己的内容），READER 不进后台
       {
         path: 'profile',
         name: 'AdminProfile',
@@ -95,7 +131,6 @@ const routes = [
         component: () => import('@/views/admin/tools/agnesImage.vue'),
         meta: { title: 'Agnes 图片生成', roles: ['ADMIN'] }
       },
-    
       {
         path: 'configs',
         name: 'AdminConfigs',
@@ -121,15 +156,21 @@ const routes = [
         meta: { title: '念生 · 想法', roles: ['ADMIN'] }
       }
     ]
-  }
+  },
+  { path: '/:pathMatch(.*)*', redirect: '/' }
 ]
 
 const router = createRouter({
   history: createWebHistory(),
-  routes
+  routes,
+  scrollBehavior(to, from, savedPosition) {
+    if (savedPosition) return savedPosition
+    if (to.hash) return { el: to.hash, behavior: 'smooth' }
+    return { top: 0 }
+  }
 })
 
-router.beforeEach((to, from) => {
+router.beforeEach((to) => {
   const token = localStorage.getItem('token')
   const role = localStorage.getItem('role')
 
@@ -153,17 +194,17 @@ router.beforeEach((to, from) => {
     }
   }
 
-  // 已登录访问登录/注册页 → 跳转首页
-  if ((to.path === '/login' || to.path === '/register') && token) {
+  // 已登录访问登录/注册页 → 跳转
+  if (to.path === '/login' && token) {
     return role === 'ADMIN' || role === 'AUTHOR' ? '/admin' : '/'
   }
 
-  // 根路径分流（可选）
-  if (to.path === '/' && token && (role === 'ADMIN' || role === 'AUTHOR')) {
-    return '/admin'
-  }
-
-  // 放行
   return true
 })
+
+router.afterEach((to) => {
+  const title = to.meta?.title
+  document.title = title ? `${title} · ${SITE_NAME}` : SITE_NAME
+})
+
 export default router

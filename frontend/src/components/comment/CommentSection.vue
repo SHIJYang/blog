@@ -49,8 +49,8 @@
 
 <script setup>
 import { ref, watch, onUnmounted } from 'vue'
-import { ElMessage } from 'element-plus'
 import { MessageCircle } from 'lucide-vue-next'
+import { toast } from '@/utils/toast'
 import { useCommentStore } from '@/stores/comment'
 import CommentItem from './CommentItem.vue'
 import CommentForm from './CommentForm.vue'
@@ -82,11 +82,7 @@ function retry() {
 /** 发布成功后的提示：能立刻看到就是已发布，看不到说明需要审核 */
 function notifyPublished(content) {
   const visible = store.hasCommentWithContent(content)
-  ElMessage({
-    type: visible ? 'success' : 'info',
-    message: visible ? '评论已发布' : '评论已提交，审核通过后展示',
-    duration: 2600
-  })
+  toast(visible ? '评论已发布' : '评论已提交，审核通过后展示', visible ? 'success' : 'info', 2600)
 }
 
 async function onAdd(data) {
@@ -140,16 +136,20 @@ async function onReply({ parentId, data, finish }) {
 .cs-header {
   display: flex;
   align-items: baseline;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 10px;
-  margin-bottom: 28px;
+  margin-bottom: 22px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
 }
 
 .cs-title {
-  font-size: 1.7rem;
-  font-weight: 400;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 500;
   color: var(--text-primary);
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
 }
 
 .cs-count {

@@ -418,14 +418,14 @@ async function getList() {
         keyword: queryParams.keyword,
         current: queryParams.current,
         size: queryParams.size
-      }, queryParams.userId || undefined)
+      }, queryParams.userId || undefined, true)
     } else {
       res = await getMemoryList({
         current: queryParams.current,
         size: queryParams.size,
         status: queryParams.status,
         order: queryParams.order
-      }, queryParams.userId || undefined)
+      }, queryParams.userId || undefined, true)
     }
     tableData.value = res?.records || []
     total.value = res?.total || 0
@@ -487,7 +487,7 @@ async function openDetail(row) {
   currentDetail.value = null
   openingText.value = ''
   try {
-    const res = await getMemoryDetail(row.id)
+    const res = await getMemoryDetail(row.id, true)
     currentDetail.value = res || null
     // AI 开场白
     const opening = await getMemoryOpening(row.id).catch(() => null)
@@ -761,7 +761,7 @@ async function openEditDialog(row) {
   editForm.finalDiary = ''
   // 尝试拉取详情正文
   try {
-    const detail = await getMemoryDetail(row.id)
+    const detail = await getMemoryDetail(row.id, true)
     editForm.finalDiary = detail?.note?.finalDiary || ''
   } catch (e) {
     editForm.finalDiary = ''
@@ -771,7 +771,7 @@ async function openEditDialog(row) {
 
 async function loadEmotionOptions() {
   try {
-    const res = await getMemoryEmotionStats(queryParams.userId || undefined)
+    const res = await getMemoryEmotionStats(queryParams.userId || undefined, true)
     const list = Array.isArray(res) ? res : []
     const seen = new Set()
     const arr = list.map(i => i?.emotion).filter(e => e && !seen.has(e) && seen.add(e))
@@ -815,7 +815,7 @@ const timeCell = (row, column, cellValue) => formatDateTime(cellValue)
 // ============ 情绪统计 ============
 async function loadEmotionStats() {
   try {
-    const res = await getMemoryEmotionStats(queryParams.userId || undefined)
+    const res = await getMemoryEmotionStats(queryParams.userId || undefined, true)
     emotionStats.value = Array.isArray(res) ? res : []
   } catch (e) {
     emotionStats.value = []
@@ -958,7 +958,7 @@ onMounted(() => {
 
   .tip {
     font-size: 12px;
-    color: #909399;
+    color: var(--text-muted);
     margin-bottom: 8px;
   }
 
@@ -991,7 +991,7 @@ onMounted(() => {
       .diary-pre {
         max-height: 240px;
         overflow: auto;
-        background: #f6f8fa;
+        background: var(--bg);
         padding: 12px;
         border-radius: 6px;
         font-size: 13px;
@@ -1000,8 +1000,8 @@ onMounted(() => {
       }
 
       .opening-text {
-        background: #f0f9eb;
-        color: #529b2e;
+        background: rgba(63, 122, 74, 0.1);
+        color: var(--success);
         padding: 12px;
         border-radius: 6px;
         font-size: 13px;
@@ -1018,14 +1018,14 @@ onMounted(() => {
     border-radius: 6px;
     font-size: 13px;
 
-    &.type-1 { background: #ecf5ff; }
+    &.type-1 { background: var(--accent-soft); }
     &.type-2 { background: var(--el-fill-color-light); }
-    &.type-3 { background: #fdf6ec; }
+    &.type-3 { background: rgba(180, 106, 31, 0.1); }
 
     .msg-img { line-height: 0; }
     .msg-time {
       font-size: 11px;
-      color: #909399;
+      color: var(--text-muted);
     }
   }
 
@@ -1042,7 +1042,7 @@ onMounted(() => {
 
       .chat-role {
         font-size: 12px;
-        color: #909399;
+        color: var(--text-muted);
         margin-bottom: 2px;
       }
 
@@ -1056,7 +1056,7 @@ onMounted(() => {
       }
 
       &.me .chat-content {
-        background: #ecf5ff;
+        background: var(--accent-soft);
       }
     }
 
@@ -1075,7 +1075,7 @@ onMounted(() => {
 }
 
 .danger-text {
-  color: #f56c6c;
+  color: var(--danger);
   font-weight: 600;
 }
 </style>

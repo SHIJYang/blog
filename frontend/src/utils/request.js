@@ -1,6 +1,6 @@
 import axios from 'axios'
-import { ElMessage } from 'element-plus'
 import router from '@/router'
+import { toastError } from '@/utils/toast'
 
 const request = axios.create({
   // 固定使用相对路径：dev 由 vite proxy 转发到本机 8080，生产由 Nginx 同域反代
@@ -42,21 +42,42 @@ request.interceptors.response.use(
     if (res.code === 200) {
       return res.data
     } else {
-      // 仅 401 视为登录失效；403 是业务拒绝（如封存未解锁、无权访问），不能把用户踢下线
+      // 403 是业务拒绝（如封存未解锁、无权访问），不能把用户踢下线；
+      // 401 视为登录失效：清掉本地凭证，但只在后台页面才跳登录页，
+      // 公开页面（首页/文章等）保持停留，避免过期 token 把访客甩到登录页。
       if (res.code === 401) {
-        localStorage.removeItem('token')
-        localStorage.removeItem('sealedToken')
-        router.push('/login')
+        clearAuthStorage()
+        if (router.currentRoute.value.path.startsWith('/admin')) {
+          router.push({
+            path: '/login',
+            query: { redirect: router.currentRoute.value.fullPath }
+          })
+        }
       }
-      ElMessage.error(res.message || '操作失败')
-      return Promise.reject(new Error(res.message || 'Error'))
+      toastError(res.message || '操作失败')
+      const err = new Error(res.message || 'Error')
+      err.code = res.code
+      return Promise.reject(err)
     }
   },
   (error) => {
     // 捕获网络异常等系统级错误
-    ElMessage.error(error.message || '系统网络异常')
+    if (error.response?.status === 401) {
+      clearAuthStorage()
+      if (router.currentRoute.value.path.startsWith('/admin')) {
+        router.push({
+          path: '/login',
+          query: { redirect: router.currentRoute.value.fullPath }
+        })
+      }
+    }
+    toastError(error.message || '系统网络异常')
     return Promise.reject(error)
   }
 )
+
+function clearAuthStorage() {
+  ;['token', 'role', 'username', 'tokenAt', 'sealedToken'].forEach((k) => localStorage.removeItem(k))
+}
 
 export default request

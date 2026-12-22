@@ -103,8 +103,11 @@ export const useAuthStore = defineStore('auth', {
           this.setAuth(res.token, res.role || this.role, this.username)
           return true
         }
-      } catch {
-        // 忽略：过期/禁用都会在业务请求里暴露
+      } catch (e) {
+        // 凭证已失效（401）：清空本地登录态，停留在当前公开页面
+        if (e?.code === 401 || e?.response?.status === 401) {
+          this.logout()
+        }
       }
       return false
     },

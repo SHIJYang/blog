@@ -18,13 +18,14 @@ export function getMemoryStat(userId) {
  * 记忆列表（分页）
  * @param {object} query MemoryQueryDto: { current?, size?, status?, order? }
  * @param {number} [userId] 管理员可选：指定用户；不传=全部
+ * @param {boolean} [scopeAll] 仅管理端跨用户查看时传 true；前台拾光页只读本人数据
  */
-export function getMemoryList(query, userId) {
+export function getMemoryList(query, userId, scopeAll = false) {
   return request({
     url: '/memory/list',
     method: 'get',
     // 后端按平铺参数绑定（current / size / status / order）；scope=all 仅管理员生效
-    params: { ...query, scope: 'all', ...(userId ? { userId } : {}) }
+    params: { ...query, ...(scopeAll ? { scope: 'all' } : {}), ...(userId ? { userId } : {}) }
   })
 }
 
@@ -32,21 +33,22 @@ export function getMemoryList(query, userId) {
  * 记忆搜索（分页）
  * @param {object} dto MemorySearchDto: { keyword?, current?, size? }
  * @param {number} [userId] 管理员可选
+ * @param {boolean} [scopeAll] 仅管理端跨用户搜索时传 true
  */
-export function searchMemory(dto, userId) {
+export function searchMemory(dto, userId, scopeAll = false) {
   return request({
     url: '/memory/search',
     method: 'get',
-    params: { ...dto, scope: 'all', ...(userId ? { userId } : {}) }
+    params: { ...dto, ...(scopeAll ? { scope: 'all' } : {}), ...(userId ? { userId } : {}) }
   })
 }
 
-/** 记忆详情 */
-export function getMemoryDetail(memoryId) {
+/** 记忆详情（scopeAll 仅管理端传 true） */
+export function getMemoryDetail(memoryId, scopeAll = false) {
   return request({
     url: '/memory/detail',
     method: 'get',
-    params: { memoryId, scope: 'all' }
+    params: { memoryId, ...(scopeAll ? { scope: 'all' } : {}) }
   })
 }
 
@@ -214,13 +216,14 @@ export function updateMemory(params) {
 /**
  * 当前用户情绪标签统计
  * @param {number} [userId] 管理员可选
+ * @param {boolean} [scopeAll] 仅管理端跨用户统计时传 true
  * @returns {Promise<Array<{emotion:string,count:number}>>}
  */
-export function getMemoryEmotionStats(userId) {
+export function getMemoryEmotionStats(userId, scopeAll = false) {
   return request({
     url: '/memory/emotion/stats',
     method: 'get',
-    params: { scope: 'all', ...(userId ? { userId } : {}) }
+    params: { ...(scopeAll ? { scope: 'all' } : {}), ...(userId ? { userId } : {}) }
   })
 }
 

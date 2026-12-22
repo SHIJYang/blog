@@ -1,9 +1,10 @@
-# 主题规范 · 纸金（Paper & Gold）v2.0.0
+# 主题规范 · 纸金（Paper & Gold）v2.1.0
 
-> 生成：2026-11-01 ｜ **取代 `linear-style.md`（紫色暗色稿，未在任何项目实际生效）**
+> 生成：2026-11-01 ｜ 2026-12-22 修订 v2.1：自托管字体、提升次级文字对比度、前台改为多页路由
+> 取代 `linear-style.md`（紫色暗色稿，未在任何项目实际生效）
 > 来源：对 `frontend/` 实际渲染样式的逐文件提取（见文末「出处」）。
 > 适用：**本仓库所有项目** —— frontend（Vue 博客/管理端）、apps/als（Flutter 拾光客户端）、apps/addtoblog、后续一切新端。
-> 一句话：**米白纸感底、暗金点缀、衬线标题、等宽元数据、极简编辑部风。**
+> 一句话：**米白纸感底、暗金点缀、衬线标题、克制的等宽元数据、极简编辑部风。**
 
 ---
 
@@ -17,11 +18,11 @@
 | `--bg-elevated` | `#ffffff` | 卡片 / 弹层 |
 | `--surface` | `#f4f0e7` | 浅米黄面（卡片次级、输入底、图表轨道） |
 | `--surface-hover` | `#efeade` | surface 悬停 |
-| `--text-primary` | `#232019` | 正文（暖黑） |
-| `--text-secondary` | `#6b675f` | 次级文字 / ghost 按钮 |
-| `--text-muted` | `#a29d92` | 占位、时间戳、禁用 |
-| `--border` | `#e9e6e0` | 卡片/输入描边 |
-| `--border-subtle` | `#f1eee8` | 分隔线 |
+| `--text-primary` | `#221f18` | 正文（暖黑） |
+| `--text-secondary` | `#514c43` | 次级文字 / ghost 按钮 |
+| `--text-muted` | `#6f695d` | 占位、时间戳、禁用（纸底 ≥ 4.5:1） |
+| `--border` | `#ded6c6` | 卡片/输入描边 |
+| `--border-subtle` | `#eae3d5` | 分隔线 |
 
 ### 1.2 品牌色（金）
 
@@ -59,12 +60,13 @@
 
 | 角色 | 字族 | 用途 |
 |---|---|---|
-| display（标题） | `'Playfair Display'（斜体个别场景）`, `'Georgia'`, `'Noto Serif SC'`, serif | 大标题、文章题、Hero（`letter-spacing: -0.02~-0.03em`） |
-| body（正文阅读） | `'Source Serif 4'`, `'Noto Serif SC'`, Georgia, serif | 日记正文、文章内容（衬线阅读感） |
-| UI / 表单 | `-apple-system, 'Segoe UI', sans-serif` | 控件文字、表单 label |
-| meta（元数据） | `'JetBrains Mono'`, `'Fira Code'`, monospace | 时间戳、编号、目录、按钮小字（常配 `letter-spacing: 0.04em`） |
+| display（标题） | `'Newsreader'`, `'Noto Serif SC'`, `'Songti SC'`, `'SimSun'`, Georgia, serif | 大标题、文章题、Hero（`letter-spacing: -0.02~-0.045em`） |
+| body（正文阅读） | `'Newsreader'`, `'Noto Serif SC'`, `'Songti SC'`, `'SimSun'`, Georgia, serif | 文章内容、长文阅读（衬线阅读感） |
+| UI / 表单 | `'Instrument Sans'`, `-apple-system`, `'Segoe UI'`, `'PingFang SC'`, `'Microsoft YaHei'`, sans-serif | 控件文字、表单 label、导航 |
+| meta（元数据） | `ui-monospace`, `SFMono-Regular`, `Consolas`, monospace | 时间戳、编号、阅读量（常配 `letter-spacing: 0.02em`，不做全大写） |
 
-表单 label 的编辑部写法：`0.7rem / 500 / uppercase / letter-spacing 0.08em / #232019`。
+- 拉丁字体自托管在 `frontend/public/fonts/`（Newsreader 400–700 正体/斜体、Instrument Sans 400–700，均为 SIL OFL，许可文件同目录），由 `fonts.css` 引入；中文走系统宋体 / 苹方回退。
+- 表单 label 的编辑部写法：`12px / 600 / letter-spacing 0.08em / #221f18`，不再使用等宽大写标签。
 
 ---
 
@@ -123,7 +125,7 @@
 
 | 项目 | 落点 |
 |---|---|
-| frontend | ✅ `global.scss` 已重写为本文档实现并在 `main.js` 引入（2026-11-01，首页/文章/登录页实测无破坏） |
+| frontend | ✅ `src/styles/global.scss` 为唯一 token 出处（2026-12-22 前台重构）：公开路由 `/` 首页、`/blog` 文章、`/article/:id`、`/life` 拾光、`/resume` 简历、`/login`；`/home` 旧入口重定向到 `/`。Element Plus 样式只在管理台与拾光页按需加载，公开页首屏不加载组件库 JS/CSS。 |
 | apps/als（Flutter） | `lib/core/theme/app_theme.dart` 按本文档重写（浅色唯一模式） |
 | apps/addtoblog | 后续改造时对齐本文档 |
 | backend / 文档 | 无 UI，不适用 |

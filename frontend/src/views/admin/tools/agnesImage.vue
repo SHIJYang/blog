@@ -171,7 +171,7 @@ const API_BASE = 'https://api.agnes-ai.cn';
 const API_KEY_STORAGE = 'agnes_api_key';
 const MODEL = 'agnes-image-2.1-flash';
 
-function getApiKey() { return localStorage.getItem(API_KEY_STORAGE) || 'sk-2gaqtdDxCFtc5Azoc9AWXgqpXuKSM6qAfKmJHh8OHItygW16'; }
+function getApiKey() { return localStorage.getItem(API_KEY_STORAGE) || ''; }
 
 const mode = ref('t2i');
 const prompt = ref('');
@@ -427,18 +427,18 @@ onUnmounted(() => { stopPolling(); });
   .page-title { margin-bottom: 20px; font-size: 22px; font-weight: 600; }
   .section-card { margin-bottom: 20px; border-radius: 8px; }
   .config-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; .key-input { max-width: 420px; } }
-  .tip { font-size: 12px; color: #909399; margin-left: 6px; }
+  .tip { font-size: 12px; color: var(--text-muted); margin-left: 6px; }
   .action-row { margin-top: 8px; display: flex; gap: 12px; flex-wrap: wrap; }
   .image-list { width: 100%; }
   .image-row { display: flex; gap: 8px; margin-bottom: 8px; align-items: center; }
   .task-info .task-status { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
-  .task-id { font-family: monospace; color: #606266; font-size: 13px; }
+  .task-id { font-family: monospace; color: var(--text-secondary); font-size: 13px; }
   .progress-bar { display: flex; align-items: center; gap: 16px; padding: 4px 0; }
   .image-result .image-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-bottom: 16px; }
-  .image-item { border-radius: 8px; overflow: hidden; border: 1px solid #e4e7ed; background: #f5f7fa;
+  .image-item { border-radius: 8px; overflow: hidden; border: 1px solid var(--border); background: var(--bg);
     .result-image { width: 100%; height: 280px; object-fit: contain; cursor: zoom-in; transition: transform 0.2s; &:hover { transform: scale(1.02); } }
-    .image-placeholder { height: 280px; display: flex; align-items: center; justify-content: center; color: #909399; }
-    .image-actions { display: flex; gap: 8px; padding: 10px; background: #f5f7fa; }
+    .image-placeholder { height: 280px; display: flex; align-items: center; justify-content: center; color: var(--text-muted); }
+    .image-actions { display: flex; gap: 8px; padding: 10px; background: var(--bg); }
   }
 }
 </style>

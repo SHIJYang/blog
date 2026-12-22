@@ -220,7 +220,7 @@ const API_BASE = 'https://api.agnes-ai.cn';
 const API_KEY_STORAGE = 'agnes_api_key';
 
 function getApiKey() {
-  return localStorage.getItem(API_KEY_STORAGE) || 'sk-2gaqtdDxCFtc5Azoc9AWXgqpXuKSM6qAfKmJHh8OHItygW16';
+  return localStorage.getItem(API_KEY_STORAGE) || '';
 }
 
 // ==================== 常量 ====================
@@ -612,7 +612,7 @@ onUnmounted(() => {
   }
 
   .error-tip {
-    color: #f56c6c;
+    color: var(--danger);
   }
 
   .error-code {
@@ -624,7 +624,7 @@ onUnmounted(() => {
 
   .tip {
     font-size: 12px;
-    color: #909399;
+    color: var(--text-muted);
     margin-left: 6px;
   }
 
@@ -632,7 +632,7 @@ onUnmounted(() => {
     width: 160px;
     height: 160px;
     border-radius: 6px;
-    border: 1px solid #dcdfe6;
+    border: 1px solid var(--border);
   }
 
   .keyframes-list {
@@ -662,12 +662,12 @@ onUnmounted(() => {
 
       .task-id {
         font-family: monospace;
-        color: #606266;
+        color: var(--text-secondary);
         font-size: 13px;
       }
 
       .task-progress {
-        color: #909399;
+        color: var(--text-muted);
         font-size: 13px;
       }
     }
@@ -694,7 +694,7 @@ onUnmounted(() => {
       .video-meta {
         margin: 10px 0;
         font-size: 13px;
-        color: #606266;
+        color: var(--text-secondary);
         display: flex;
         gap: 16px;
         flex-wrap: wrap;

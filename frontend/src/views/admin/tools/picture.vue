@@ -145,22 +145,22 @@ async function copyToClipboard() {
   padding: 40px 20px;
   text-align: center;
   cursor: pointer;
-  background-color: #fafafa;
+  background-color: var(--bg);
   transition: background-color 0.2s, border-color 0.2s;
 }
 
 .drop-area.dragging {
-  border-color: #409eff;
-  background-color: #ecf5ff;
+  border-color: var(--accent-strong);
+  background-color: var(--accent-soft);
 }
 
 .drop-area span {
-  color: #409eff;
+  color: var(--accent-strong);
 }
 
 .tip {
   font-size: 12px;
-  color: #909399;
+  color: var(--text-muted);
   margin-top: 8px;
 }
 
@@ -182,12 +182,12 @@ async function copyToClipboard() {
   img {
     max-width: 120px;
     border-radius: 6px;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--border);
   }
 
   span {
     font-size: 12px;
-    color: #909399;
+    color: var(--text-muted);
   }
 }
 
@@ -199,13 +199,13 @@ async function copyToClipboard() {
 .url-box input {
   flex: 1;
   padding: 8px;
-  border: 1px solid #dcdfe6;
+  border: 1px solid var(--border);
   border-radius: 4px;
 }
 
 .url-box button {
   padding: 0 15px;
-  background-color: #409eff;
+  background-color: var(--accent-strong);
   color: white;
   border: none;
   border-radius: 4px;
@@ -214,7 +214,7 @@ async function copyToClipboard() {
 
 .error-msg {
   margin-top: 15px;
-  color: #f56c6c;
+  color: var(--danger);
   font-size: 14px;
 }
 </style>

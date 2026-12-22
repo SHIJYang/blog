@@ -13,11 +13,30 @@
 </template>
 
 <script setup>
-import { ref, onMounted, nextTick, watch } from 'vue'
+import { ref, onMounted, nextTick, watch, onUnmounted } from 'vue'
 
 const props = defineProps({ content: { type: String, default: '' } })
 const contentRef = ref(null)
 const lightboxSrc = ref(null)
+
+function onKeydown(e) {
+  if (e.key === 'Escape') lightboxSrc.value = null
+}
+
+watch(lightboxSrc, (v) => {
+  if (v) {
+    window.addEventListener('keydown', onKeydown)
+    document.body.style.overflow = 'hidden'
+  } else {
+    window.removeEventListener('keydown', onKeydown)
+    document.body.style.overflow = ''
+  }
+})
+
+onUnmounted(() => {
+  window.removeEventListener('keydown', onKeydown)
+  document.body.style.overflow = ''
+})
 
 function enhance() {
   if (!contentRef.value) return
@@ -69,7 +88,7 @@ function enhance() {
     wrap.appendChild(table)
   })
 
-  contentRef.value.querySelectorAll('h1,h2,h3,h4').forEach((el, i) => {
+  contentRef.value.querySelectorAll('h1,h2,h3').forEach((el, i) => {
     if (!el.id) el.id = `heading-${i}`
   })
 }
@@ -117,34 +136,20 @@ watch(() => props.content, () => {
 
   h2 {
     font-size: 1.6rem;
-    font-weight: 400;
-    position: relative;
-    padding-left: 20px;
-
-    &::before {
-      content: '';
-      position: absolute;
-      left: 0;
-      top: 0.2em;
-      width: 3px;
-      height: 0.8em;
-      background: var(--accent);
-      border-radius: 2px;
-      opacity: 0.7;
-    }
+    font-weight: 500;
+    letter-spacing: -0.015em;
   }
 
   h3 {
-    font-size: 1.15rem;
+    font-size: 1.22rem;
     font-weight: 600;
-    font-family: var(--font-mono);
-    letter-spacing: -0.005em;
+    letter-spacing: -0.01em;
   }
 
   h4 {
     font-size: 0.8rem;
     font-weight: 600;
-    font-family: var(--font-mono);
+    font-family: var(--font-ui);
     text-transform: uppercase;
     letter-spacing: 0.1em;
     color: var(--text-muted);
@@ -215,30 +220,30 @@ watch(() => props.content, () => {
   .__lang {
     position: absolute;
     top: 12px;
-    right: 16px;
+    left: 20px;
     font-family: var(--font-mono);
     font-size: 10px;
     font-weight: 500;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: #8d867a;
-    opacity: 0.7;
+    opacity: 0.75;
     user-select: none;
   }
 
   .__copy {
     position: absolute;
-    top: 10px;
-    right: 60px;
-    font-family: var(--font-mono);
-    font-size: 10px;
-    color: #b7b0a3;
-    background: none;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    padding: 3px 10px;
-    border-radius: var(--radius-xs);
+    top: 8px;
+    right: 12px;
+    font-family: var(--font-ui);
+    font-size: 11px;
+    color: #cfc8bb;
+    background: rgba(29, 27, 24, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    padding: 7px 12px;
+    border-radius: 2px;
     cursor: pointer;
-    opacity: 0;
+    opacity: 0.75;
     transition: all 0.2s;
     user-select: none;
   }
@@ -247,8 +252,8 @@ watch(() => props.content, () => {
     opacity: 1;
 
     &:hover {
-      color: var(--accent);
-      border-color: var(--accent-medium);
+      color: #ffffff;
+      border-color: var(--accent);
     }
   }
 
@@ -263,14 +268,13 @@ watch(() => props.content, () => {
   thead th {
     padding: 10px 16px;
     text-align: left;
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
+    font-family: var(--font-ui);
+    font-size: 0.76rem;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: #8f887c;
+    letter-spacing: 0.06em;
+    color: var(--text-secondary);
     border-bottom: 1px solid var(--border);
-    background: #f8f4ec;
+    background: var(--surface);
   }
 
   td {
@@ -359,29 +363,15 @@ watch(() => props.content, () => {
   blockquote {
     position: relative;
     margin: 2em 0;
-    padding: 22px 24px 20px 52px;
+    padding: 20px 24px 18px 24px;
     border-left: 2px solid var(--accent);
-    background: #f9f4e6;
-    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    background: var(--surface);
+    border-radius: 0 4px 4px 0;
     color: var(--text-secondary);
     line-height: 1.85;
 
     p {
       margin-bottom: 0.6em;
-    }
-
-    /* 装饰引号 */
-    &::before {
-      content: '\201C';
-      position: absolute;
-      top: 16px;
-      left: 16px;
-      font-family: var(--font-display);
-      font-size: 2.6rem;
-      line-height: 1;
-      color: var(--accent);
-      opacity: 0.32;
-      pointer-events: none;
     }
 
     p:last-child {
@@ -500,10 +490,10 @@ watch(() => props.content, () => {
 }
 
 .lightbox-hint {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: #b9b2a4;
   user-select: none;
 }
 

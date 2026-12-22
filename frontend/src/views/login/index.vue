@@ -1,235 +1,323 @@
 <template>
-  <div class="page">
-    <div class="center">
-      <h1 class="big-text">{{ activeTab === 'login' ? '登录' : '注册' }}</h1>
-
-      <div class="divider"></div>
-
-      <!-- 移除 transition，直接切换 -->
-      <div v-if="activeTab === 'login'" key="login" class="form-pane">
-        <el-form ref="loginFormRef" :model="loginForm" :rules="loginRules" @keyup.enter="handleLogin" class="form">
-          <div class="field">
-            <label>用户名</label>
-            <input v-model="loginForm.username" placeholder="" maxlength="20" />
-          </div>
-          <div class="field">
-            <label>密码</label>
-            <input v-model="loginForm.password" type="password" placeholder="" maxlength="20" />
-          </div>
-          <div v-if="loginError" class="error-msg">{{ loginError }}</div>
-          <button type="button" class="submit-btn" :disabled="loginLoading" @click="handleLogin">
-            {{ loginLoading ? '登录中...' : '登录' }}
-          </button>
-        </el-form>
-      </div>
-
-      <div v-else key="register" class="form-pane">
-        <el-form ref="registerFormRef" :model="registerForm" :rules="registerRules" @keyup.enter="handleRegister"
-          class="form">
-          <div class="field">
-            <label>用户名</label>
-            <input v-model="registerForm.username" placeholder="" maxlength="20" />
-          </div>
-          <div class="field">
-            <label>密码</label>
-            <input v-model="registerForm.password" type="password" placeholder="" maxlength="20" />
-          </div>
-          <div class="field">
-            <label>昵称</label>
-            <input v-model="registerForm.nickname" placeholder="" />
-          </div>
-          <div class="field">
-            <label>邮箱</label>
-            <input v-model="registerForm.email" type="email" placeholder="" />
-          </div>
-          <div v-if="registerError" class="error-msg">{{ registerError }}</div>
-          <button type="button" class="submit-btn" :disabled="registerLoading" @click="handleRegister">
-            {{ registerLoading ? '注册中...' : '注册' }}
-          </button>
-        </el-form>
-      </div>
-
-      <div class="foot">
-        <span>{{ activeTab === 'login' ? '还没有账号？' : '已有账号？' }}</span>
-        <button class="switch-link" @click="switchForms">
-          {{ activeTab === 'login' ? '注册' : '登录' }}
-        </button>
-      </div>
+  <div class="login-page">
+    <div class="login-top">
+      <router-link to="/" class="login-brand">{{ siteName }}</router-link>
+      <router-link to="/" class="login-back">
+        <ArrowLeft :size="14" />
+        返回首页
+      </router-link>
     </div>
+
+    <main class="login-main">
+      <div class="login-card">
+        <h1 class="login-title rise-in">{{ mode === 'login' ? '登录' : '注册' }}</h1>
+        <div class="login-rule rise-in" style="animation-delay: 0.05s"></div>
+
+        <!-- 登录 -->
+        <form
+          v-if="mode === 'login'"
+          class="login-form rise-in"
+          style="animation-delay: 0.1s"
+          novalidate
+          @submit.prevent="handleLogin"
+        >
+          <div class="field">
+            <label for="login-username">用户名</label>
+            <input
+              id="login-username"
+              v-model.trim="loginForm.username"
+              type="text"
+              name="username"
+              autocomplete="username"
+              maxlength="20"
+              :aria-invalid="!!errors.username"
+              :aria-describedby="errors.username ? 'login-username-error' : undefined"
+              @blur="validateLoginField('username')"
+            />
+            <p v-if="errors.username" id="login-username-error" class="field-error">{{ errors.username }}</p>
+          </div>
+
+          <div class="field">
+            <label for="login-password">密码</label>
+            <input
+              id="login-password"
+              v-model="loginForm.password"
+              type="password"
+              name="password"
+              autocomplete="current-password"
+              maxlength="20"
+              :aria-invalid="!!errors.password"
+              :aria-describedby="errors.password ? 'login-password-error' : undefined"
+              @blur="validateLoginField('password')"
+            />
+            <p v-if="errors.password" id="login-password-error" class="field-error">{{ errors.password }}</p>
+          </div>
+
+          <p v-if="formError" class="form-error" role="alert">{{ formError }}</p>
+
+          <button type="submit" class="submit-btn" :disabled="loginLoading">
+            {{ loginLoading ? '正在登录…' : '登录' }}
+          </button>
+        </form>
+
+        <!-- 注册 -->
+        <form
+          v-else
+          class="login-form rise-in"
+          style="animation-delay: 0.1s"
+          novalidate
+          @submit.prevent="handleRegister"
+        >
+          <div class="field">
+            <label for="reg-username">用户名</label>
+            <input
+              id="reg-username"
+              v-model.trim="registerForm.username"
+              type="text"
+              name="username"
+              autocomplete="username"
+              maxlength="20"
+              :aria-invalid="!!errors.username"
+              @blur="validateRegisterField('username')"
+            />
+            <p v-if="errors.username" class="field-error">{{ errors.username }}</p>
+          </div>
+
+          <div class="field">
+            <label for="reg-nickname">昵称</label>
+            <input
+              id="reg-nickname"
+              v-model.trim="registerForm.nickname"
+              type="text"
+              name="nickname"
+              autocomplete="nickname"
+              :aria-invalid="!!errors.nickname"
+              @blur="validateRegisterField('nickname')"
+            />
+            <p v-if="errors.nickname" class="field-error">{{ errors.nickname }}</p>
+          </div>
+
+          <div class="field">
+            <label for="reg-email">邮箱</label>
+            <input
+              id="reg-email"
+              v-model.trim="registerForm.email"
+              type="email"
+              name="email"
+              autocomplete="email"
+              :aria-invalid="!!errors.email"
+              @blur="validateRegisterField('email')"
+            />
+            <p v-if="errors.email" class="field-error">{{ errors.email }}</p>
+          </div>
+
+          <div class="field">
+            <label for="reg-password">密码</label>
+            <input
+              id="reg-password"
+              v-model="registerForm.password"
+              type="password"
+              name="password"
+              autocomplete="new-password"
+              maxlength="20"
+              placeholder="8–20 位，需同时包含字母和数字"
+              :aria-invalid="!!errors.password"
+              @blur="validateRegisterField('password')"
+            />
+            <p v-if="errors.password" class="field-error">{{ errors.password }}</p>
+          </div>
+
+          <p v-if="formError" class="form-error" role="alert">{{ formError }}</p>
+
+          <button type="submit" class="submit-btn" :disabled="registerLoading">
+            {{ registerLoading ? '正在注册…' : '注册' }}
+          </button>
+        </form>
+
+        <div class="login-foot rise-in" style="animation-delay: 0.16s">
+          <span>{{ mode === 'login' ? '还没有账号？' : '已有账号？' }}</span>
+          <button type="button" class="switch-link" @click="switchMode">
+            {{ mode === 'login' ? '注册一个' : '直接登录' }}
+          </button>
+        </div>
+      </div>
+    </main>
   </div>
 </template>
 
 <script setup>
-import { ref, reactive, onMounted, onUnmounted, nextTick } from 'vue'
-import { useRouter, useRoute } from 'vue-router'
-import { ElMessage } from 'element-plus'
-import gsap from 'gsap'
+import { computed, reactive, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { ArrowLeft } from 'lucide-vue-next'
 import { useAuthStore } from '@/stores/auth'
+import { useConfigStore } from '@/stores/config'
 import { register as registerApi } from '@/api/auth'
+import { toast } from '@/utils/toast'
 
 const router = useRouter()
 const route = useRoute()
 const authStore = useAuthStore()
-const activeTab = ref('login')
+const configStore = useConfigStore()
 
-let tl = null
+const siteName = computed(() => configStore.configData?.blogname || '蒜泡水')
 
-// 初始入场动画
-onMounted(() => {
-  tl = gsap.timeline({ defaults: { ease: 'power3.out' } })
-  tl.to('.big-text', { y: 0, opacity: 1, duration: 0.8 })
-    .to('.divider', { scaleX: 1, duration: 0.6, ease: 'power2.inOut' }, '-=0.3')
-    .to('.form-pane', { y: 0, opacity: 1, duration: 0.5 }, '-=0.3')
-    .to('.field', { y: 0, opacity: 1, stagger: 0.06, duration: 0.4 }, '-=0.3')
-    .to('.submit-btn', { y: 0, opacity: 1, duration: 0.4 }, '-=0.2')
-    .to('.foot', { opacity: 1, duration: 0.3 }, '-=0.1')
-})
-
-onUnmounted(() => {
-  tl?.kill()
-})
-
-// 包装 GSAP 动画为 Promise
-const animate = (targets, vars) => {
-  return new Promise((resolve) => {
-    gsap.to(targets, { ...vars, onComplete: resolve })
-  })
-}
-
-/**
- * 切换登录/注册表单（完全由 GSAP 控制）
- */
-const switchForms = async () => {
-  const pane = document.querySelector('.form-pane')
-  if (!pane) return
-
-  const direction = activeTab.value === 'login' ? -30 : 30
-
-  // 离场动画：当前表单左移/右移并淡出
-  await animate(pane, { x: direction, opacity: 0, duration: 0.2, ease: 'power2.in' })
-
-  // 切换表单类型
-  activeTab.value = activeTab.value === 'login' ? 'register' : 'login'
-
-  // 等待 Vue 渲染新表单
-  await nextTick()
-
-  // 获取新表单元素并执行入场动画
-  const newPane = document.querySelector('.form-pane')
-  if (newPane) {
-    // 重置新表单初始状态（确保从正确位置开始）
-    gsap.set(newPane, { x: activeTab.value === 'login' ? -30 : 30, opacity: 0 })
-    gsap.set(newPane.querySelectorAll('.field'), { y: 10, opacity: 0 })
-    gsap.set(newPane.querySelector('.submit-btn'), { y: 10, opacity: 0 })
-
-    // 表单容器入场
-    await animate(newPane, { x: 0, opacity: 1, duration: 0.4, ease: 'power3.out' })
-    // 字段逐项入场
-    await animate(newPane.querySelectorAll('.field'), { y: 0, opacity: 1, stagger: 0.05, duration: 0.3, ease: 'power3.out' })
-    // 提交按钮入场
-    await animate(newPane.querySelector('.submit-btn'), { y: 0, opacity: 1, duration: 0.3, ease: 'power3.out' })
-  }
-}
+const mode = ref('login')
+const formError = ref('')
 
 // ── 登录 ──
-const loginFormRef = ref(null)
 const loginLoading = ref(false)
-const loginError = ref('')
 const loginForm = reactive({ username: '', password: '' })
-const loginRules = {
-  username: [
-    { required: true, message: '请输入用户名', trigger: 'blur' },
-    { min: 2, max: 20, message: '2-20个字符', trigger: 'blur' }
-  ],
-  password: [
-    { required: true, message: '请输入密码', trigger: 'blur' },
-    { min: 6, max: 20, message: '6-20个字符', trigger: 'blur' }
-  ]
+const errors = reactive({ username: '', password: '', nickname: '', email: '' })
+
+function validateLoginField(field) {
+  if (field === 'username') {
+    const v = loginForm.username
+    errors.username = !v ? '请输入用户名' : v.length < 2 || v.length > 20 ? '用户名需为 2–20 个字符' : ''
+  }
+  if (field === 'password') {
+    const v = loginForm.password
+    errors.password = !v ? '请输入密码' : v.length < 6 || v.length > 20 ? '密码需为 6–20 个字符' : ''
+  }
+  return !errors[field]
 }
 
-const handleLogin = async () => {
-  const valid = await loginFormRef.value?.validate().catch(() => false)
-  if (!valid) return
+async function handleLogin() {
+  formError.value = ''
+  const results = ['username', 'password'].map(validateLoginField)
+  if (results.includes(false) || loginLoading.value) return
+
   loginLoading.value = true
-  loginError.value = ''
   try {
-    const response = await authStore.login(loginForm)
-    if (!response?.token) throw new Error('登录失败')
+    const response = await authStore.login({ username: loginForm.username, password: loginForm.password })
+    if (!response?.token) throw new Error('登录失败，请检查用户名和密码')
     const { token, role } = response
     // 存储与状态统一交给 store，避免各处漏写 tokenAt
     authStore.setAuth(token, role, loginForm.username)
     // 拉一次资料填顶栏昵称/头像；失败不阻塞登录流程
     authStore.fetchMe().catch(() => {})
 
-    const redirectPath = route.query.redirect
-    if (role === 'ADMIN' || role === 'AUTHOR') {
-      router.replace(redirectPath || '/admin')
-      ElMessage.success(role === 'ADMIN' ? '管理员登录成功' : '作者登录成功')
-    } else {
-      router.replace(redirectPath || '/')
-      ElMessage.success('登录成功')
-    }
+    const redirect = safeRedirect(route.query.redirect)
+    const isAdmin = role === 'ADMIN' || role === 'AUTHOR'
+    router.replace(redirect || (isAdmin ? '/admin' : '/'))
+    toast(isAdmin ? (role === 'ADMIN' ? '管理员登录成功' : '作者登录成功') : '登录成功', 'success')
   } catch (err) {
-    loginError.value = err.message || '登录失败，请重试'
+    formError.value = err?.message || '登录失败，请重试'
   } finally {
     loginLoading.value = false
   }
 }
 
-// ── 注册 ──
-const registerFormRef = ref(null)
-const registerLoading = ref(false)
-const registerError = ref('')
-const registerForm = reactive({ username: '', password: '', nickname: '', email: '' })
-const registerRules = {
-  username: [
-    { required: true, message: '请输入用户名', trigger: 'blur' },
-    { min: 4, max: 20, message: '4-20个字符', trigger: 'blur' }
-  ],
-  password: [
-    { required: true, message: '请输入密码', trigger: 'blur' },
-    { min: 8, max: 20, message: '密码需 8-20 位', trigger: 'blur' },
-    {
-      pattern: /^(?=.*[A-Za-z])(?=.*\d).+$/,
-      message: '需同时包含字母和数字',
-      trigger: 'blur'
-    }
-  ],
-  nickname: [{ required: true, message: '请输入昵称', trigger: 'blur' }],
-  email: [
-    { required: true, message: '请输入邮箱', trigger: 'blur' },
-    { type: 'email', message: '请输入有效的邮箱地址', trigger: ['blur', 'change'] }
-  ]
+function safeRedirect(value) {
+  if (typeof value !== 'string') return ''
+  return value.startsWith('/') && !value.startsWith('//') ? value : ''
 }
 
-const handleRegister = async () => {
-  const valid = await registerFormRef.value?.validate().catch(() => false)
-  if (!valid) return
+// ── 注册 ──
+const registerLoading = ref(false)
+const registerForm = reactive({ username: '', password: '', nickname: '', email: '' })
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+function validateRegisterField(field) {
+  const f = registerForm
+  if (field === 'username') {
+    errors.username = !f.username
+      ? '请输入用户名'
+      : f.username.length < 4 || f.username.length > 20
+        ? '用户名需为 4–20 个字符'
+        : ''
+  }
+  if (field === 'nickname') {
+    errors.nickname = !f.nickname ? '请输入昵称' : ''
+  }
+  if (field === 'email') {
+    errors.email = !f.email ? '请输入邮箱' : !EMAIL_RE.test(f.email) ? '请输入有效的邮箱地址' : ''
+  }
+  if (field === 'password') {
+    errors.password = !f.password
+      ? '请输入密码'
+      : f.password.length < 8 || f.password.length > 20
+        ? '密码需为 8–20 位'
+        : !/^(?=.*[A-Za-z])(?=.*\d).+$/.test(f.password)
+          ? '密码需同时包含字母和数字'
+          : ''
+  }
+  return !errors[field]
+}
+
+async function handleRegister() {
+  formError.value = ''
+  const results = ['username', 'nickname', 'email', 'password'].map(validateRegisterField)
+  if (results.includes(false) || registerLoading.value) return
+
   registerLoading.value = true
-  registerError.value = ''
   try {
-    await registerApi(registerForm)
-    ElMessage.success('注册成功，请登录')
-    switchForms()
+    await registerApi({ ...registerForm })
+    toast('注册成功，请登录', 'success')
+    loginForm.username = registerForm.username
+    loginForm.password = ''
+    switchMode('login')
   } catch (err) {
-    registerError.value = err.message || '注册失败，请重试'
+    formError.value = err?.message || '注册失败，请重试'
   } finally {
     registerLoading.value = false
   }
 }
+
+function switchMode(next) {
+  mode.value = next || (mode.value === 'login' ? 'register' : 'login')
+  formError.value = ''
+  Object.keys(errors).forEach((k) => (errors[k] = ''))
+}
 </script>
 
 <style scoped lang="scss">
-/* ─── 页面 ─── */
-.page {
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg);
+  background-image: radial-gradient(900px 420px at 50% -120px, rgba(184, 134, 11, 0.09), transparent 70%);
+}
+
+.login-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 32px;
+}
+
+.login-brand {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.login-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  transition: color 0.2s;
+}
+
+.login-back:hover {
+  color: var(--accent-strong);
+}
+
+.login-main {
+  flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 100vh;
-  padding: 24px;
+  padding: 24px 24px 80px;
 }
 
-.center {
+.login-card {
   width: 100%;
   max-width: 400px;
   display: flex;
@@ -237,165 +325,152 @@ const handleRegister = async () => {
   align-items: center;
 }
 
-/* ─── 标题 ─── */
-.big-text {
-  font-family: 'Georgia', 'Noto Serif SC', serif;
-  font-size: 3.5rem;
-  font-weight: 400;
-  letter-spacing: -0.03em;
+.login-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 3.4rem;
+  font-weight: 500;
+  letter-spacing: -0.035em;
   line-height: 1;
-  color: #111;
-  margin: 0 0 12px;
-  text-align: center;
+  color: var(--text-primary);
 }
 
-/* ─── 分隔线 ─── */
-.divider {
+.login-rule {
   width: 40px;
   height: 1px;
-  background: #111;
-  margin: 32px 0;
-  transform: scaleX(0);
-  transform-origin: center;
+  background: var(--ink);
+  margin: 30px 0 34px;
 }
 
-/* ─── 表单 ─── */
-.form-pane {
+.login-form {
   width: 100%;
-}
-
-.form {
-  .field {
-    margin-bottom: 28px;
-
-    label {
-      display: block;
-      font-size: 0.7rem;
-      font-weight: 500;
-      color: #222222;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      margin-bottom: 8px;
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    }
-
-    input {
-      width: 100%;
-      border: none;
-      border-bottom: 1px solid #111111;
-      padding: 8px 0;
-      font-size: 1.1rem;
-      color: #111;
-      background: transparent;
-      outline: none;
-      transition: border-color 0.3s;
-      font-family: inherit;
-
-      &::placeholder {
-        color: #ddd;
-      }
-
-      &:focus {
-        border-bottom-color: #111;
-      }
-    }
-  }
-}
-
-.error-msg {
-  font-size: 0.8rem;
-  color: #e53e3e;
-  margin-bottom: 16px;
-  text-align: center;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-}
-
-.submit-btn {
-  width: 100%;
-  padding: 14px 0;
-  margin-top: 12px;
-  background: #111;
-  color: #fff;
-  border: none;
-  font-size: 0.9rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: all 0.3s;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-
-  &:hover:not(:disabled) {
-    background: #333;
-    letter-spacing: 0.15em;
-  }
-
-  &:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-}
-
-/* ─── 底部 ─── */
-.foot {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 36px;
-  font-size: 0.82rem;
-  color: #999;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-}
-
-.switch-link {
-  background: none;
-  border: none;
-  font-size: 0.82rem;
-  color: #111;
-  font-weight: 500;
-  cursor: pointer;
-  padding: 0;
-  transition: opacity 0.3s;
-
-  &:hover {
-    opacity: 0.6;
-  }
-}
-
-/* ─── 初始隐藏（用于首屏动画） ─── */
-.big-text,
-.divider,
-.form-pane,
-.field,
-.submit-btn,
-.foot {
-  opacity: 0;
-}
-
-.big-text {
-  transform: translateY(-20px);
-}
-
-.form-pane {
-  transform: translateY(20px);
 }
 
 .field {
-  transform: translateY(10px);
+  margin-bottom: 26px;
+}
+
+.field label {
+  display: block;
+  margin-bottom: 6px;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--text-primary);
+}
+
+.field input {
+  width: 100%;
+  padding: 8px 0;
+  font-family: var(--font-ui);
+  font-size: 1.05rem;
+  color: var(--text-primary);
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--text-primary);
+  border-radius: 0;
+  outline: none;
+  transition: border-color 0.25s, box-shadow 0.25s;
+}
+
+.field input::placeholder {
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
+
+.field input:focus {
+  border-bottom-color: var(--accent);
+  box-shadow: 0 1px 0 0 var(--accent);
+}
+
+.field input[aria-invalid='true'] {
+  border-bottom-color: var(--danger);
+}
+
+.field-error {
+  margin: 6px 0 0;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  color: var(--danger);
+}
+
+.form-error {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  color: var(--danger);
+  background: rgba(180, 69, 47, 0.08);
+  border: 1px solid rgba(180, 69, 47, 0.25);
+  border-radius: 2px;
+  text-align: center;
 }
 
 .submit-btn {
-  transform: translateY(10px);
+  width: 100%;
+  margin-top: 6px;
+  padding: 15px 0;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: #fbf8f1;
+  background: var(--ink);
+  border: none;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: background 0.25s, letter-spacing 0.25s;
 }
 
-/* ─── 移动端 ─── */
+.submit-btn:hover:not(:disabled) {
+  background: var(--ink-hover);
+  letter-spacing: 0.16em;
+}
+
+.submit-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.login-foot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 34px;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.switch-link {
+  padding: 8px 4px;
+  margin: -8px 0;
+  background: none;
+  border: none;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.switch-link:hover {
+  color: var(--accent-strong);
+}
+
 @media (max-width: 480px) {
-  .center {
-    max-width: 100%;
+  .login-top {
+    padding: 18px 20px;
   }
 
-  .big-text {
-    font-size: 2.5rem;
+  .login-title {
+    font-size: 2.6rem;
+  }
+
+  .login-main {
+    padding-bottom: 56px;
   }
 }
 </style>

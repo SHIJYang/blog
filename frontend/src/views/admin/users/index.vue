@@ -317,7 +317,7 @@ onMounted(() => {
     margin-top: 4px;
     font-size: 12px;
     line-height: 1.5;
-    color: #909399;
+    color: var(--text-muted);
   }
 
   // 头像相关样式
@@ -328,7 +328,7 @@ onMounted(() => {
 
     .preview-avatar {
       flex-shrink: 0;
-      border: 1px solid #e4e7ed;
+      border: 1px solid var(--border);
     }
 
     .avatar-input {
@@ -336,7 +336,7 @@ onMounted(() => {
 
       .avatar-tip {
         font-size: 12px;
-        color: #909399;
+        color: var(--text-muted);
         margin-top: 8px;
         line-height: 1.4;
       }

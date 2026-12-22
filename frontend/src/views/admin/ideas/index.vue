@@ -26,7 +26,7 @@
         @dragleave="onDragLeave(state.code)"
         @drop.prevent="onDrop(state.code)">
         <div class="column-header">
-          <span class="dot" :style="{ background: state.color || '#909399' }"></span>
+          <span class="dot" :style="{ background: state.color || 'var(--text-muted)' }"></span>
           <span class="column-name">{{ state.name }}</span>
           <span class="column-count">{{ filteredIdeas(state.code).length }}</span>
           <el-tag v-if="state.isTerminal === 1" size="small" type="info">终态</el-tag>
@@ -599,7 +599,7 @@ onMounted(() => {
 }
 
 .board-column {
-  background: #f5f7fa;
+  background: var(--bg);
   border-radius: 8px;
   min-height: 260px;
   display: flex;
@@ -608,8 +608,8 @@ onMounted(() => {
   transition: border-color 0.15s, background 0.15s;
 
   &.drop-active {
-    border-color: #409eff;
-    background: #ecf5ff;
+    border-color: var(--accent-strong);
+    background: var(--accent-soft);
   }
 }
 
@@ -618,9 +618,9 @@ onMounted(() => {
   align-items: center;
   gap: 6px;
   padding: 10px 12px;
-  border-bottom: 1px solid #ebeef5;
+  border-bottom: 1px solid var(--border-subtle);
   font-weight: 600;
-  color: #303133;
+  color: var(--text-primary);
 }
 
 .dot {
@@ -632,7 +632,7 @@ onMounted(() => {
 .column-count {
   margin-left: auto;
   font-size: 12px;
-  color: #909399;
+  color: var(--text-muted);
   background: #fff;
   border-radius: 10px;
   padding: 0 8px;
@@ -665,7 +665,7 @@ onMounted(() => {
   align-items: center;
   gap: 6px;
   font-size: 11px;
-  color: #909399;
+  color: var(--text-muted);
 }
 
 .card-user {
@@ -676,7 +676,7 @@ onMounted(() => {
   margin: 8px 0;
   font-size: 13px;
   line-height: 1.5;
-  color: #303133;
+  color: var(--text-primary);
   display: -webkit-box;
   -webkit-line-clamp: 4;
   -webkit-box-orient: vertical;
@@ -696,12 +696,12 @@ onMounted(() => {
   align-items: center;
   gap: 8px;
   font-size: 11px;
-  color: #909399;
+  color: var(--text-muted);
 }
 
 .priority {
   font-weight: 600;
-  color: #e6a23c;
+  color: var(--warning);
 }
 
 .time {
@@ -710,7 +710,7 @@ onMounted(() => {
 
 .tip {
   font-size: 12px;
-  color: #909399;
+  color: var(--text-muted);
   margin: 0;
 }
 
@@ -722,12 +722,12 @@ onMounted(() => {
 }
 
 .arrow {
-  color: #909399;
+  color: var(--text-muted);
 }
 
 .history-reason {
   font-size: 12px;
-  color: #909399;
+  color: var(--text-muted);
   margin-top: 4px;
 }
 
@@ -737,13 +737,13 @@ onMounted(() => {
   h4 {
     margin: 0 0 6px;
     font-size: 14px;
-    color: #303133;
+    color: var(--text-primary);
   }
 
   ul {
     margin: 0;
     padding-left: 18px;
-    color: #606266;
+    color: var(--text-secondary);
     font-size: 13px;
     line-height: 1.7;
   }
@@ -752,23 +752,23 @@ onMounted(() => {
 .raw-text {
   white-space: pre-wrap;
   word-break: break-word;
-  background: #f5f7fa;
+  background: var(--bg);
   padding: 10px;
   border-radius: 6px;
   font-size: 12px;
-  color: #606266;
+  color: var(--text-secondary);
 }
 
 .analysis-meta {
   font-size: 12px;
-  color: #909399;
+  color: var(--text-muted);
   margin: 8px 0 16px;
 }
 
 .prev-title {
   font-size: 14px;
   margin: 12px 0 8px;
-  color: #303133;
+  color: var(--text-primary);
 }
 
 @media (max-width: 1200px) {
