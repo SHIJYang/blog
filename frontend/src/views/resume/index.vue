@@ -2,18 +2,51 @@
   <article class="resume">
     <!-- 头部 -->
     <header class="resume-head container">
-      <h1 class="resume-head__title">AI 应用开发</h1>
+      <div class="resume-id">
+        <img v-if="avatar" :src="avatar" :alt="contact.name" class="resume-id__avatar" />
+        <span v-else class="resume-id__avatar resume-id__avatar--text">{{ contact.name.slice(0, 1) }}</span>
+        <div class="resume-id__info">
+          <h1 class="resume-head__title">{{ contact.name }}</h1>
+          <p class="resume-head__role">AI 应用开发 · 前端工程</p>
+        </div>
+        <button type="button" class="btn btn--line btn--sm resume-print no-print" @click="printResume">
+          <Printer :size="14" />
+          打印 / 保存 PDF
+        </button>
+      </div>
+
       <p class="resume-head__lede">用大模型与工程化思维，构建真正可用的智能产品。</p>
 
-      <div class="resume-profile">
-        <img v-if="avatar" :src="avatar" :alt="siteName" class="resume-profile__avatar" />
-        <span v-else class="resume-profile__avatar resume-profile__avatar--text">{{ siteName.slice(0, 1) }}</span>
-        <div class="resume-profile__info">
-          <p class="resume-profile__name">{{ siteName }}</p>
-          <p v-if="bio" class="resume-profile__bio">{{ bio }}</p>
-        </div>
+      <div class="resume-contact">
+        <a class="resume-contact__item" :href="`mailto:${contact.email}`">
+          <Mail :size="14" />
+          {{ contact.email }}
+        </a>
+        <a class="resume-contact__item" :href="contact.github" target="_blank" rel="noopener noreferrer">
+          <Github :size="14" />
+          github.com/SHIJYang
+        </a>
+        <router-link to="/" class="resume-contact__item">
+          <BookOpen :size="14" />
+          个人博客
+        </router-link>
       </div>
     </header>
+
+    <!-- 个人简介 -->
+    <section class="rs-section container">
+      <h2 class="rs-label">个人简介</h2>
+      <div class="rs-body">
+        <p class="rs-intro">
+          计算机科学与技术本科在读，专注 AI 应用开发与前端工程。有 AI 翻译产品与设备管理中台的实习经历，熟悉 LLM 接入、流式交互、RAG 与 Agent 编排的完整链路，习惯用工程化手段把模型能力落到可用产品里。
+        </p>
+        <ul class="rs-facts">
+          <li><span>求职方向</span>AI 应用开发 / 前端开发</li>
+          <li><span>教育背景</span>上海杉达学院 · 计算机科学与技术（本科）</li>
+          <li><span>实习经历</span>邻米科技 · 软通动力</li>
+        </ul>
+      </div>
+    </section>
 
     <!-- 当前专注 -->
     <section class="rs-section container">
@@ -33,10 +66,10 @@
       </div>
     </section>
 
-    <!-- 成长轨迹 -->
+    <!-- 实习与教育 -->
     <section class="rs-band">
       <div class="rs-section container">
-        <h2 class="rs-label">成长轨迹</h2>
+        <h2 class="rs-label">实习与教育</h2>
         <div class="rs-body">
           <div v-for="exp in experiences" :key="exp.title" class="rs-exp">
             <div class="rs-exp__meta">
@@ -55,9 +88,9 @@
       </div>
     </section>
 
-    <!-- AI 实战成果 -->
+    <!-- 项目经历 -->
     <section class="rs-section container">
-      <h2 class="rs-label">AI 实战成果</h2>
+      <h2 class="rs-label">项目经历</h2>
       <div class="rs-body rs-projects">
         <article v-for="p in projects" :key="p.title" class="rs-project">
           <p class="rs-project__tag">{{ p.tag }}</p>
@@ -68,9 +101,9 @@
       </div>
     </section>
 
-    <!-- 技术武器库 -->
+    <!-- 技术栈 -->
     <section class="rs-section container">
-      <h2 class="rs-label">技术武器库</h2>
+      <h2 class="rs-label">技术栈</h2>
       <div class="rs-body">
         <div v-for="group in skillGroups" :key="group.label" class="rs-skill">
           <h3 class="rs-skill__label">{{ group.label }}</h3>
@@ -79,10 +112,10 @@
       </div>
     </section>
 
-    <!-- 核心自驱特质 -->
+    <!-- 核心优势 -->
     <section class="rs-band rs-band--traits">
       <div class="rs-section container">
-        <h2 class="rs-label">核心自驱特质</h2>
+        <h2 class="rs-label">核心优势</h2>
         <div class="rs-body">
           <blockquote class="rs-quote">
             “不只会调 API —— 理解模型能力边界，用工程化手段把 AI 变成可靠的产品。”
@@ -100,19 +133,25 @@
 
 <script setup>
 import { computed } from 'vue'
+import { BookOpen, Github, Mail, Printer } from 'lucide-vue-next'
 import { useConfigStore } from '@/stores/config'
 
 const configStore = useConfigStore()
 
-const siteName = computed(() => configStore.configData?.blogname || '蒜泡水')
+const contact = {
+  name: '施景阳',
+  email: '1457794641@qq.com',
+  github: 'https://github.com/SHIJYang'
+}
+
 const avatar = computed(() => {
   const v = configStore.configData?.blogavatar
   return v && v !== 'null' && v !== 'undefined' ? v : ''
 })
-const bio = computed(() => {
-  const v = configStore.configData?.blogbio
-  return v && v !== 'null' && v !== 'undefined' ? v : ''
-})
+
+function printResume() {
+  window.print()
+}
 
 const experiences = [
   {
@@ -202,40 +241,19 @@ const traits = [
 /* ---- 头部 ---- */
 .resume-head {
   padding-top: 64px;
-  padding-bottom: 48px;
+  padding-bottom: 40px;
 }
 
-.resume-head__title {
-  margin: 0 0 18px;
-  font-family: var(--font-display);
-  font-size: clamp(3rem, 7vw, 5.2rem);
-  font-weight: 500;
-  line-height: 1.02;
-  letter-spacing: -0.04em;
-  color: var(--text-primary);
-  animation: rise-in 0.8s var(--ease-out) both;
-}
-
-.resume-head__lede {
-  max-width: 26em;
-  margin: 0;
-  font-family: var(--font-body);
-  font-size: 1.15rem;
-  line-height: 1.85;
-  color: var(--text-secondary);
-  animation: rise-in 0.8s 0.08s var(--ease-out) both;
-}
-
-.resume-profile {
+.resume-id {
   display: flex;
   align-items: center;
-  gap: 14px;
-  margin-top: 34px;
+  flex-wrap: wrap;
+  gap: 16px 18px;
 }
 
-.resume-profile__avatar {
-  width: 52px;
-  height: 52px;
+.resume-id__avatar {
+  width: 64px;
+  height: 64px;
   flex-shrink: 0;
   object-fit: cover;
   border-radius: 50%;
@@ -243,33 +261,117 @@ const traits = [
   background: var(--surface);
 }
 
-.resume-profile__avatar--text {
+.resume-id__avatar--text {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-family: var(--font-display);
-  font-size: 1.3rem;
+  font-size: 1.6rem;
   color: var(--accent-strong);
   background: var(--accent-soft);
 }
 
-.resume-profile__info {
+.resume-id__info {
   min-width: 0;
 }
 
-.resume-profile__name {
+.resume-head__title {
   margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 5vw, 3.6rem);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  color: var(--text-primary);
+  animation: rise-in 0.8s var(--ease-out) both;
+}
+
+.resume-head__role {
+  margin: 8px 0 0;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--accent-strong);
+}
+
+.resume-print {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.resume-head__lede {
+  max-width: 26em;
+  margin: 24px 0 0;
   font-family: var(--font-body);
-  font-size: 1rem;
-  font-weight: 600;
+  font-size: 1.12rem;
+  line-height: 1.85;
+  color: var(--text-secondary);
+  animation: rise-in 0.8s 0.08s var(--ease-out) both;
+}
+
+.resume-contact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 22px;
+  margin-top: 20px;
+}
+
+.resume-contact__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  color: var(--text-secondary);
+  transition: color 0.2s;
+}
+
+.resume-contact__item:hover {
+  color: var(--accent-strong);
+}
+
+/* ---- 个人简介 ---- */
+.rs-intro {
+  max-width: 40em;
+  margin: 0 0 22px;
+  font-family: var(--font-body);
+  font-size: 1.02rem;
+  line-height: 1.9;
+  color: var(--text-secondary);
+}
+
+.rs-facts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.rs-facts li {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 16px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+  font-family: var(--font-body);
+  font-size: 0.94rem;
+  line-height: 1.7;
   color: var(--text-primary);
 }
 
-.resume-profile__bio {
-  margin: 2px 0 0;
-  font-family: var(--font-body);
-  font-size: 0.9rem;
-  color: var(--text-secondary);
+.rs-facts li:last-child {
+  border-bottom: 1px solid var(--border);
+}
+
+.rs-facts span {
+  font-family: var(--font-ui);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  line-height: 1.9;
+  color: var(--text-muted);
 }
 
 /* ---- 通用版块 ---- */
@@ -583,11 +685,22 @@ const traits = [
 @media (max-width: 640px) {
   .resume-head {
     padding-top: 36px;
-    padding-bottom: 32px;
+    padding-bottom: 28px;
+  }
+
+  .resume-print {
+    margin-left: 0;
+    width: 100%;
   }
 
   .resume-head__lede {
+    margin-top: 18px;
     font-size: 1rem;
+  }
+
+  .rs-facts li {
+    grid-template-columns: 1fr;
+    gap: 2px;
   }
 
   .rs-exp {
@@ -610,6 +723,59 @@ const traits = [
   .rs-skill {
     grid-template-columns: 1fr;
     gap: 4px;
+  }
+}
+
+/* ---- 打印 / 导出 PDF ---- */
+@media print {
+  :global(.site-header),
+  :global(.site-footer),
+  :global(.skip-link),
+  .no-print {
+    display: none !important;
+  }
+
+  :global(body),
+  :global(.site) {
+    background: #fff !important;
+    background-image: none !important;
+  }
+
+  :global(.container) {
+    max-width: none;
+    padding: 0 !important;
+  }
+
+  .resume {
+    padding: 0;
+  }
+
+  .resume-head {
+    padding-top: 0;
+    padding-bottom: 18px;
+  }
+
+  .resume-head__title,
+  .resume-head__lede {
+    animation: none;
+  }
+
+  .rs-section {
+    padding-top: 20px;
+    padding-bottom: 20px;
+  }
+
+  .rs-band {
+    background: #fff;
+    border-color: #ddd;
+  }
+
+  .rs-exp,
+  .rs-project,
+  .rs-skill,
+  .rs-facts li,
+  .rs-intro {
+    break-inside: avoid;
   }
 }
 </style>
