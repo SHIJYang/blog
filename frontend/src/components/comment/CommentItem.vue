@@ -17,12 +17,18 @@
         </div>
         <p class="ci-text">{{ comment.content }}</p>
         <div class="ci-actions">
-          <!-- 点赞为临时前端状态，后续可接入后端接口 -->
-          <button :class="['ci-btn', { liked }]" @click="liked = !liked">
+          <button
+            type="button"
+            :class="['ci-btn', { liked }]"
+            :disabled="liking"
+            :aria-pressed="liked"
+            aria-label="点赞"
+            @click="toggleLike"
+          >
             <Heart :size="12" :fill="liked ? 'currentColor' : 'none'" />
-            {{ (comment.likes || 0) + (liked ? 1 : 0) }}
+            {{ likeCount }}
           </button>
-          <button class="ci-btn" @click="showReply = !showReply">
+          <button type="button" class="ci-btn" @click="showReply = !showReply">
             <ReplyIcon :size="12" />
             回复
           </button>
@@ -45,10 +51,12 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { Heart, Reply as ReplyIcon } from 'lucide-vue-next'
 import CommentForm from './CommentForm.vue'
 import { toDate } from '@/utils/format'
+import { togglePublicCommentLike } from '@/api/comment'
+import { toast } from '@/utils/toast'
 
 const props = defineProps({
   comment: { type: Object, required: true },
@@ -56,9 +64,35 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['reply'])
-const liked = ref(false)
+const liked = ref(Boolean(props.comment.liked))
+const likeCount = ref(Number(props.comment.likes ?? 0))
+const liking = ref(false)
 const showReply = ref(false)
 const replying = ref(false)
+
+// 评论列表重新拉取后，以服务端返回的点赞状态为准
+watch(
+  () => [props.comment.liked, props.comment.likes],
+  ([nextLiked, nextLikes]) => {
+    if (liking.value) return
+    liked.value = Boolean(nextLiked)
+    likeCount.value = Number(nextLikes ?? 0)
+  }
+)
+
+async function toggleLike() {
+  if (liking.value) return
+  liking.value = true
+  try {
+    const res = await togglePublicCommentLike(props.comment.id)
+    liked.value = Boolean(res?.liked)
+    likeCount.value = Number(res?.likes ?? likeCount.value)
+  } catch (e) {
+    toast(e?.message || '操作失败，请稍后重试', 'error')
+  } finally {
+    liking.value = false
+  }
+}
 
 /** 后端可能用 replies / children 任一种字段承载子评论 */
 const replies = computed(() => props.comment.replies || props.comment.children || [])
@@ -195,10 +229,16 @@ function relativeTime(d) {
   color: var(--text-muted);
   border-radius: 100px;
   transition: all 0.2s;
+  cursor: pointer;
 
-  &:hover {
+  &:hover:not(:disabled) {
     color: var(--text-secondary);
     background: var(--surface);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: wait;
   }
 
   &.liked {

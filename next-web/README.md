@@ -21,7 +21,7 @@
 与旧后端路径、`Result{code,message,data}`、分页字段（`records/total/size/current/pages`）一致。
 
 - 认证：`POST /api/auth/login`、`POST /api/auth/register`
-- 公开读：`/api/public/articles[/{id}]`、`/categories`、`/tags`、`/links`、`/configs`、`/comments`（GET/POST）
+- 公开读：`/api/public/articles[/{id}]`、`/categories`、`/tags`、`/links`、`/configs`、`/comments`（GET/POST）、`POST /api/public/comments/{id}/like`（点赞/取消，返回 `{liked,likes}`）
 - 后台：`/api/admin/articles`、`/categories`、`/tags`、`/links`、`/comments`、`/configs`、`/users`
 - 上传：`POST /api/upload/image`（PicUI，`strategy_id=8` / `album_id=3353`）
 - 健康检查：`GET /`

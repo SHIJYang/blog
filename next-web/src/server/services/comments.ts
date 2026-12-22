@@ -1,6 +1,6 @@
 import { and, asc, count, desc, eq, inArray, isNull } from 'drizzle-orm'
 import { getDb } from '../db/client'
-import { blogComment, sysUser } from '../db/schema'
+import { blogComment, blogCommentLike, sysUser } from '../db/schema'
 import { AppError } from '../http/result'
 import { pageResult, type PageQuery } from '../http/pagination'
 import type { AuthUser } from '../http/auth'
@@ -18,6 +18,8 @@ type CommentVo = {
   parentNickname: string | null
   rootId: number | null
   avatar: string | null
+  likes: number
+  liked: boolean
   createTime: Date
   replies: CommentVo[]
 }
@@ -26,6 +28,8 @@ function toVo(
   row: typeof blogComment.$inferSelect,
   avatarMap: Map<number, string | null>,
   nicknameMap: Map<number, string>,
+  likesMap: Map<number, number>,
+  likedSet: Set<number>,
   replies: CommentVo[] = [],
 ): CommentVo {
   return {
@@ -40,13 +44,25 @@ function toVo(
     parentNickname: row.parentId ? (nicknameMap.get(row.parentId) ?? null) : null,
     rootId: row.rootId,
     avatar: row.userId ? (avatarMap.get(row.userId) ?? null) : null,
+    likes: likesMap.get(row.id) ?? 0,
+    liked: likedSet.has(row.id),
     createTime: row.createTime,
     replies,
   }
 }
 
+/** 点赞访客键：登录用户按用户维度，游客按 IP 维度（同一访客对同一条评论只计一次） */
+export function commentVisitorKey(user: AuthUser | null, ip: string | null): string {
+  if (user) return `u:${user.id}`
+  return `ip:${ip ?? 'unknown'}`
+}
+
 /** 两级平铺：一级按时间倒序分页，二级按时间正序全部返回 */
-export async function listCommentPage(articleId: number, query: PageQuery) {
+export async function listCommentPage(
+  articleId: number,
+  query: PageQuery,
+  visitorKey: string | null = null,
+) {
   const db = getDb()
 
   const rootWhere = and(
@@ -101,19 +117,86 @@ export async function listCommentPage(articleId: number, query: PageQuery) {
     nicknameMap.set(row.id, row.nickname)
   }
 
+  // 点赞数按评论聚合；likedSet 仅标记当前访客点过赞的评论
+  const allIds = [...rootRows, ...childRows].map((row) => row.id)
+  const likeRows = await db
+    .select({ commentId: blogCommentLike.commentId, value: count() })
+    .from(blogCommentLike)
+    .where(inArray(blogCommentLike.commentId, allIds))
+    .groupBy(blogCommentLike.commentId)
+  const likesMap = new Map(likeRows.map((row) => [row.commentId, Number(row.value)]))
+  const likedRows = visitorKey
+    ? await db
+        .select({ commentId: blogCommentLike.commentId })
+        .from(blogCommentLike)
+        .where(
+          and(
+            inArray(blogCommentLike.commentId, allIds),
+            eq(blogCommentLike.visitorKey, visitorKey),
+          ),
+        )
+    : []
+  const likedSet = new Set(likedRows.map((row) => row.commentId))
+
   const childrenByRoot = new Map<number, CommentVo[]>()
   for (const child of childRows) {
     if (child.rootId === null) continue
     const list = childrenByRoot.get(child.rootId) ?? []
-    list.push(toVo(child, avatarMap, nicknameMap))
+    list.push(toVo(child, avatarMap, nicknameMap, likesMap, likedSet))
     childrenByRoot.set(child.rootId, list)
   }
 
   const records = rootRows.map((root) =>
-    toVo(root, avatarMap, nicknameMap, childrenByRoot.get(root.id) ?? []),
+    toVo(root, avatarMap, nicknameMap, likesMap, likedSet, childrenByRoot.get(root.id) ?? []),
   )
 
   return pageResult(records, total, query)
+}
+
+/** 切换点赞：已点则取消，未点则新增；返回最新点赞数与当前访客状态 */
+export async function toggleCommentLike(commentId: number, visitorKey: string) {
+  const db = getDb()
+
+  const [comment] = await db
+    .select({ id: blogComment.id })
+    .from(blogComment)
+    .where(
+      and(
+        eq(blogComment.id, commentId),
+        eq(blogComment.status, 1),
+        eq(blogComment.isDeleted, 0),
+      ),
+    )
+    .limit(1)
+  if (!comment) {
+    throw new AppError(404, '评论不存在或不可点赞')
+  }
+
+  const inserted = await db
+    .insert(blogCommentLike)
+    .values({ commentId, visitorKey })
+    .onConflictDoNothing()
+    .returning({ id: blogCommentLike.id })
+
+  let liked = inserted.length > 0
+  if (!liked) {
+    await db
+      .delete(blogCommentLike)
+      .where(
+        and(
+          eq(blogCommentLike.commentId, commentId),
+          eq(blogCommentLike.visitorKey, visitorKey),
+        ),
+      )
+    liked = false
+  }
+
+  const [totalRow] = await db
+    .select({ value: count() })
+    .from(blogCommentLike)
+    .where(eq(blogCommentLike.commentId, commentId))
+
+  return { liked, likes: Number(totalRow?.value ?? 0) }
 }
 
 const SENSITIVE_WORDS = ['广告推广', '刷单', '代孕', '违禁品', '翻墙']

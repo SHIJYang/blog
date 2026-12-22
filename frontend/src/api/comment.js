@@ -40,3 +40,10 @@ export function getPublicCommentPage(params) {
     params
   })
 }
+
+export function togglePublicCommentLike(id) {
+  return request({
+    url: `/public/comments/${id}/like`,
+    method: 'post'
+  })
+}

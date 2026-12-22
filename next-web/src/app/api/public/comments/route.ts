@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { handle, ok, AppError } from '@/server/http/result'
 import { parseJsonBody, parsePage } from '@/server/http/pagination'
 import { getAuthUser } from '@/server/http/auth'
-import { createComment, listCommentPage } from '@/server/services/comments'
+import { commentVisitorKey, createComment, listCommentPage } from '@/server/services/comments'
 
 const createSchema = z.object({
   articleId: z.number().int().positive('文章ID不能为空'),
@@ -30,7 +30,12 @@ export async function GET(request: Request) {
       throw new AppError(400, 'articleId 参数不合法')
     }
 
-    const data = await listCommentPage(articleId, parsePage(url))
+    const user = await getAuthUser(request)
+    const data = await listCommentPage(
+      articleId,
+      parsePage(url),
+      commentVisitorKey(user, clientIp(request) ?? null),
+    )
     return ok(data)
   })
 }

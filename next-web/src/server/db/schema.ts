@@ -103,6 +103,14 @@ export const blogComment = pgTable('blog_comment', {
   createTime: timestamp('create_time', { withTimezone: true }).notNull().defaultNow(),
 })
 
+// V5：评论点赞（visitor_key 为 u:<userId> 或 ip:<ip>，同一访客对同一条评论唯一）
+export const blogCommentLike = pgTable('blog_comment_like', {
+  id: bigint('id', { mode: 'number' }).primaryKey().generatedAlwaysAsIdentity(),
+  commentId: bigint('comment_id', { mode: 'number' }).notNull(),
+  visitorKey: varchar('visitor_key', { length: 100 }).notNull(),
+  createTime: timestamp('create_time', { withTimezone: true }).notNull().defaultNow(),
+})
+
 export const blogLink = pgTable('blog_link', {
   id: bigint('id', { mode: 'number' }).primaryKey().generatedAlwaysAsIdentity(),
   name: varchar('name', { length: 100 }).notNull(),
