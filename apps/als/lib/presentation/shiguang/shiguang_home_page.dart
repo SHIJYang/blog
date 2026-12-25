@@ -780,8 +780,14 @@ class ShiguangState extends ChangeNotifier {
     error = null;
     notifyListeners();
     try {
-      final pinStatus = await _service.pinStatus(sealed: true);
-      final sealed = pinStatus.unlocked;
+      // PIN 状态是辅助信息：查询失败（网络抖动）时退回未解锁，不拖垮整页
+      var sealed = false;
+      try {
+        final pinStatus = await _service.pinStatus(sealed: true);
+        sealed = pinStatus.unlocked;
+      } on ApiException catch (e) {
+        if (e.code == 401) rethrow;
+      }
       final statFuture = _service.stat();
       final timelineFuture = _service.timeline(sealed: sealed);
       final listFuture = sealed

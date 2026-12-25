@@ -35,13 +35,18 @@ class MemoryService {
     return PageResult.fromJson(data, MemoryListItem.fromJson);
   }
 
-  /// GET /api/memory/search。
-  Future<PageResult<MemoryListItem>> search(String keyword, {int current = 1, int size = 10}) async {
+  /// GET /api/memory/search。解锁封存后传 sealed: true。
+  Future<PageResult<MemoryListItem>> search(
+    String keyword, {
+    int current = 1,
+    int size = 10,
+    bool sealed = false,
+  }) async {
     final data = await _client.get('/api/memory/search', query: {
       'keyword': keyword,
       'current': '$current',
       'size': '$size',
-    });
+    }, sealed: sealed);
     return PageResult.fromJson(data, MemoryListItem.fromJson);
   }
 
@@ -66,13 +71,13 @@ class MemoryService {
     return asMapList(data).map(TimelineGroup.fromJson).toList();
   }
 
-  /// GET /api/memory/on-this-day?date=yyyy-MM-dd。
-  Future<List<MemoryListItem>> onThisDay({DateTime? date}) async {
+  /// GET /api/memory/on-this-day?date=yyyy-MM-dd。解锁封存后传 sealed: true。
+  Future<List<MemoryListItem>> onThisDay({DateTime? date, bool sealed = false}) async {
     final d = date;
     final data = await _client.get('/api/memory/on-this-day', query: {
       if (d != null)
         'date': '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}',
-    });
+    }, sealed: sealed);
     return asMapList(data).map(MemoryListItem.fromJson).toList();
   }
 
@@ -133,15 +138,17 @@ class MemoryService {
   }
 
   /// POST /api/memory/chat/img：对话里只发照片（AI 安静存档）。
+  /// 封存记忆必须带 X-Sealed-Token（sealed: true）。
   Future<MemoryMessage> chatImage(int memoryId, Uint8List bytes, String filename,
       {bool sealed = false}) async {
-    // multipart 请求同样带 Authorization；封存记忆的照片读取靠 sealedToken query
+    // multipart 请求同样带 Authorization；封存记忆带 X-Sealed-Token 头
     final data = await _client.postMultipart(
       '/api/memory/chat/img',
       fileField: 'file',
       fileBytes: bytes,
       filename: filename,
       fields: {'memoryId': '$memoryId'},
+      sealed: sealed,
     );
     return MemoryMessage.fromJson(data as Map<String, dynamic>);
   }
@@ -157,28 +164,30 @@ class MemoryService {
 
   // ---------------- 编辑 / 隐私 / 删除 ----------------
 
-  /// POST /api/memory/update：标题 / 情绪 / 日记。
+  /// POST /api/memory/update：标题 / 情绪 / 日记。封存记忆必须带 X-Sealed-Token。
   Future<MemoryNote> update({
     required int memoryId,
     String? autoTitle,
     List<String>? emotions,
     String? finalDiary,
+    bool sealed = false,
   }) async {
     final data = await _client.post('/api/memory/update', body: {
       'memoryId': memoryId,
       'autoTitle': ?autoTitle,
       'emotions': ?emotions,
       'finalDiary': ?finalDiary,
-    });
+    }, sealed: sealed);
     return MemoryNote.fromJson(data as Map<String, dynamic>);
   }
 
   /// POST /api/memory/privacy。设 0 会立即投影为博客公开文章（调用方必须先二次确认）。
-  Future<MemoryNote> setPrivacy(int memoryId, int privacy) async {
+  /// 从封存改回私密/公开时后端要求先解锁，需传 sealed: true。
+  Future<MemoryNote> setPrivacy(int memoryId, int privacy, {bool sealed = false}) async {
     final data = await _client.post('/api/memory/privacy', body: {
       'memoryId': memoryId,
       'privacy': privacy,
-    });
+    }, sealed: sealed);
     return MemoryNote.fromJson(data as Map<String, dynamic>);
   }
 
@@ -208,9 +217,9 @@ class MemoryService {
 
   // ---------------- 发布投影 ----------------
 
-  /// POST /api/memory/publish（幂等）。返回 articleId。
-  Future<int?> publish(int memoryId) async {
-    final data = await _client.post('/api/memory/publish', body: {'memoryId': memoryId});
+  /// POST /api/memory/publish（幂等）。返回 articleId。封存记忆需解锁。
+  Future<int?> publish(int memoryId, {bool sealed = false}) async {
+    final data = await _client.post('/api/memory/publish', body: {'memoryId': memoryId}, sealed: sealed);
     return asInt(data);
   }
 

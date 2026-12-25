@@ -394,7 +394,7 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
     final ok = await _condense();
     if (!ok || !mounted) return;
     try {
-      final articleId = await _memoryService.publish(widget.memoryId);
+      final articleId = await _memoryService.publish(widget.memoryId, sealed: _sealed);
       if (!mounted) return;
       if (articleId == null) {
         showAppMessage(context, '发布完成');
@@ -478,6 +478,7 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
             .where((e) => e.isNotEmpty)
             .toList(),
         finalDiary: diaryController.text,
+        sealed: _sealed,
       );
       await _load();
       if (mounted) showAppMessage(context, '已保存');
@@ -515,12 +516,26 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
       );
       if (confirmed != true || !mounted) return;
     }
-    if (target == 2 && !(pin.status?.hasPin ?? false)) {
-      if (mounted) showAppMessage(context, '请先在「我的」里设置封存 PIN，否则封存后无法再查看');
-      return;
+    if (target == 2) {
+      // 先刷新 PIN 状态：登录/切换账号后 PinState 可能还没同步过
+      await pin.refresh();
+      if (!mounted) return;
+      if (!(pin.status?.hasPin ?? false)) {
+        showAppMessage(context, '请先在「我的」里设置封存 PIN，否则封存后无法再查看');
+        return;
+      }
     }
     try {
-      await _memoryService.setPrivacy(widget.memoryId, target);
+      await _memoryService.setPrivacy(widget.memoryId, target, sealed: _sealed);
+      if (!mounted) return;
+      if (target == 2) {
+        // 封存后若当前没有有效解锁令牌，详情接口会 403：直接回上一页，不硬刷
+        showAppMessage(context, '已封存，下次查看需要 PIN');
+        if (!(pin.status?.unlocked ?? false)) {
+          Navigator.of(context).pop();
+          return;
+        }
+      }
       await _load();
       if (mounted) {
         showAppMessage(context, switch (target) {

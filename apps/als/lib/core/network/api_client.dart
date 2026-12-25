@@ -61,7 +61,7 @@ class ApiClient {
     return _send(req, auth: auth);
   }
 
-  /// multipart 上传（照片 / 对话图片）。
+  /// multipart 上传（照片 / 对话图片）。sealed=true 时带 X-Sealed-Token。
   Future<dynamic> postMultipart(
     String path, {
     required String fileField,
@@ -69,12 +69,13 @@ class ApiClient {
     required String filename,
     Map<String, String> fields = const {},
     bool auth = true,
+    bool sealed = false,
   }) async {
     final uri = _uri(path, null);
     final req = http.MultipartRequest('POST', uri)
       ..files.add(http.MultipartFile.fromBytes(fileField, fileBytes, filename: filename))
       ..fields.addAll(fields);
-    return _send(req, auth: auth);
+    return _send(req, auth: auth, sealed: sealed);
   }
 
   // ---------------------------------------------------------------------------

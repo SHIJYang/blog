@@ -20,9 +20,21 @@ void main() {
   final apiClient = ApiClient(tokenStore);
   final authState = AuthState(apiClient, tokenStore);
   final pinState = PinState(apiClient, tokenStore);
+  // 登录态变化时同步封存 PIN 状态：登录后拉一次，登出时清空内存态
+  // （否则换账号/重新登录后仍沿用上一个账号的 hasPin / unlocked）。
+  var wasAuthed = authState.isAuthenticated;
+  authState.addListener(() {
+    final authed = authState.isAuthenticated;
+    if (authed == wasAuthed) return;
+    wasAuthed = authed;
+    if (authed) {
+      pinState.refresh().then((_) {}, onError: (_) {});
+    } else {
+      pinState.clearLocal();
+    }
+  });
   // 启动恢复会话（不阻塞首帧）
   authState.bootstrap();
-  pinState.refresh().then((_) {}, onError: (_) {});
 
   runApp(
     MultiProvider(

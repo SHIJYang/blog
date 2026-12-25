@@ -7,6 +7,7 @@ import '../../core/utils/labels.dart';
 import '../../data/models/memory_models.dart';
 import '../../data/services/memory_service.dart';
 import '../../state/auth_state.dart';
+import '../../state/pin_state.dart';
 import 'memory_detail_page.dart';
 import 'widgets/memory_card.dart';
 import 'widgets/pin_gate.dart';
@@ -41,7 +42,9 @@ class _OnThisDayPageState extends State<OnThisDayPage> {
       _error = null;
     });
     try {
-      final items = await _service.onThisDay(date: _date);
+      final pin = context.read<PinState>();
+      final sealed = (pin.status?.unlocked ?? false) || (pin.sealedToken?.isNotEmpty ?? false);
+      final items = await _service.onThisDay(date: _date, sealed: sealed);
       if (!mounted) return;
       setState(() {
         _items = items;

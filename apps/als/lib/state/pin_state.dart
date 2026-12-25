@@ -67,5 +67,6 @@ class PinState extends ChangeNotifier {
     status = null;
     sealedToken = null;
     _store.clearSealedToken();
+    notifyListeners();
   }
 }

@@ -10,6 +10,7 @@ import '../../core/utils/labels.dart';
 import '../../data/models/memory_models.dart';
 import '../../data/services/memory_service.dart';
 import '../../state/auth_state.dart';
+import '../../state/pin_state.dart';
 import '../widgets/states.dart';
 import 'memory_detail_page.dart';
 import 'widgets/memory_card.dart';
@@ -64,10 +65,13 @@ class _MemorySearchPageState extends State<MemorySearchPage> {
       _error = null;
     });
     final keyword = _keyword.text.trim();
+    // 已解锁封存时列表/搜索一并带上 X-Sealed-Token，与首页时光轴口径一致
+    final pin = context.read<PinState>();
+    final sealed = (pin.status?.unlocked ?? false) || (pin.sealedToken?.isNotEmpty ?? false);
     try {
       final page = keyword.isEmpty
-          ? await _service.list(current: 1, size: 50, status: _status)
-          : await _service.search(keyword, current: 1, size: 50);
+          ? await _service.list(current: 1, size: 50, status: _status, sealed: sealed)
+          : await _service.search(keyword, current: 1, size: 50, sealed: sealed);
       // 搜索接口不支持 status，关键词模式下在本地按状态过滤
       final items = page.records
           .where((m) => m.status != 4)
