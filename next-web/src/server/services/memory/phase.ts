@@ -26,6 +26,23 @@ function shanghaiDateLabel(date: Date) {
   return `${month}-${day}`
 }
 
+/** drizzle 对 raw sql 字段可能返回 Date 或 pg 文本时间串，这里统一转毫秒 */
+function toTimeMs(value: unknown): number {
+  if (value instanceof Date) return value.getTime()
+  if (typeof value === 'number') return value
+  if (typeof value === 'string') {
+    let s = value.trim()
+    if (!s) return 0
+    s = s.replace(' ', 'T')
+    // pg 文本时间可能是 "+00"（缺分钟），补全成 "+00:00"；完全无时区则按 UTC 解释
+    if (/[+-]\d{2}$/.test(s)) s = `${s}:00`
+    else if (!/(?:Z|[+-]\d{2}:?\d{2})$/.test(s)) s = `${s}Z`
+    const parsed = Date.parse(s)
+    return Number.isNaN(parsed) ? 0 : parsed
+  }
+  return 0
+}
+
 type Segment = {
   start: string
   end: string
@@ -91,7 +108,7 @@ async function buildPhaseState(user: AuthUser, days: number, now: Date) {
     const to =
       index === 3 ? shanghaiDayStart(now, 1) : shanghaiDayStart(now, -boundaries[index + 1])
     const items = notes.filter((note) => {
-      const time = note.time?.getTime() ?? 0
+      const time = toTimeMs(note.time)
       return time >= from.getTime() && time < to.getTime()
     })
     const counter = new Map<string, number>()
