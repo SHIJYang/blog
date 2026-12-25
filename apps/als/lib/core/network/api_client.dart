@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../config/app_config.dart';
+import '../storage/local_cache.dart';
 import '../storage/token_store.dart';
 import 'api_exception.dart';
 
@@ -32,9 +33,54 @@ class ApiClient {
   // 便捷方法
   // ---------------------------------------------------------------------------
 
-  Future<dynamic> get(String path, {Map<String, String>? query, bool auth = true, bool sealed = false}) {
+  /// GET。
+  ///
+  /// [cacheTtl] 非空时启用本地缓存（SharedPreferences）：
+  /// - 命中新鲜缓存直接返回，不发网络请求；
+  /// - [bypassCache] 为 true 时跳过读缓存（下拉刷新），成功后覆盖缓存；
+  /// - 封存请求（sealed=true）与无归属用户（auth=true 但无会话用户名）不落盘；
+  /// - auth=true 的缓存按用户名隔离（`u.<username>.*`），登出时清空；
+  /// - auth=false 的公开读缓存放 `a.*`。
+  Future<dynamic> get(
+    String path, {
+    Map<String, String>? query,
+    bool auth = true,
+    bool sealed = false,
+    Duration? cacheTtl,
+    bool bypassCache = false,
+  }) async {
     final uri = _uri(path, query);
-    return _send(http.Request('GET', uri), auth: auth, sealed: sealed);
+    String? cacheKey;
+    if (cacheTtl != null && !sealed) {
+      cacheKey = await _cacheKey(path, query, auth);
+      if (cacheKey != null && !bypassCache) {
+        final cached = await LocalCache.read(cacheKey, ttl: cacheTtl);
+        if (cached != null) return cached;
+      }
+    }
+    final data = await _send(http.Request('GET', uri), auth: auth, sealed: sealed);
+    if (cacheKey != null && data != null) {
+      await LocalCache.write(cacheKey, data);
+    }
+    return data;
+  }
+
+  /// 拼缓存键：`<scope><path>?<sorted query>`。
+  /// auth 请求必须带用户名，否则返回 null（不缓存，避免无主数据串号）。
+  Future<String?> _cacheKey(String path, Map<String, String>? query, bool auth) async {
+    final String scope;
+    if (auth) {
+      final session = await _tokenStore.readSession();
+      final username = session?.username.trim() ?? '';
+      if (username.isEmpty) return null;
+      scope = 'u.$username';
+    } else {
+      scope = 'a';
+    }
+    final q = query ?? const <String, String>{};
+    final keys = q.keys.toList()..sort();
+    final queryPart = keys.map((k) => '$k=${q[k]}').join('&');
+    return '$scope.$path${queryPart.isEmpty ? '' : '?$queryPart'}';
   }
 
   Future<dynamic> post(String path, {Object? body, bool auth = true, bool sealed = false}) {

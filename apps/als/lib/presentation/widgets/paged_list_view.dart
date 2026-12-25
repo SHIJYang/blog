@@ -20,8 +20,10 @@ class PagedListView<T> extends StatefulWidget {
     this.itemPadding = const EdgeInsets.only(bottom: AppSpacing.md),
   });
 
-  /// 拉取指定页：`(current, size) => page`。
-  final Future<PageResult<T>> Function(int current, int size) fetch;
+  /// 拉取指定页：`(current, size, {refresh}) => page`。
+  /// refresh=true 表示下拉刷新 / 重试，调用方应跳过本地缓存强制拉取。
+  final Future<PageResult<T>> Function(int current, int size, {bool refresh})
+      fetch;
   final Widget Function(BuildContext context, T item, int index) itemBuilder;
   final String emptyMessage;
   final IconData emptyIcon;
@@ -62,13 +64,13 @@ class _PagedListViewState<T> extends State<PagedListView<T>> {
     }
   }
 
-  Future<void> _load() async {
+  Future<void> _load({bool refresh = false}) async {
     setState(() {
       _loading = true;
       _error = null;
     });
     try {
-      final page = await widget.fetch(1, widget.pageSize);
+      final page = await widget.fetch(1, widget.pageSize, refresh: refresh);
       if (!mounted) return;
       setState(() {
         _items
@@ -108,10 +110,12 @@ class _PagedListViewState<T> extends State<PagedListView<T>> {
   @override
   Widget build(BuildContext context) {
     if (_loading) return const LoadStateView(loading: true);
-    if (_error != null) return LoadStateView(error: _error, onRetry: _load);
+    if (_error != null) {
+      return LoadStateView(error: _error, onRetry: () => _load(refresh: true));
+    }
     if (_items.isEmpty) {
       return RefreshIndicator(
-        onRefresh: _load,
+        onRefresh: () => _load(refresh: true),
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           children: [
@@ -127,7 +131,7 @@ class _PagedListViewState<T> extends State<PagedListView<T>> {
       );
     }
     return RefreshIndicator(
-      onRefresh: _load,
+      onRefresh: () => _load(refresh: true),
       child: ListView.builder(
         controller: _scroll,
         physics: const AlwaysScrollableScrollPhysics(),

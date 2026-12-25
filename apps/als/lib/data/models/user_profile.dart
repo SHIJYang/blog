@@ -51,4 +51,17 @@ class UserProfile {
       lastLoginTime: DateTime.tryParse((json['lastLoginTime'] ?? '').toString()),
     );
   }
+
+  /// 序列化用于本地缓存（键名与 GET /api/auth/me 返回一致）。
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'username': username,
+        'nickname': nickname,
+        'email': email,
+        'role': role,
+        'avatar': avatar,
+        'status': status,
+        'createTime': createTime?.toIso8601String(),
+        'lastLoginTime': lastLoginTime?.toIso8601String(),
+      };
 }

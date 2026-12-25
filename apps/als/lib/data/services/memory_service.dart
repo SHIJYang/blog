@@ -121,8 +121,14 @@ class MemoryService {
   // ---------------- 对话 / 凝聚 ----------------
 
   /// GET /api/memory/ai/opening：进入对话时的开场白。失败返回空串（不打断页面）。
+  /// 空对话的开场白按记忆固定，本地缓存 7 天，避免每次进入重复调 AI（封存不缓存）。
   Future<String> aiOpening(int memoryId, {bool sealed = false}) async {
-    final data = await _client.get('/api/memory/ai/opening', query: {'memoryId': '$memoryId'}, sealed: sealed);
+    final data = await _client.get(
+      '/api/memory/ai/opening',
+      query: {'memoryId': '$memoryId'},
+      sealed: sealed,
+      cacheTtl: sealed ? null : const Duration(days: 7),
+    );
     final m = data is Map<String, dynamic> ? data : const <String, dynamic>{};
     return (m['opening'] ?? '').toString();
   }
@@ -230,22 +236,36 @@ class MemoryService {
 
   // ---------------- 情绪 ----------------
 
+  /// 情绪统计变化慢，本地缓存 5 分钟。
   Future<List<EmotionStat>> emotionStats() async {
-    final data = await _client.get('/api/memory/emotion/stats');
+    final data = await _client.get('/api/memory/emotion/stats', cacheTtl: const Duration(minutes: 5));
     return asMapList(data).map(EmotionStat.fromJson).toList();
   }
 
   // ---------------- 年度报告 / 阶段状态 ----------------
 
   /// GET /api/memory/annual?year=：年度报告（公私双轴）。
+  /// 当年报告缓存 10 分钟，往年报告基本不变缓存 12 小时。
   Future<AnnualReport> annual(int year) async {
-    final data = await _client.get('/api/memory/annual', query: {'year': '$year'});
+    final ttl = year == DateTime.now().year
+        ? const Duration(minutes: 10)
+        : const Duration(hours: 12);
+    final data = await _client.get(
+      '/api/memory/annual',
+      query: {'year': '$year'},
+      cacheTtl: ttl,
+    );
     return AnnualReport.fromJson(data as Map<String, dynamic>);
   }
 
   /// GET /api/memory/phase?days=：阶段性状态聚合（服务端 6h 缓存）。
+  /// 服务端本就 6h 才重算，本地缓存 1 小时减少重复请求。
   Future<PhaseState> phase({int days = 30}) async {
-    final data = await _client.get('/api/memory/phase', query: {'days': '$days'});
+    final data = await _client.get(
+      '/api/memory/phase',
+      query: {'days': '$days'},
+      cacheTtl: const Duration(hours: 1),
+    );
     final map = data is Map<String, dynamic> ? data : const <String, dynamic>{};
     return PhaseState.fromJson(map);
   }

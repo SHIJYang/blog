@@ -11,9 +11,9 @@ class IdeaService {
 
   final ApiClient _client;
 
-  /// GET /api/idea/states：六态字典。
+  /// GET /api/idea/states：六态字典（静态配置，本地缓存 1 天）。
   Future<List<IdeaStateInfo>> states() async {
-    final data = await _client.get('/api/idea/states');
+    final data = await _client.get('/api/idea/states', cacheTtl: const Duration(days: 1));
     return asMapList(data).map(IdeaStateInfo.fromJson).toList();
   }
 

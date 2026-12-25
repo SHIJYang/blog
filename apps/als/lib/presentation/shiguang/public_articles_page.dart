@@ -39,7 +39,8 @@ class PublicArticlesList extends StatelessWidget {
     final token = context.read<AuthState>().token;
     final service = PublicArticleService(context.read<ApiClient>());
     return PagedListView<PublicArticle>(
-      fetch: (current, size) => service.page(current: current, size: size),
+      fetch: (current, size, {bool refresh = false}) =>
+          service.page(current: current, size: size, refresh: refresh),
       emptyMessage: '还没有公开文章。',
       emptyIcon: Icons.article_outlined,
       itemBuilder: (context, item, _) => _PublicArticleCard(

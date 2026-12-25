@@ -39,7 +39,8 @@ class PublicMemoriesList extends StatelessWidget {
     final token = context.read<AuthState>().token;
     final service = PublicMemoryService(context.read<ApiClient>());
     return PagedListView<PublicMemory>(
-      fetch: (current, size) => service.page(current: current, size: size),
+      fetch: (current, size, {bool refresh = false}) =>
+          service.page(current: current, size: size, refresh: refresh),
       emptyMessage: '还没有人把记忆公开在这里。',
       emptyIcon: Icons.public_outlined,
       itemBuilder: (context, item, _) => _PublicMemoryCard(

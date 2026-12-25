@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../core/network/api_client.dart';
+import '../core/storage/local_cache.dart';
 import '../core/storage/token_store.dart';
 import '../data/models/user_profile.dart';
 import '../data/services/auth_service.dart';
@@ -42,6 +43,27 @@ class AuthState extends ChangeNotifier {
 
   AuthService _service() => AuthService(_api);
 
+  /// 资料缓存键：按用户名隔离，登出时按 `u.<username>.` 前缀清理。
+  String? _profileCacheKey([String? name]) {
+    final u = (name ?? username).trim();
+    return u.isEmpty ? null : 'u.$u.profile';
+  }
+
+  Future<UserProfile?> _readCachedProfile() async {
+    final key = _profileCacheKey();
+    if (key == null) return null;
+    final raw = await LocalCache.read(key);
+    if (raw is! Map<String, dynamic>) return null;
+    final parsed = UserProfile.fromJson(raw);
+    return parsed.username.isEmpty ? null : parsed;
+  }
+
+  Future<void> _writeCachedProfile(UserProfile info) async {
+    final key = _profileCacheKey(info.username.isNotEmpty ? info.username : username);
+    if (key == null) return;
+    await LocalCache.write(key, info.toJson());
+  }
+
   /// App 启动恢复会话。
   Future<void> bootstrap() async {
     final session = await _store.readSession();
@@ -56,6 +78,14 @@ class AuthState extends ChangeNotifier {
     username = session.username;
     status = AuthStatus.authenticated;
     notifyListeners();
+
+    // 先用上次缓存的资料回填昵称/头像（离线或网络慢时也能立即正确展示），
+    // 再由下面的 loadProfile 拉取最新资料覆盖缓存。
+    final cached = await _readCachedProfile();
+    if (cached != null && token == session.token) {
+      profile = cached;
+      notifyListeners();
+    }
 
     // 主动续期：距上次登录超过 3 天的用户会被换发新票，
     // 避免活跃用户在第 8 天突然掉线。失败（含 token 过期）交给 onUnauthorized。
@@ -101,6 +131,7 @@ class AuthState extends ChangeNotifier {
       role: role,
       username: username,
     ));
+    await _writeCachedProfile(info);
     notifyListeners();
   }
 
@@ -116,6 +147,8 @@ class AuthState extends ChangeNotifier {
       role: session.role,
       username: username,
     ));
+    // 同账号重新登录：先用上次缓存的资料占位（昵称/头像），随后 loadProfile 刷新
+    profile = await _readCachedProfile();
     notifyListeners();
     // 登录后顺手拉资料，失败不阻塞
     try {
@@ -152,6 +185,7 @@ class AuthState extends ChangeNotifier {
     profile = info;
     username = info.username.isNotEmpty ? info.username : username;
     role = info.role.isNotEmpty ? info.role : role;
+    await _writeCachedProfile(info);
     notifyListeners();
   }
 
@@ -177,8 +211,13 @@ class AuthState extends ChangeNotifier {
     logout(reason: '登录已失效，请重新登录');
   }
 
-  /// 登出：清本地凭证（含封存解锁令牌）并回登录页。
+  /// 登出：清本地凭证（含封存解锁令牌）与该用户名下的本地缓存，并回登录页。
   void logout({String? reason}) {
+    final name = username.trim();
+    if (name.isNotEmpty) {
+      // 清掉 u.<username>.*（资料 / 年度报告 / 情绪统计 / 阶段状态等），换账号不串数据
+      LocalCache.clearPrefix('u.$name.');
+    }
     token = null;
     role = '';
     username = '';
