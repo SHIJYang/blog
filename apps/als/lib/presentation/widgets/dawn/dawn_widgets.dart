@@ -74,8 +74,9 @@ class _DawnButtonState extends State<DawnButton> {
     Border? border;
     switch (widget.variant) {
       case DawnButtonVariant.primary:
-        bg = AppColors.ink;
-        fg = const Color(0xFFFBF8F1);
+        bg = AppColors.primaryButton;
+        fg = AppColors.onPrimaryButton;
+        border = Border.all(color: AppColors.primaryButtonBorder);
       case DawnButtonVariant.secondary:
         bg = AppColors.elevated;
         fg = AppColors.textPrimary;
@@ -219,9 +220,7 @@ class DawnPromptComposer extends StatefulWidget {
     this.focusNode,
     this.busy = false,
     this.enabled = true,
-    this.modelLabel = '',
-    this.hint = 'Enter 发送 · Shift+Enter 换行',
-    this.placeholder = '说点什么…',
+    this.placeholder = '发消息…',
     this.onSend,
     this.onStop,
     this.onAttach,
@@ -235,8 +234,6 @@ class DawnPromptComposer extends StatefulWidget {
   final FocusNode? focusNode;
   final bool busy;
   final bool enabled;
-  final String modelLabel;
-  final String hint;
   final String placeholder;
   final ValueChanged<String>? onSend;
   final VoidCallback? onStop;
@@ -378,58 +375,29 @@ class _DawnPromptComposerState extends State<DawnPromptComposer> {
                 ),
                 if (!widget.compact) ...[
                   const SizedBox(width: 8),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
+                  Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (widget.showAttach)
-                            Padding(
-                              padding: const EdgeInsets.only(right: 6),
-                              child: _ComposerRoundButton(
-                                tooltip: '发送图片',
-                                size: 26,
-                                background: AppColors.surface,
-                                foreground: AppColors.textSecondary,
-                                onTap: widget.enabled ? widget.onAttach : null,
-                                icon: Icons.add,
-                                iconSize: 16,
-                              ),
-                            ),
-                          if (widget.modelLabel.isNotEmpty)
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                              margin: const EdgeInsets.only(right: 6),
-                              decoration: BoxDecoration(
-                                color: AppColors.primarySoft,
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: Text(
-                                widget.modelLabel,
-                                style: const TextStyle(fontSize: 11, color: AppColors.primaryStrong),
-                              ),
-                            ),
-                          _ComposerSendButton(
-                            busy: widget.busy,
-                            enabled: goEnabled,
-                            onTap: widget.enabled || widget.busy
-                                ? (widget.busy ? widget.onStop : _submit)
-                                : null,
-                          ),
-                        ],
-                      ),
-                      if (widget.hint.isNotEmpty)
+                      if (widget.showAttach)
                         Padding(
-                          padding: const EdgeInsets.only(top: 3, right: 2),
-                          child: Text(
-                            widget.hint,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: 10, color: AppColors.textMuted),
+                          padding: const EdgeInsets.only(right: 6),
+                          child: _ComposerRoundButton(
+                            tooltip: '发送图片',
+                            size: 26,
+                            background: AppColors.surface,
+                            foreground: AppColors.textSecondary,
+                            onTap: widget.enabled ? widget.onAttach : null,
+                            icon: Icons.add,
+                            iconSize: 16,
                           ),
                         ),
+                      _ComposerSendButton(
+                        busy: widget.busy,
+                        enabled: goEnabled,
+                        onTap: widget.enabled || widget.busy
+                            ? (widget.busy ? widget.onStop : _submit)
+                            : null,
+                      ),
                     ],
                   ),
                 ] else ...[
@@ -505,7 +473,7 @@ class _ComposerSendButton extends StatelessWidget {
       width: 30,
       height: 30,
       decoration: BoxDecoration(
-        color: enabled ? AppColors.ink : AppColors.surface,
+        color: enabled ? AppColors.primaryButton : AppColors.surface,
         shape: BoxShape.circle,
       ),
       child: busy
@@ -515,7 +483,7 @@ class _ComposerSendButton extends StatelessWidget {
                 height: 9,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: Color(0xFFFBF8F1),
+                    color: AppColors.onPrimaryButton,
                     borderRadius: BorderRadius.all(Radius.circular(2)),
                   ),
                 ),
@@ -524,7 +492,7 @@ class _ComposerSendButton extends StatelessWidget {
           : Icon(
               Icons.arrow_upward_rounded,
               size: 17,
-              color: enabled ? const Color(0xFFFBF8F1) : AppColors.textMuted,
+              color: enabled ? AppColors.onPrimaryButton : AppColors.textMuted,
             ),
     );
     return Semantics(

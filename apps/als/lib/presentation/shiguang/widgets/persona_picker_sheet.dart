@@ -113,11 +113,6 @@ class _PersonaPickerSheetState extends State<_PersonaPickerSheet> {
                 ),
               ],
             ),
-            const SizedBox(height: 2),
-            Text(
-              '切换后，下一条拾光对话 / 记录就会使用新的性格语气。',
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
             const SizedBox(height: AppSpacing.md),
             if (_loading)
               const Padding(
@@ -224,16 +219,6 @@ class _PersonaOptionTile extends StatelessWidget {
                       ],
                     ],
                   ),
-                  if (persona.tagline.isNotEmpty) ...[
-                    const SizedBox(height: 3),
-                    Text(
-                      persona.tagline,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: AppColors.primaryStrong,
-                      ),
-                    ),
-                  ],
                   if (persona.description.isNotEmpty) ...[
                     const SizedBox(height: 5),
                     Text(

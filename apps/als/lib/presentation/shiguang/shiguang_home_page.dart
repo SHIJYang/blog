@@ -86,13 +86,13 @@ class _ShiguangHomePageState extends State<ShiguangHomePage> {
     final picked = await pickUploadImage(context, allowCamera: true);
     if (picked == null || !mounted) return;
 
-    showAppMessage(context, 'AI 正在收纳这一刻…');
+    showAppMessage(context, '正在上传…');
     try {
       final raw = await picked.file.readAsBytes();
       final bytes = picked.precompressed ? raw : compressForUpload(raw);
       final note = await _state.createPhoto(bytes, picked.file.name);
       if (!mounted) return;
-      showAppMessage(context, '时刻已收纳');
+      showAppMessage(context, '已创建');
       await Navigator.of(context).push(
         MaterialPageRoute(
           builder: (_) => MemoryDetailPage(memoryId: note.id, freshPhoto: true),
@@ -360,7 +360,7 @@ class _ShiguangHomePageState extends State<ShiguangHomePage> {
             child: Padding(
               padding: EdgeInsets.only(top: AppSpacing.xxxl),
               child: EmptyState(
-                message: '还没有记忆。\n随手写一条碎念，或传一张照片，都是收藏。',
+                message: '还没有记忆。',
                 icon: Icons.nights_stay_outlined,
               ),
             ),
@@ -543,16 +543,9 @@ class _MonthHeader extends StatelessWidget {
             style: AppFonts.serif(18, weight: FontWeight.w600),
           ),
           const SizedBox(width: AppSpacing.sm),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
-            decoration: BoxDecoration(
-              color: AppColors.primarySoft,
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Text(
-              '${group.count} 条',
-              style: const TextStyle(fontSize: 11, color: AppColors.primaryStrong),
-            ),
+          Text(
+            '${group.count} 条',
+            style: Theme.of(context).textTheme.labelSmall,
           ),
           const SizedBox(width: AppSpacing.sm),
           const Expanded(
@@ -592,7 +585,7 @@ class _FragmentComposerState extends State<FragmentComposer> {
     final content = _controller.text.trim();
     if (content.isEmpty || _sending) return;
     setState(() => _sending = true);
-    showAppMessage(context, '正在开启对话…');
+    showAppMessage(context, '正在创建…');
     try {
       final note = await widget.state.createText(content);
       if (!mounted) return;
@@ -653,7 +646,7 @@ class _FragmentComposerState extends State<FragmentComposer> {
               maxLines: 5,
               textInputAction: TextInputAction.newline,
               decoration: const InputDecoration(
-                hintText: '写一句，开启和拾光的对话…',
+                hintText: '记一笔…',
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
                 focusedBorder: InputBorder.none,
@@ -685,8 +678,8 @@ class _FragmentComposerState extends State<FragmentComposer> {
                 tooltip: '开启对话',
                 style: IconButton.styleFrom(
                   backgroundColor:
-                      canSend ? AppColors.primary : AppColors.surface,
-                  foregroundColor: Colors.white,
+                      canSend ? AppColors.primaryButton : AppColors.surface,
+                  foregroundColor: AppColors.onPrimaryButton,
                   disabledBackgroundColor: AppColors.surface,
                   disabledForegroundColor: AppColors.textMuted,
                   minimumSize: const Size(38, 38),
@@ -703,55 +696,21 @@ class _FragmentComposerState extends State<FragmentComposer> {
             ],
           );
 
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(left: 2, bottom: 2),
-                child: Row(
-                  children: [
-                    const Icon(
-                      Icons.edit_note,
-                      size: 14,
-                      color: AppColors.primaryStrong,
-                    ),
-                    const SizedBox(width: 4),
-                    Expanded(
-                      child: Text(
-                        '随手记一笔',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.primaryStrong,
-                        ),
-                      ),
-                    ),
-                    if (!compact)
-                      Text(
-                        'Enter 开启对话',
-                        style: TextStyle(
-                          fontSize: 10.5,
-                          letterSpacing: 0.4,
-                          color: AppColors.textMuted.withValues(alpha: 0.9),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              if (compact) ...[
+          if (compact) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
                 field,
                 Align(alignment: Alignment.centerRight, child: actions),
-              ] else
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Expanded(child: field),
-                    const SizedBox(width: AppSpacing.xs),
-                    actions,
-                  ],
-                ),
+              ],
+            );
+          }
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(child: field),
+              const SizedBox(width: AppSpacing.xs),
+              actions,
             ],
           );
         },

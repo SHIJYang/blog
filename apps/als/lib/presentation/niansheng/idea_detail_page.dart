@@ -92,12 +92,12 @@ class _IdeaDetailPageState extends State<IdeaDetailPage> {
     result = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('迁移（可选填原因）'),
+        title: const Text('迁移'),
         content: TextField(
           controller: controller,
           autofocus: true,
           maxLength: 255,
-          decoration: const InputDecoration(hintText: '为什么挪动它？留给以后的自己'),
+          decoration: const InputDecoration(hintText: '迁移原因（可选）'),
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context), child: const Text('取消')),
@@ -114,12 +114,14 @@ class _IdeaDetailPageState extends State<IdeaDetailPage> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('删除这个想法？'),
-        content: const Text('删除后不可恢复。', style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('取消')),
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.error,
+              foregroundColor: Colors.white,
+            ),
             child: const Text('删除'),
           ),
         ],
@@ -253,10 +255,6 @@ class _IdeaDetailPageState extends State<IdeaDetailPage> {
             ),
             if (idea.priority > 0)
               Text('优先级 P${idea.priority}', style: Theme.of(context).textTheme.labelSmall),
-            if (idea.fromInsight) ...[
-              const Icon(Icons.auto_awesome, size: 12, color: AppColors.warning),
-              Text('来自闪光点', style: Theme.of(context).textTheme.labelSmall),
-            ],
             Text(formatDateTime(idea.createTime), style: Theme.of(context).textTheme.labelSmall),
           ],
         ),
@@ -276,10 +274,10 @@ class _IdeaDetailPageState extends State<IdeaDetailPage> {
 
   Widget _buildMoveRow(Idea idea) {
     if (idea.isTerminal && idea.allowedTargets.isEmpty) {
-      return Text('「${idea.stateName ?? idea.state}」是终态，不再迁移。', style: Theme.of(context).textTheme.bodySmall);
+      return Text('终态，不可迁移', style: Theme.of(context).textTheme.bodySmall);
     }
     if (idea.allowedTargets.isEmpty) {
-      return Text('没有可迁入的状态。', style: Theme.of(context).textTheme.bodySmall);
+      return Text('无可迁入状态', style: Theme.of(context).textTheme.bodySmall);
     }
     final names = {for (final c in widget.state.columns) c.code: c.name};
     return Wrap(
@@ -347,7 +345,7 @@ class _IdeaDetailPageState extends State<IdeaDetailPage> {
         Text('迁移历史', style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: AppSpacing.md),
         if (_history.isEmpty)
-          Text('还在原点，没有迁移记录。', style: Theme.of(context).textTheme.bodySmall)
+          Text('暂无迁移记录', style: Theme.of(context).textTheme.bodySmall)
         else
           for (final t in _history)
             Padding(

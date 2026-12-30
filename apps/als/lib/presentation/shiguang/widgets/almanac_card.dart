@@ -177,7 +177,7 @@ class AlmanacCard extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.xs),
               Text(
-                error ?? '稍后可以再试一次',
+                error ?? '暂无农历信息',
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ],

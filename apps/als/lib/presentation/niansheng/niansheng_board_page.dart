@@ -83,8 +83,8 @@ class _NianshengBoardPageState extends State<NianshengBoardPage> {
           ),
           floatingActionButton: FloatingActionButton.extended(
             onPressed: _create,
-            backgroundColor: AppColors.primary,
-            foregroundColor: Colors.white,
+            backgroundColor: AppColors.primaryButton,
+            foregroundColor: AppColors.onPrimaryButton,
             icon: const Icon(Icons.add),
             label: const Text('种一个想法'),
           ),
@@ -103,7 +103,7 @@ class _NianshengBoardPageState extends State<NianshengBoardPage> {
     }
     if (_state.columns.isEmpty) {
       return const EmptyState(
-        message: '还没有想法。\n心里冒出来的念头，别让它跑了——种在这里，让它慢慢长。',
+        message: '还没有想法。',
         icon: Icons.emoji_objects_outlined,
       );
     }

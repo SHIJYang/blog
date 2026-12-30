@@ -87,14 +87,12 @@ class _IdeaEditPageState extends State<IdeaEditPage> {
                 maxLines: 14,
                 autofocus: !_editing,
                 maxLength: 4000,
-                decoration: const InputDecoration(
-                  hintText: '这个念头是什么？\n\n写下来，它先是一颗种子。',
-                ),
+                decoration: const InputDecoration(hintText: '想法内容'),
               ),
               const SizedBox(height: AppSpacing.md),
               TextField(
                 controller: _tags,
-                decoration: const InputDecoration(hintText: '标签（逗号分隔，最多 8 个）'),
+                decoration: const InputDecoration(hintText: '标签（逗号分隔）'),
               ),
               const SizedBox(height: AppSpacing.lg),
               Row(
@@ -110,7 +108,7 @@ class _IdeaEditPageState extends State<IdeaEditPage> {
                       onChanged: (v) => setState(() => _priority = v.round()),
                     ),
                   ),
-                  Text(_priority == 0 ? '随缘' : 'P$_priority', style: Theme.of(context).textTheme.bodySmall),
+                  Text('P$_priority', style: Theme.of(context).textTheme.bodySmall),
                 ],
               ),
               const SizedBox(height: AppSpacing.xl),

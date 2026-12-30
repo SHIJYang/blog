@@ -144,7 +144,7 @@ class _PublicMemoryDetailPageState extends State<PublicMemoryDetailPage> {
         const Divider(),
         const SizedBox(height: AppSpacing.md),
         if (diary.isEmpty)
-          Text('这条记忆还没有公开正文。', style: Theme.of(context).textTheme.bodySmall)
+          Text('暂无正文', style: Theme.of(context).textTheme.bodySmall)
         else
           SelectableText(diary, style: Theme.of(context).textTheme.bodyLarge),
         const SizedBox(height: AppSpacing.xxl),

@@ -8,7 +8,7 @@ import '../../state/auth_state.dart';
 import '../widgets/uiverse/uiverse_widgets.dart';
 import 'register_page.dart';
 
-/// 登录页 —— frontend 编辑部范式：衬线大标题 + 细分隔线 + 下划线输入 + 墨色方角 CTA。
+/// 登录页 —— frontend 编辑部范式：衬线大标题 + 细分隔线 + 下划线输入 + 浅金主按钮。
 /// 失败只提示（业务 401 = 用户名或密码错误），不跳转。
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -72,11 +72,11 @@ class _LoginPageState extends State<LoginPage> {
                     textAlign: TextAlign.center,
                     style: AppFonts.mono(size: 12, color: AppColors.textMuted, letterSpacing: 4),
                   ),
-                  const SizedBox(height: AppSpacing.xl),
+                  const SizedBox(height: AppSpacing.lg),
                   Center(
-                    child: Container(width: 40, height: 1, color: AppColors.textPrimary),
+                    child: Container(width: 40, height: 1, color: AppColors.primary),
                   ),
-                  const SizedBox(height: AppSpacing.xl),
+                  const SizedBox(height: AppSpacing.lg),
                   UiverseFloatingField(
                     controller: _username,
                     label: '用户名',
@@ -92,40 +92,28 @@ class _LoginPageState extends State<LoginPage> {
                     textInputAction: TextInputAction.done,
                     onFieldSubmitted: (_) => _submit(),
                   ),
-                  const SizedBox(height: AppSpacing.xl),
+                  const SizedBox(height: AppSpacing.lg),
                   ElevatedButton(
                     onPressed: _busy ? null : _submit,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: _busy ? null : AppColors.ink,
-                    ),
                     child: _busy
                         ? const SizedBox(
-                            width: 18, height: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: AppColors.onPrimaryButton,
+                            ),
                           )
                         : const Text('登录'),
                   ),
-                  const SizedBox(height: AppSpacing.xl),
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      Text('还没有账号？', style: Theme.of(context).textTheme.bodySmall),
-                      TextButton(
-                        onPressed: () => Navigator.of(context).push(
-                          MaterialPageRoute(builder: (_) => const RegisterPage()),
-                        ),
-                        style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 4)),
-                        child: const Text('注册'),
+                  const SizedBox(height: AppSpacing.lg),
+                  Center(
+                    child: TextButton(
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute(builder: (_) => const RegisterPage()),
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  // 登录页就亮出后端地址：连不上时第一眼能判断装的是不是对的包
-                  Text(
-                    'v${AppConfig.version} · ${AppConfig.baseUrl}',
-                    textAlign: TextAlign.center,
-                    style: AppFonts.mono(size: 10, color: AppColors.textMuted),
+                      child: const Text('注册账号'),
+                    ),
                   ),
                 ],
               ),

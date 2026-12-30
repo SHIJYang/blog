@@ -2,7 +2,6 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/config/app_config.dart';
 import '../../core/network/api_client.dart';
 import '../../core/network/api_exception.dart';
 import '../../core/theme/app_theme.dart';
@@ -68,8 +67,8 @@ class _ProfilePageState extends State<ProfilePage> {
   String get _personaSubtitle {
     if (_personaLoading && _personaState == null) return '加载中…';
     final active = _personaState?.active;
-    if (active == null) return '选择陪你聊天的 AI 性格';
-    return active.tagline.isEmpty ? active.name : '${active.name} · ${active.tagline}';
+    if (active == null) return '未选择';
+    return active.name;
   }
 
   @override
@@ -152,10 +151,6 @@ class _ProfilePageState extends State<ProfilePage> {
                     ListTile(
                       leading: const Icon(Icons.badge_outlined, size: 20),
                       title: const Text('编辑资料'),
-                      subtitle: const Text(
-                        '昵称、邮箱与头像',
-                        style: TextStyle(fontSize: 12),
-                      ),
                       trailing: const Icon(Icons.chevron_right, size: 18),
                       onTap: () => Navigator.of(context).push(
                         MaterialPageRoute(
@@ -166,10 +161,6 @@ class _ProfilePageState extends State<ProfilePage> {
                     ListTile(
                       leading: const Icon(Icons.password_outlined, size: 20),
                       title: const Text('修改密码'),
-                      subtitle: const Text(
-                        '需验证原密码；8-20 位且含字母和数字',
-                        style: TextStyle(fontSize: 12),
-                      ),
                       trailing: const Icon(Icons.chevron_right, size: 18),
                       onTap: () => _changePasswordDialog(),
                     ),
@@ -217,21 +208,10 @@ class _ProfilePageState extends State<ProfilePage> {
                     ListTile(
                       leading: const Icon(Icons.lock_outline, size: 20),
                       title: Text(pin.status?.hasPin == true ? '已设置' : '未设置'),
-                      subtitle: Text(
-                        pin.status?.hasPin == true
-                            ? (pin.status!.unlocked
-                                  ? '当前已解锁（令牌 5 分钟滑动）'
-                                  : '封存记忆需要 PIN 解锁')
-                            : '设置后才能使用「封存」隐私级别',
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                      trailing: pin.status?.locked == true
-                          ? const Text(
-                              '已锁定',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: AppColors.error,
-                              ),
+                      trailing: pin.status?.hasPin == true
+                          ? Text(
+                              pin.status!.unlocked ? '已解锁' : '已锁定',
+                              style: Theme.of(context).textTheme.labelSmall,
                             )
                           : null,
                     ),
@@ -239,10 +219,6 @@ class _ProfilePageState extends State<ProfilePage> {
                       leading: const Icon(Icons.key_outlined, size: 20),
                       title: Text(
                         pin.status?.hasPin == true ? '修改 PIN' : '设置 PIN',
-                      ),
-                      subtitle: const Text(
-                        '4~6 位数字；修改后所有已解锁令牌立即失效',
-                        style: TextStyle(fontSize: 12),
                       ),
                       onTap: () => _setPinDialog(),
                     ),
@@ -253,10 +229,6 @@ class _ProfilePageState extends State<ProfilePage> {
                           size: 20,
                         ),
                         title: const Text('立即上锁'),
-                        subtitle: const Text(
-                          '清掉本机保存的解锁令牌',
-                          style: TextStyle(fontSize: 12),
-                        ),
                         onTap: () async {
                           await context.read<PinState>().lock();
                           if (context.mounted) showAppMessage(context, '已上锁');
@@ -275,10 +247,6 @@ class _ProfilePageState extends State<ProfilePage> {
                     ListTile(
                       leading: const Icon(Icons.public_outlined, size: 20),
                       title: const Text('公开广场'),
-                      subtitle: const Text(
-                        '公开记忆与文章（只读）',
-                        style: TextStyle(fontSize: 12),
-                      ),
                       onTap: () => Navigator.of(context).push(
                         MaterialPageRoute(
                           builder: (_) => const PublicSquarePage(),
@@ -288,10 +256,6 @@ class _ProfilePageState extends State<ProfilePage> {
                     ListTile(
                       leading: const Icon(Icons.mood_outlined, size: 20),
                       title: const Text('情绪统计'),
-                      subtitle: const Text(
-                        '情绪锚点的分布',
-                        style: TextStyle(fontSize: 12),
-                      ),
                       onTap: () => Navigator.of(context).push(
                         MaterialPageRoute(builder: (_) => const EmotionsPage()),
                       ),
@@ -299,10 +263,6 @@ class _ProfilePageState extends State<ProfilePage> {
                     ListTile(
                       leading: const Icon(Icons.auto_graph_outlined, size: 20),
                       title: const Text('年度报告'),
-                      subtitle: const Text(
-                        '这一年的记忆、对话与公开文章',
-                        style: TextStyle(fontSize: 12),
-                      ),
                       onTap: () => Navigator.of(context).push(
                         MaterialPageRoute(
                           builder: (_) => const AnnualReportPage(),
@@ -314,19 +274,8 @@ class _ProfilePageState extends State<ProfilePage> {
               ),
               const SizedBox(height: AppSpacing.md),
 
-              // ---- 关于 / 退出 ----
-              _SectionTitle('关于'),
-              Card(
-                child: ListTile(
-                  leading: const Icon(Icons.info_outline, size: 20),
-                  title: const Text(AppConfig.appName),
-                  subtitle: Text(
-                    '后端：${AppConfig.baseUrl}',
-                    style: Theme.of(context).textTheme.labelSmall,
-                  ),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.xl),
+              // ---- 退出 ----
+              const SizedBox(height: AppSpacing.lg),
               Center(
                 child: UiverseLogoutButton(
                   onPressed: () => context.read<AuthState>().logout(),
@@ -352,27 +301,17 @@ class _ProfilePageState extends State<ProfilePage> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('设置封存 PIN'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text(
-              '4~6 位数字。封存记忆的列表、详情、对话都需要先输入 PIN 解锁。',
-              style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            TextField(
-              controller: controller,
-              autofocus: true,
-              obscureText: true,
-              keyboardType: TextInputType.number,
-              maxLength: 6,
-              style: const TextStyle(letterSpacing: 6),
-              decoration: const InputDecoration(
-                hintText: '4-6 位数字',
-                counterText: '',
-              ),
-            ),
-          ],
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          obscureText: true,
+          keyboardType: TextInputType.number,
+          maxLength: 6,
+          style: const TextStyle(letterSpacing: 6),
+          decoration: const InputDecoration(
+            hintText: '4-6 位数字',
+            counterText: '',
+          ),
         ),
         actions: [
           TextButton(
@@ -442,11 +381,6 @@ class _ProfilePageState extends State<ProfilePage> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Text(
-                      '新密码 8-20 位，且需同时包含字母和数字。',
-                      style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
-                    ),
-                    const SizedBox(height: AppSpacing.md),
                     TextFormField(
                       controller: oldCtrl,
                       obscureText: true,

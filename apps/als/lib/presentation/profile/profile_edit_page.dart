@@ -177,11 +177,6 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
                         '@${auth.profile?.username ?? auth.username}',
                         style: Theme.of(context).textTheme.labelSmall,
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        '用户名是登录凭据，如需修改请联系管理员',
-                        style: Theme.of(context).textTheme.labelSmall,
-                      ),
                     ],
                   ),
                 ),
@@ -198,7 +193,6 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
                         maxLength: 50,
                         decoration: const InputDecoration(
                           labelText: '昵称',
-                          hintText: '展示在文章与评论中',
                           counterText: '',
                         ),
                         onChanged: (_) => setState(() {}),
@@ -209,7 +203,6 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
                         keyboardType: TextInputType.emailAddress,
                         decoration: const InputDecoration(
                           labelText: '邮箱',
-                          hintText: 'name@example.com',
                         ),
                       ),
                       const SizedBox(height: AppSpacing.lg),

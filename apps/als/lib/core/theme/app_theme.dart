@@ -35,7 +35,13 @@ class AppColors {
   static const Color primaryDeep = Color(0xFF6E4E07);
   static const Color navActiveBg = Color(0x1AB8860B);
 
-  // 墨色（主动作 CTA）
+  // 浅金主按钮（对齐 frontend Ui Button primary）
+  static const Color primaryButton = Color(0xFFDFC070);
+  static const Color primaryButtonHover = Color(0xFFD2AF58);
+  static const Color primaryButtonBorder = Color(0xFFBD953D);
+  static const Color onPrimaryButton = Color(0xFF382805);
+
+  // 兼容旧引用（不再用于主按钮）
   static const Color ink = Color(0xFF111111);
   static const Color inkHover = Color(0xFF333333);
 
@@ -202,14 +208,24 @@ class AppTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.ink,
-          foregroundColor: Colors.white,
-          disabledBackgroundColor: AppColors.ink.withValues(alpha: 0.5),
-          disabledForegroundColor: Colors.white.withValues(alpha: 0.7),
-          minimumSize: const Size(0, 44),
+          backgroundColor: AppColors.primaryButton,
+          foregroundColor: AppColors.onPrimaryButton,
+          disabledBackgroundColor: AppColors.primaryButton.withValues(alpha: 0.45),
+          disabledForegroundColor: AppColors.onPrimaryButton.withValues(alpha: 0.55),
+          elevation: 0,
+          shadowColor: Colors.transparent,
+          minimumSize: const Size(0, 46),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.code)),
-          textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, letterSpacing: 2.4),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(999),
+            side: const BorderSide(color: AppColors.primaryButtonBorder),
+          ),
+          textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, letterSpacing: 0.5),
+        ).copyWith(
+          overlayColor: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.disabled)) return Colors.transparent;
+            return AppColors.primaryButtonHover.withValues(alpha: 0.55);
+          }),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -325,8 +341,8 @@ class AppTheme {
         radius: const Radius.circular(2),
       ),
       tooltipTheme: TooltipThemeData(
-        decoration: BoxDecoration(color: AppColors.ink, borderRadius: BorderRadius.circular(AppRadius.code)),
-        textStyle: const TextStyle(fontSize: 12, color: Colors.white),
+        decoration: BoxDecoration(color: const Color(0xFF4C3A14), borderRadius: BorderRadius.circular(AppRadius.code)),
+        textStyle: const TextStyle(fontSize: 12, color: Color(0xFFFFFAF0)),
       ),
       splashFactory: InkSparkle.splashFactory,
     );

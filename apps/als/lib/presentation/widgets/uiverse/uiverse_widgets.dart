@@ -246,7 +246,7 @@ class _UiverseLogoutButtonState extends State<UiverseLogoutButton> {
           width: _expanded ? 132 : 46,
           height: 46,
           decoration: BoxDecoration(
-            color: _expanded ? AppColors.primaryStrong : AppColors.ink,
+            color: _expanded ? AppColors.primaryDeep : AppColors.primaryStrong,
             borderRadius: BorderRadius.circular(40),
             boxShadow: const [
               BoxShadow(

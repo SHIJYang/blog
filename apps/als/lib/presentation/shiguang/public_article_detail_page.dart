@@ -82,10 +82,6 @@ class _PublicArticleDetailPageState extends State<PublicArticleDetailPage> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('收进拾光？'),
-        content: const Text(
-          'AI 会体会写下这篇文字时的心境，生成一条只属于你的私密记忆。收进后可以继续和拾光聊。',
-          style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
-        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),

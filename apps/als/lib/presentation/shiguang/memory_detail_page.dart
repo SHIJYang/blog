@@ -348,19 +348,9 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('凝聚成日记'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text(
-              '把这段对话和照片凝成一篇私密日记。无升华、无说教，保留真实的细碎。',
-              style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            TextField(
-              controller: titleController,
-              decoration: const InputDecoration(hintText: '自定义标题（可留空）'),
-            ),
-          ],
+        content: TextField(
+          controller: titleController,
+          decoration: const InputDecoration(hintText: '标题（可选）'),
         ),
         actions: [
           TextButton(
@@ -386,10 +376,6 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('凝聚并发布？'),
-        content: const Text(
-          '先凝聚成日记，然后立即发布为博客公开文章，所有人可见。',
-          style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
-        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -457,13 +443,13 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
               const SizedBox(height: AppSpacing.md),
               TextField(
                 controller: emotionsController,
-                decoration: const InputDecoration(hintText: '情绪标签（逗号分隔）'),
+                decoration: const InputDecoration(hintText: '情绪标签'),
               ),
               const SizedBox(height: AppSpacing.md),
               TextField(
                 controller: diaryController,
                 maxLines: 6,
-                decoration: const InputDecoration(hintText: '日记正文'),
+                decoration: const InputDecoration(hintText: '正文'),
               ),
             ],
           ),
@@ -512,7 +498,7 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
         builder: (context) => AlertDialog(
           title: const Text('设为公开？'),
           content: const Text(
-            '会立即发布到博客公开列表，所有人可见；\n改回私密/封存会立即下架。',
+            '将同步为公开博客文章。',
             style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
           ),
           actions: [
@@ -568,7 +554,7 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
       builder: (context) => AlertDialog(
         title: const Text('废弃这条记忆？'),
         content: const Text(
-          '废弃后不再出现在时光轴，AI 永不召回。',
+          '废弃后不可恢复。',
           style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
         ),
         actions: [
@@ -578,7 +564,10 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.error,
+              foregroundColor: Colors.white,
+            ),
             child: const Text('废弃'),
           ),
         ],
@@ -611,7 +600,7 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
           maxLines: 3,
           maxLength: 200,
           autofocus: true,
-          decoration: const InputDecoration(hintText: '一闪而过的念头…'),
+          decoration: const InputDecoration(hintText: '内容'),
         ),
         actions: [
           TextButton(
@@ -769,10 +758,6 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             MiniBadge(
-              text: kindLabel(note.kind),
-              color: AppColors.textSecondary,
-            ),
-            MiniBadge(
               text: statusLabel(note.status),
               color: statusColor(note.status),
             ),
@@ -840,10 +825,6 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('转为博客草稿？'),
-        content: const Text(
-          'AI 会把这篇私密日记提炼成可公开发表的稿子，存为博客草稿（不会自动发布，也不会改变记忆的隐私状态）。你可以在博客后台继续编辑并发布。',
-          style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
-        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -866,7 +847,7 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
         builder: (context) => AlertDialog(
           title: Text(result.created ? '已存为博客草稿' : '草稿已更新'),
           content: Text(
-            '《${result.title ?? '未命名'}》\n\n可在博客后台编辑并发布；重复点击只会更新同一篇草稿。',
+            '《${result.title ?? '未命名'}》',
             style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
           ),
           actions: [
@@ -892,7 +873,7 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
         const SizedBox(height: AppSpacing.sm),
         if (empty)
           Text(
-            note.status == 3 ? '日记是空的。' : '还没凝聚成日记。聊一聊，或点上面的「凝聚日记」。',
+            '暂无日记',
             style: Theme.of(context).textTheme.bodySmall,
           )
         else
@@ -923,7 +904,7 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
         ),
         if (_insights.isEmpty)
           Text(
-            '对话里值得留下的瞬间，可以收藏为闪光点，还能升级成念生的想法。',
+            '暂无闪光点',
             style: Theme.of(context).textTheme.bodySmall,
           )
         else
@@ -1079,8 +1060,6 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
           controller: _chatController,
           busy: _sending,
           enabled: !_sending,
-          modelLabel: '拾光 · AI',
-          hint: 'Enter 发送 · Shift+Enter 换行',
           placeholder: '说点什么，或者只发一张照片…',
           showAttach: true,
           autofocus: widget.freshPhoto,

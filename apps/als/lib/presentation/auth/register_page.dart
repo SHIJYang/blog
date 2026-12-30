@@ -73,7 +73,7 @@ class _RegisterPageState extends State<RegisterPage> {
                 children: [
                   UiverseFloatingField(
                     controller: _username,
-                    label: '用户名（4-20 位）',
+                    label: '用户名',
                     textInputAction: TextInputAction.next,
                     validator: (v) {
                       final s = v?.trim() ?? '';
@@ -104,7 +104,7 @@ class _RegisterPageState extends State<RegisterPage> {
                   const SizedBox(height: AppSpacing.lg),
                   UiverseFloatingField(
                     controller: _password,
-                    label: '密码（8-20 位，含字母和数字）',
+                    label: '密码',
                     obscureText: true,
                     textInputAction: TextInputAction.done,
                     validator: (v) {
@@ -121,13 +121,14 @@ class _RegisterPageState extends State<RegisterPage> {
                   const SizedBox(height: AppSpacing.xl),
                   ElevatedButton(
                     onPressed: _busy ? null : _submit,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: _busy ? null : AppColors.ink,
-                    ),
                     child: _busy
                         ? const SizedBox(
-                            width: 18, height: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: AppColors.onPrimaryButton,
+                            ),
                           )
                         : const Text('注册'),
                   ),
