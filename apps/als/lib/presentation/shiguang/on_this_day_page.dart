@@ -65,7 +65,6 @@ class _OnThisDayPageState extends State<OnThisDayPage> {
       initialDate: _date,
       firstDate: DateTime(2000),
       lastDate: DateTime.now(),
-      helpText: '选一个日子，看看那些年的今天',
     );
     if (picked != null && picked != _date) {
       _date = picked;
@@ -86,21 +85,32 @@ class _OnThisDayPageState extends State<OnThisDayPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('那年今日'),
-        actions: [
-          TextButton.icon(
-            onPressed: _pickDate,
-            icon: const Icon(Icons.event_outlined, size: 18),
-            label: Text(formatDate(_date)),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-        ],
-      ),
+      appBar: AppBar(title: const Text('那年今日')),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 880),
-          child: _buildBody(),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.md,
+                  AppSpacing.sm,
+                  AppSpacing.md,
+                  0,
+                ),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: OutlinedButton.icon(
+                    onPressed: _pickDate,
+                    icon: const Icon(Icons.event_outlined, size: 18),
+                    label: Text(formatDate(_date)),
+                  ),
+                ),
+              ),
+              Expanded(child: _buildBody()),
+            ],
+          ),
         ),
       ),
     );
@@ -110,15 +120,21 @@ class _OnThisDayPageState extends State<OnThisDayPage> {
     if (_loading) return const LoadStateView(loading: true);
     if (_error != null) return LoadStateView(error: _error, onRetry: _load);
     if (_items.isEmpty) {
-      return const EmptyState(message: '那些年的今天，风平浪静。', icon: Icons.event_available_outlined);
+      return const EmptyState(message: '这一天没有记录。', icon: Icons.event_available_outlined);
     }
     final token = context.read<AuthState>().token;
     return ListView.builder(
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.sm,
+        AppSpacing.md,
+        AppSpacing.xxl,
+      ),
       itemCount: _items.length,
-      itemBuilder: (context, i) => Padding(
-        padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-        child: MemoryCard(item: _items[i], token: token, onTap: () => _open(_items[i])),
+      itemBuilder: (context, i) => MemoryCard(
+        item: _items[i],
+        token: token,
+        onTap: () => _open(_items[i]),
       ),
     );
   }

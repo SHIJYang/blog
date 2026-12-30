@@ -5,39 +5,28 @@ import '../../../data/models/memory_models.dart';
 import '../../widgets/uiverse/uiverse_widgets.dart';
 import 'authed_image.dart';
 
-/// 「拾光正在输入…」指示气泡（网络在途时显示）。
+/// 「拾光正在输入…」指示（网络在途时显示，无边框轻量行）。
 class TypingBubble extends StatelessWidget {
   const TypingBubble({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: AppSpacing.sm),
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm,
-        ),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(AppRadius.card),
-          color: AppColors.elevated,
-          border: Border.all(color: AppColors.border),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const UiverseBouncingDots(size: 6),
-            const SizedBox(width: AppSpacing.sm),
-            Text('拾光正在输入…', style: Theme.of(context).textTheme.bodySmall),
-          ],
-        ),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const UiverseBouncingDots(size: 6),
+          const SizedBox(width: AppSpacing.sm),
+          Text('拾光正在输入…', style: Theme.of(context).textTheme.bodySmall),
+        ],
       ),
     );
   }
 }
 
-/// 对话气泡：用户靠右（金底），AI 靠左（白底）；图片消息内嵌受控图片。
+/// 对话消息：用户靠右（浅金底，无描边），AI 靠左（纸面正文，不套气泡边框）；
+/// 图片消息内嵌受控图片。
 class ChatBubble extends StatelessWidget {
   const ChatBubble({
     super.key,
@@ -58,75 +47,57 @@ class ChatBubble extends StatelessWidget {
   Widget build(BuildContext context) {
     final alignRight = message.isUser || message.isImage;
     final imgUrl = extraImgUrl ?? message.imgUrl;
+
+    if (message.isImage && imgUrl?.isNotEmpty == true) {
+      return Align(
+        alignment: Alignment.centerRight,
+        child: Container(
+          margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+          constraints: const BoxConstraints(maxWidth: 320, maxHeight: 240),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(AppRadius.button),
+            child: AuthedImage(
+              url: imgUrl!,
+              token: jwt,
+              sealedToken: sealedToken,
+              fit: BoxFit.contain,
+            ),
+          ),
+        ),
+      );
+    }
+
+    if (!alignRight) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: AppSpacing.smPlus),
+        child: SelectableText(
+          message.content ?? '',
+          style: AppFonts.serif(
+            16,
+            color: AppColors.textPrimary,
+            height: 1.7,
+          ),
+        ),
+      );
+    }
+
     return Align(
-      alignment: alignRight ? Alignment.centerRight : Alignment.centerLeft,
+      alignment: Alignment.centerRight,
       child: Container(
         margin: const EdgeInsets.only(bottom: AppSpacing.sm),
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
+          horizontal: AppSpacing.smPlus,
           vertical: AppSpacing.sm,
         ),
         constraints: const BoxConstraints(maxWidth: 480),
         decoration: BoxDecoration(
+          color: AppColors.primarySoft,
           borderRadius: BorderRadius.circular(AppRadius.card),
-          color: alignRight ? AppColors.primarySoft : AppColors.elevated,
-          border: Border.all(
-            color: alignRight ? AppColors.primaryMedium : AppColors.border,
-          ),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (message.isImage && imgUrl?.isNotEmpty == true)
-              ClipRRect(
-                borderRadius: BorderRadius.circular(AppRadius.button),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    maxWidth: 320,
-                    maxHeight: 240,
-                  ),
-                  child: AuthedImage(
-                    url: imgUrl!,
-                    token: jwt,
-                    sealedToken: sealedToken,
-                    fit: BoxFit.contain,
-                  ),
-                ),
-              )
-            else if (message.content?.isNotEmpty == true)
-              SelectableText(
-                message.content!,
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-          ],
+        child: SelectableText(
+          message.content ?? '',
+          style: Theme.of(context).textTheme.bodyMedium,
         ),
-      ),
-    );
-  }
-}
-
-/// 小标签（类型 / 状态 / 情绪 / 召回提示共用）。
-class MiniBadge extends StatelessWidget {
-  const MiniBadge({super.key, required this.text, required this.color});
-
-  final String text;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
-        vertical: 2,
-      ),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(AppRadius.code),
-        color: color.withValues(alpha: 0.12),
-        border: Border.all(color: color.withValues(alpha: 0.3)),
-      ),
-      child: Text(
-        text,
-        style: TextStyle(fontSize: 11, color: color, height: 1.4),
       ),
     );
   }

@@ -8,7 +8,7 @@ import '../../state/auth_state.dart';
 import '../widgets/uiverse/uiverse_widgets.dart';
 import 'register_page.dart';
 
-/// 登录页 —— frontend 编辑部范式：衬线大标题 + 细分隔线 + 下划线输入 + 浅金主按钮。
+/// 登录页 —— 纸页编辑感：品牌抬头 + 常驻标签输入 + 浅金主按钮 + 下划线文字入口。
 /// 失败只提示（业务 401 = 用户名或密码错误），不跳转。
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -50,72 +50,102 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 380),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    '登录',
-                    textAlign: TextAlign.center,
-                    style: AppFonts.serif(52, color: AppColors.textPrimary, letterSpacing: -1),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    AppConfig.appName,
-                    textAlign: TextAlign.center,
-                    style: AppFonts.mono(size: 12, color: AppColors.textMuted, letterSpacing: 4),
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  Center(
-                    child: Container(width: 40, height: 1, color: AppColors.primary),
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  UiverseFloatingField(
-                    controller: _username,
-                    label: '用户名',
-                    validator: (v) => (v == null || v.trim().isEmpty) ? '请输入用户名' : null,
-                    textInputAction: TextInputAction.next,
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  UiverseFloatingField(
-                    controller: _password,
-                    label: '密码',
-                    obscureText: true,
-                    validator: (v) => (v == null || v.isEmpty) ? '请输入密码' : null,
-                    textInputAction: TextInputAction.done,
-                    onFieldSubmitted: (_) => _submit(),
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  ElevatedButton(
-                    onPressed: _busy ? null : _submit,
-                    child: _busy
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: AppColors.onPrimaryButton,
-                            ),
-                          )
-                        : const Text('登录'),
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  Center(
-                    child: TextButton(
-                      onPressed: () => Navigator.of(context).push(
-                        MaterialPageRoute(builder: (_) => const RegisterPage()),
-                      ),
-                      child: const Text('注册账号'),
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.lg,
+              vertical: AppSpacing.xl,
+            ),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 400),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // 品牌抬头：一行等宽小字 + 细线，下面是衬线大标题
+                    Row(
+                      children: [
+                        Container(
+                          width: 6,
+                          height: 6,
+                          decoration: const BoxDecoration(
+                            color: AppColors.primary,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Text(
+                          AppConfig.appName,
+                          style: AppFonts.mono(
+                            size: 11,
+                            color: AppColors.textMuted,
+                            letterSpacing: 3,
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.smPlus),
+                        const Expanded(
+                          child: Divider(color: AppColors.borderSubtle, height: 1),
+                        ),
+                      ],
                     ),
-                  ),
-                ],
+                    const SizedBox(height: AppSpacing.lg),
+                    Text(
+                      '登录',
+                      style: AppFonts.serif(40, color: AppColors.textPrimary, height: 1.15),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    const Text(
+                      '回到你的拾光与念生。',
+                      style: TextStyle(
+                        fontSize: 14,
+                        height: 1.6,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xl),
+                    UiverseFloatingField(
+                      controller: _username,
+                      label: '用户名',
+                      validator: (v) => (v == null || v.trim().isEmpty) ? '请输入用户名' : null,
+                      textInputAction: TextInputAction.next,
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    UiverseFloatingField(
+                      controller: _password,
+                      label: '密码',
+                      obscureText: true,
+                      validator: (v) => (v == null || v.isEmpty) ? '请输入密码' : null,
+                      textInputAction: TextInputAction.done,
+                      onFieldSubmitted: (_) => _submit(),
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
+                    ElevatedButton(
+                      onPressed: _busy ? null : _submit,
+                      child: _busy
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: AppColors.onPrimaryButton,
+                              ),
+                            )
+                          : const Text('登录'),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    Center(
+                      child: UiverseCtaButton(
+                        label: '注册账号',
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute(builder: (_) => const RegisterPage()),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

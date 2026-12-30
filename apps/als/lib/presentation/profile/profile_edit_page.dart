@@ -122,98 +122,88 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
           child: ListView(
             padding: const EdgeInsets.all(AppSpacing.md),
             children: [
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(AppSpacing.lg),
-                  child: Column(
-                    children: [
-                      CircleAvatar(
-                        radius: 44,
-                        backgroundColor: AppColors.navActiveBg,
-                        backgroundImage:
-                            _avatar.isEmpty ? null : NetworkImage(_avatar),
-                        child: _avatar.isEmpty
-                            ? Text(
-                                initial,
-                                style: const TextStyle(
-                                  color: AppColors.primaryStrong,
-                                  fontSize: 30,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              )
-                            : null,
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          OutlinedButton.icon(
-                            onPressed: _uploading ? null : _pickAvatar,
-                            icon: _uploading
-                                ? const SizedBox(
-                                    width: 14,
-                                    height: 14,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                    ),
-                                  )
-                                : const Icon(Icons.photo_camera_outlined, size: 18),
-                            label: Text(_uploading ? '上传中…' : '更换头像'),
-                          ),
-                          if (_avatar.isNotEmpty) ...[
-                            const SizedBox(width: AppSpacing.sm),
-                            TextButton(
-                              onPressed: _uploading ? null : _removeAvatar,
-                              child: const Text(
-                                '移除',
-                                style: TextStyle(color: AppColors.error),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+                child: Column(
+                  children: [
+                    CircleAvatar(
+                      radius: 40,
+                      backgroundColor: AppColors.navActiveBg,
+                      backgroundImage:
+                          _avatar.isEmpty ? null : NetworkImage(_avatar),
+                      child: _avatar.isEmpty
+                          ? Text(
+                              initial,
+                              style: const TextStyle(
+                                color: AppColors.primaryStrong,
+                                fontSize: 28,
+                                fontWeight: FontWeight.w600,
                               ),
+                            )
+                          : null,
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        OutlinedButton.icon(
+                          onPressed: _uploading ? null : _pickAvatar,
+                          icon: _uploading
+                              ? const SizedBox(
+                                  width: 14,
+                                  height: 14,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : const Icon(Icons.photo_camera_outlined, size: 18),
+                          label: Text(_uploading ? '上传中…' : '更换头像'),
+                        ),
+                        if (_avatar.isNotEmpty) ...[
+                          const SizedBox(width: AppSpacing.sm),
+                          TextButton(
+                            onPressed: _uploading ? null : _removeAvatar,
+                            style: TextButton.styleFrom(
+                              foregroundColor: AppColors.error,
                             ),
-                          ],
+                            child: const Text('移除'),
+                          ),
                         ],
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                      Text(
-                        '@${auth.profile?.username ?? auth.username}',
-                        style: Theme.of(context).textTheme.labelSmall,
-                      ),
-                    ],
-                  ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(
+                      '@${auth.profile?.username ?? auth.username}',
+                      style: Theme.of(context).textTheme.labelSmall,
+                    ),
+                  ],
                 ),
+              ),
+              const Divider(color: AppColors.borderSubtle),
+              const SizedBox(height: AppSpacing.lg),
+              TextField(
+                controller: _nickname,
+                maxLength: 50,
+                decoration: const InputDecoration(
+                  labelText: '昵称',
+                  counterText: '',
+                ),
+                onChanged: (_) => setState(() {}),
               ),
               const SizedBox(height: AppSpacing.md),
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(AppSpacing.lg),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      TextField(
-                        controller: _nickname,
-                        maxLength: 50,
-                        decoration: const InputDecoration(
-                          labelText: '昵称',
-                          counterText: '',
-                        ),
-                        onChanged: (_) => setState(() {}),
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                      TextField(
-                        controller: _email,
-                        keyboardType: TextInputType.emailAddress,
-                        decoration: const InputDecoration(
-                          labelText: '邮箱',
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.lg),
-                      ElevatedButton(
-                        onPressed: _saving ? null : _save,
-                        child: Text(_saving ? '保存中…' : '保存'),
-                      ),
-                    ],
-                  ),
+              TextField(
+                controller: _email,
+                keyboardType: TextInputType.emailAddress,
+                decoration: const InputDecoration(
+                  labelText: '邮箱',
                 ),
               ),
+              const SizedBox(height: AppSpacing.lg),
+              ElevatedButton(
+                onPressed: _saving ? null : _save,
+                child: Text(_saving ? '保存中…' : '保存'),
+              ),
+              const SizedBox(height: AppSpacing.xl),
             ],
           ),
         ),

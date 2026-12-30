@@ -271,11 +271,14 @@ class _ShiguangHomePageState extends State<ShiguangHomePage> {
                           message: '这一段没有留下记录。',
                           icon: Icons.nights_stay_outlined,
                         )
-                      : ListView.separated(
-                          padding: const EdgeInsets.all(AppSpacing.md),
+                      : ListView.builder(
+                          padding: const EdgeInsets.fromLTRB(
+                            AppSpacing.md,
+                            AppSpacing.sm,
+                            AppSpacing.md,
+                            AppSpacing.lg,
+                          ),
                           itemCount: matched.length,
-                          separatorBuilder: (_, _) =>
-                              const SizedBox(height: AppSpacing.sm),
                           itemBuilder: (context, index) => MemoryCard(
                             item: matched[index],
                             token: token,
@@ -376,13 +379,10 @@ class _ShiguangHomePageState extends State<ShiguangHomePage> {
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
               sliver: SliverList.builder(
                 itemCount: g.memories.length,
-                itemBuilder: (context, i) => Padding(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                  child: MemoryCard(
-                    item: g.memories[i],
-                    token: token,
-                    onTap: () => _openDetail(g.memories[i]),
-                  ),
+                itemBuilder: (context, i) => MemoryCard(
+                  item: g.memories[i],
+                  token: token,
+                  onTap: () => _openDetail(g.memories[i]),
                 ),
               ),
             ),
@@ -410,28 +410,32 @@ class _HomeSkeleton extends StatelessWidget {
         AppSpacing.xxxl,
       ),
       children: [
-        Container(
-          height: 150,
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(AppRadius.card),
-            border: Border.all(color: AppColors.border),
-          ),
-        ),
+        // 今日历占位：纯排版骨架，不画卡片
+        const _SkeletonBar(width: 56, height: 10),
+        const SizedBox(height: AppSpacing.sm),
+        const _SkeletonBar(width: 148, height: 10),
+        const SizedBox(height: AppSpacing.sm),
+        const _SkeletonBar(width: 112, height: 24),
+        const SizedBox(height: AppSpacing.sm),
+        const _SkeletonBar(width: double.infinity, height: 12),
+        const SizedBox(height: AppSpacing.xs),
+        const _SkeletonBar(width: 220, height: 12),
+        const SizedBox(height: AppSpacing.lg),
+        const _SkeletonBar(width: 64, height: 10),
+        const SizedBox(height: AppSpacing.sm),
+        const _SkeletonBar(width: double.infinity, height: 16),
+        const SizedBox(height: AppSpacing.xs),
+        const _SkeletonBar(width: 240, height: 16),
         const SizedBox(height: AppSpacing.lg),
         Container(
-          height: 92,
+          height: 52,
           decoration: BoxDecoration(
             color: AppColors.surface,
-            borderRadius: BorderRadius.circular(AppRadius.card),
-            border: Border.all(color: AppColors.border),
+            borderRadius: BorderRadius.circular(AppRadius.input),
           ),
         ),
         const SizedBox(height: AppSpacing.xl),
-        for (var i = 0; i < 4; i++) ...[
-          const _SkeletonCard(),
-          const SizedBox(height: AppSpacing.sm),
-        ],
+        for (var i = 0; i < 4; i++) const _SkeletonCard(),
       ],
     );
   }
@@ -443,12 +447,9 @@ class _SkeletonCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 86,
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: AppColors.elevated,
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: AppColors.border),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.smPlus),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: AppColors.borderSubtle)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -458,14 +459,15 @@ class _SkeletonCard extends StatelessWidget {
             height: 56,
             decoration: BoxDecoration(
               color: AppColors.surface,
-              borderRadius: BorderRadius.circular(AppRadius.button),
+              borderRadius: BorderRadius.circular(AppRadius.tag),
             ),
           ),
-          const SizedBox(width: AppSpacing.md),
+          const SizedBox(width: AppSpacing.smPlus),
           const Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                SizedBox(height: 2),
                 _SkeletonBar(width: 160, height: 14),
                 SizedBox(height: AppSpacing.sm),
                 _SkeletonBar(width: double.infinity, height: 10),
@@ -530,8 +532,8 @@ class _MonthHeader extends StatelessWidget {
       child: Row(
         children: [
           Container(
-            width: 6,
-            height: 6,
+            width: 8,
+            height: 8,
             decoration: const BoxDecoration(
               color: AppColors.primary,
               shape: BoxShape.circle,
@@ -610,110 +612,98 @@ class _FragmentComposerState extends State<FragmentComposer> {
     return Container(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.md,
-        AppSpacing.sm,
-        AppSpacing.sm,
-        AppSpacing.sm,
+        AppSpacing.xs,
+        AppSpacing.xs,
+        AppSpacing.xs,
       ),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(AppRadius.card),
+        borderRadius: BorderRadius.circular(AppRadius.input),
         color: AppColors.elevated,
         border: Border.all(
           color: _focus.hasFocus ? AppColors.primary : AppColors.border,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primary
-                .withValues(alpha: _focus.hasFocus ? 0.12 : 0.04),
-            blurRadius: _focus.hasFocus ? 16 : 8,
-            offset: const Offset(0, 4),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Expanded(
+            child: CallbackShortcuts(
+              bindings: {
+                // Enter 发送（Shift+Enter 换行交给默认行为）
+                const SingleActivator(LogicalKeyboardKey.enter): _send,
+              },
+              child: TextField(
+                controller: _controller,
+                focusNode: _focus,
+                minLines: 1,
+                maxLines: 5,
+                textInputAction: TextInputAction.newline,
+                style: const TextStyle(
+                  fontSize: 15,
+                  height: 1.4,
+                  color: AppColors.textPrimary,
+                ),
+                cursorColor: AppColors.primary,
+                decoration: const InputDecoration(
+                  isDense: true,
+                  hintText: '记一笔…',
+                  hintMaxLines: 1,
+                  hintStyle: TextStyle(fontSize: 15, color: AppColors.textMuted),
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  filled: false,
+                  constraints: BoxConstraints(minHeight: 44),
+                  contentPadding: EdgeInsets.symmetric(vertical: 12),
+                ),
+                onChanged: (_) => setState(() {}),
+              ),
+            ),
+          ),
+          const SizedBox(width: AppSpacing.xs),
+          // 照片记忆：选一张，交给拾光，然后聊一聊
+          IconButton(
+            tooltip: '照片记忆',
+            style: IconButton.styleFrom(
+              backgroundColor: Colors.transparent,
+              foregroundColor: AppColors.textSecondary,
+              minimumSize: const Size(44, 44),
+            ),
+            onPressed: widget.onPhoto,
+            icon: const Icon(Icons.add_a_photo_outlined, size: 18),
+          ),
+          const SizedBox(width: AppSpacing.xs),
+          // 公开开关已移除：对话未凝聚时没有正文，公开会投影出空文章；
+          // 需要公开时走详情页的「凝聚并发布」或隐私菜单（带二次确认）。
+          IconButton(
+            tooltip: '开启对话',
+            style: IconButton.styleFrom(
+              backgroundColor:
+                  canSend ? AppColors.primaryButton : Colors.transparent,
+              foregroundColor: AppColors.onPrimaryButton,
+              disabledBackgroundColor: Colors.transparent,
+              disabledForegroundColor: AppColors.textMuted,
+              fixedSize: const Size(44, 44),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadius.button),
+                side: BorderSide(
+                  color: canSend ? AppColors.primaryButtonBorder : AppColors.border,
+                ),
+              ),
+            ),
+            onPressed: canSend ? _send : null,
+            icon: _sending
+                ? const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: AppColors.onPrimaryButton,
+                    ),
+                  )
+                : const Icon(Icons.send_outlined, size: 18),
           ),
         ],
-      ),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          // 窄屏（分屏 / 小窗）把操作按钮换行，避免 RenderFlex 溢出
-          final compact = constraints.maxWidth < 340;
-
-          final field = CallbackShortcuts(
-            bindings: {
-              // Enter 发送（Shift+Enter 换行交给默认行为）
-              const SingleActivator(LogicalKeyboardKey.enter): _send,
-            },
-            child: TextField(
-              controller: _controller,
-              focusNode: _focus,
-              minLines: 1,
-              maxLines: 5,
-              textInputAction: TextInputAction.newline,
-              decoration: const InputDecoration(
-                hintText: '记一笔…',
-                border: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                filled: false,
-                contentPadding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
-              ),
-              onChanged: (_) => setState(() {}),
-            ),
-          );
-
-          final actions = Wrap(
-            spacing: AppSpacing.xs,
-            runSpacing: AppSpacing.xs,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              // 照片记忆：选一张，交给拾光，然后聊一聊
-              IconButton(
-                tooltip: '照片记忆',
-                style: IconButton.styleFrom(
-                  backgroundColor: AppColors.surface,
-                  minimumSize: const Size(38, 38),
-                ),
-                onPressed: widget.onPhoto,
-                icon: const Icon(Icons.add_a_photo_outlined, size: 19),
-              ),
-              // 公开开关已移除：对话未凝聚时没有正文，公开会投影出空文章；
-              // 需要公开时走详情页的「凝聚并发布」或隐私菜单（带二次确认）。
-              IconButton(
-                tooltip: '开启对话',
-                style: IconButton.styleFrom(
-                  backgroundColor:
-                      canSend ? AppColors.primaryButton : AppColors.surface,
-                  foregroundColor: AppColors.onPrimaryButton,
-                  disabledBackgroundColor: AppColors.surface,
-                  disabledForegroundColor: AppColors.textMuted,
-                  minimumSize: const Size(38, 38),
-                ),
-                onPressed: canSend ? _send : null,
-                icon: _sending
-                    ? const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(Icons.send_outlined, size: 19),
-              ),
-            ],
-          );
-
-          if (compact) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                field,
-                Align(alignment: Alignment.centerRight, child: actions),
-              ],
-            );
-          }
-          return Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Expanded(child: field),
-              const SizedBox(width: AppSpacing.xs),
-              actions,
-            ],
-          );
-        },
       ),
     );
   }

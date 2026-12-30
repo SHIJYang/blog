@@ -26,6 +26,7 @@ class NianshengBoardPage extends StatefulWidget {
 
 class _NianshengBoardPageState extends State<NianshengBoardPage> {
   late final NianshengState _state;
+  String? _mobileState;
 
   @override
   void initState() {
@@ -66,7 +67,7 @@ class _NianshengBoardPageState extends State<NianshengBoardPage> {
             actions: [
               IconButton(
                 tooltip: '关系图谱',
-                icon: const Icon(Icons.hub_outlined),
+                icon: const Icon(Icons.hub_outlined, size: 22),
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute(
                     builder: (_) => IdeaGraphPage(state: _state),
@@ -75,7 +76,7 @@ class _NianshengBoardPageState extends State<NianshengBoardPage> {
               ),
               IconButton(
                 tooltip: '刷新',
-                icon: const Icon(Icons.refresh),
+                icon: const Icon(Icons.refresh, size: 22),
                 onPressed: () => _state.load(),
               ),
               const SizedBox(width: AppSpacing.sm),
@@ -83,9 +84,7 @@ class _NianshengBoardPageState extends State<NianshengBoardPage> {
           ),
           floatingActionButton: FloatingActionButton.extended(
             onPressed: _create,
-            backgroundColor: AppColors.primaryButton,
-            foregroundColor: AppColors.onPrimaryButton,
-            icon: const Icon(Icons.add),
+            icon: const Icon(Icons.add, size: 20),
             label: const Text('种一个想法'),
           ),
           body: _buildBody(wide),
@@ -109,7 +108,7 @@ class _NianshengBoardPageState extends State<NianshengBoardPage> {
     }
 
     if (wide) {
-      // 桌面：横向六列
+      // 桌面：横向六列，列本身不套边框容器
       return SingleChildScrollView(
         child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
@@ -127,17 +126,140 @@ class _NianshengBoardPageState extends State<NianshengBoardPage> {
         ),
       );
     }
-    // 移动：纵向分列
-    return ListView(
-      padding: const EdgeInsets.all(AppSpacing.md),
+    // 移动：阶段分段切换 + 单列列表
+    final columns = _state.columns;
+    final selectedCode = columns.any((c) => c.code == _mobileState)
+        ? _mobileState!
+        : columns.first.code;
+    final selected = columns.firstWhere((c) => c.code == selectedCode);
+    return Column(
       children: [
-        for (final column in _state.columns)
-          Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-            child: _BoardColumn(column: column, state: _state, onTapIdea: _openDetail),
+        Container(
+          decoration: const BoxDecoration(
+            border: Border(bottom: BorderSide(color: AppColors.borderSubtle)),
           ),
-        const SizedBox(height: AppSpacing.xxxl),
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+            child: Row(
+              children: [
+                for (final column in columns)
+                  _StateTab(
+                    column: column,
+                    selected: column.code == selectedCode,
+                    onTap: () => setState(() => _mobileState = column.code),
+                  ),
+              ],
+            ),
+          ),
+        ),
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.md,
+              AppSpacing.md,
+              96,
+            ),
+            children: [
+              if (selected.ideas.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.xxl),
+                  child: Center(
+                    child: Text(
+                      '这个阶段还没有想法。',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ),
+                )
+              else
+                for (final idea in selected.ideas)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                    child: IdeaCard(
+                      idea: idea,
+                      onTap: () => _openDetail(idea),
+                    ),
+                  ),
+            ],
+          ),
+        ),
       ],
+    );
+  }
+}
+
+/// 移动端阶段分段按钮：选中项下方细金线。
+class _StateTab extends StatelessWidget {
+  const _StateTab({
+    required this.column,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final IdeaColumn column;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: '${column.name}，${column.count} 个想法',
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 44),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.smPlus,
+              vertical: AppSpacing.sm,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 8,
+                      height: 8,
+                      decoration: BoxDecoration(
+                        color: stateColorOf(column.code),
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.xs),
+                    Text(
+                      column.name,
+                      style: TextStyle(
+                        fontSize: 14,
+                        height: 1.4,
+                        fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                        color: selected ? AppColors.textPrimary : AppColors.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      '${column.count}',
+                      style: Theme.of(context).textTheme.labelSmall,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Container(
+                  height: 2,
+                  width: 24,
+                  color: selected ? AppColors.primary : Colors.transparent,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -152,6 +274,7 @@ class _BoardColumn extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = stateColorOf(column.code);
+    final wide = MediaQuery.sizeOf(context).width >= 900;
     return DragTarget<Idea>(
       // 只接受状态机允许迁入的想法（红线：客户端不写死迁移边）
       onWillAcceptWithDetails: (details) => details.data.allowedTargets.contains(column.code),
@@ -159,20 +282,22 @@ class _BoardColumn extends StatelessWidget {
       builder: (context, candidates, rejected) {
         final highlighted = candidates.isNotEmpty;
         return Container(
-          width: 300,
+          width: wide ? 300 : double.infinity,
           padding: const EdgeInsets.all(AppSpacing.sm),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppRadius.card),
-            color: highlighted ? AppColors.navActiveBg : AppColors.elevated,
-            border: Border.all(
-              color: highlighted ? AppColors.borderHover : AppColors.border,
-            ),
-          ),
+          decoration: highlighted
+              ? BoxDecoration(
+                  borderRadius: BorderRadius.circular(AppRadius.card),
+                  color: AppColors.navActiveBg,
+                )
+              : null,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.xs),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.xs,
+                  vertical: AppSpacing.xs,
+                ),
                 child: Row(
                   children: [
                     Container(
@@ -181,23 +306,24 @@ class _BoardColumn extends StatelessWidget {
                       decoration: BoxDecoration(color: color, shape: BoxShape.circle),
                     ),
                     const SizedBox(width: AppSpacing.sm),
-                    Text(column.name, style: Theme.of(context).textTheme.titleSmall),
+                    Text(
+                      column.name,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        height: 1.4,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
                     const Spacer(),
                     Text('${column.count}', style: Theme.of(context).textTheme.labelSmall),
                   ],
                 ),
               ),
-              const SizedBox(height: AppSpacing.sm),
+              const Divider(color: AppColors.borderSubtle, height: 1),
+              if (column.ideas.isNotEmpty) const SizedBox(height: AppSpacing.sm),
               if (column.ideas.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
-                  child: Center(
-                    child: Text(
-                      column.isTerminal ? '终点站' : '空空如也',
-                      style: Theme.of(context).textTheme.labelSmall,
-                    ),
-                  ),
-                )
+                const SizedBox.shrink()
               else
                 for (final idea in column.ideas)
                   Padding(

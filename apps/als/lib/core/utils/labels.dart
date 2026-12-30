@@ -56,22 +56,22 @@ IconData kindIcon(int kind) => switch (kind) {
 Color emotionColor(String emotion) {
   // 浅色纸金语境下的情绪色（保证 3:1 以上对比度）
   const map = <String, Color>{
-    '开心': Color(0xFFD97706), // 琥珀
-    '松弛': Color(0xFF16A34A), // 草绿
-    '治愈': Color(0xFF0D9488), // 青碧
-    '充实': Color(0xFFB8860B), // 品牌金
-    '平淡': Color(0xFFA29D92), // 暖灰
-    '疲惫': Color(0xFF6B675F), // 深灰
-    '想念': Color(0xFFBE5A7B), // 豆沙红
+    '开心': Color(0xFF9A5B08), // 琥珀
+    '松弛': Color(0xFF2F7D45), // 草绿
+    '治愈': Color(0xFF0F6F66), // 青碧
+    '充实': Color(0xFF8A6109), // 品牌金
+    '平淡': Color(0xFF706A5E), // 暖灰
+    '疲惫': Color(0xFF5F5A50), // 深灰
+    '想念': Color(0xFFA23E60), // 豆沙红
   };
   if (map.containsKey(emotion)) return map[emotion]!;
-  // 兜底：稳定散列到一组柔和色
+  // 兜底：稳定散列到一组 AA 对比度颜色
   const fallback = [
-    Color(0xFFB8860B),
-    Color(0xFF0D9488),
-    Color(0xFFBE5A7B),
-    Color(0xFF16A34A),
-    Color(0xFFD97706),
+    Color(0xFF8A6109),
+    Color(0xFF0F6F66),
+    Color(0xFFA23E60),
+    Color(0xFF2F7D45),
+    Color(0xFF9A5B08),
   ];
   return fallback[emotion.hashCode.abs() % fallback.length];
 }

@@ -156,10 +156,6 @@ class UiverseFloatingField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final border = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(16),
-      borderSide: const BorderSide(color: AppColors.border, width: 1.5),
-    );
     return TextFormField(
       controller: controller,
       validator: validator,
@@ -174,31 +170,8 @@ class UiverseFloatingField extends StatelessWidget {
       cursorColor: AppColors.primary,
       decoration: InputDecoration(
         labelText: label,
-        floatingLabelBehavior: FloatingLabelBehavior.auto,
+        floatingLabelBehavior: FloatingLabelBehavior.always,
         counterText: '',
-        filled: true,
-        fillColor: AppColors.elevated,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
-        labelStyle: const TextStyle(color: AppColors.textMuted, fontSize: 14),
-        floatingLabelStyle: const TextStyle(
-          color: AppColors.primaryStrong,
-          fontSize: 13,
-          fontWeight: FontWeight.w600,
-        ),
-        border: border,
-        enabledBorder: border,
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: AppColors.primary, width: 1.6),
-        ),
-        errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: AppColors.error, width: 1.4),
-        ),
-        focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: AppColors.error, width: 1.6),
-        ),
         errorStyle: const TextStyle(fontSize: 12, color: AppColors.error),
       ),
     );
@@ -209,7 +182,7 @@ class UiverseFloatingField extends StatelessWidget {
 // UiverseLogoutButton（vinodjangid07 / thin-duck-22）
 // ---------------------------------------------------------------------------
 
-class UiverseLogoutButton extends StatefulWidget {
+class UiverseLogoutButton extends StatelessWidget {
   const UiverseLogoutButton({
     super.key,
     required this.onPressed,
@@ -220,75 +193,129 @@ class UiverseLogoutButton extends StatefulWidget {
   final String label;
 
   @override
-  State<UiverseLogoutButton> createState() => _UiverseLogoutButtonState();
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      enabled: true,
+      label: label,
+      excludeSemantics: true,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onPressed,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 52),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: AppSpacing.smPlus,
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.logout_rounded, size: 18, color: AppColors.error),
+                  const SizedBox(width: AppSpacing.smPlus),
+                  Text(
+                    label,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      height: 1.4,
+                      fontWeight: FontWeight.w400,
+                      color: AppColors.error,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
-class _UiverseLogoutButtonState extends State<UiverseLogoutButton> {
-  bool _hovered = false;
-  bool _pressed = false;
+// ---------------------------------------------------------------------------
+// UiverseCtaButton（alexmaracinaru / empty-moose-12）
+// From Uiverse.io by alexmaracinaru - https://uiverse.io/alexmaracinaru/empty-moose-12
+// MIT License, Copyright (c) alexmaracinaru (Alex Maracinaru)
+// 无箭头版本：文字 + 按下/悬停时下划线从左展开。
+// ---------------------------------------------------------------------------
 
-  bool get _expanded => _hovered || _pressed;
+class UiverseCtaButton extends StatefulWidget {
+  const UiverseCtaButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.color = AppColors.primaryStrong,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+  final Color color;
+
+  @override
+  State<UiverseCtaButton> createState() => _UiverseCtaButtonState();
+}
+
+class _UiverseCtaButtonState extends State<UiverseCtaButton> {
+  bool _active = false;
 
   @override
   Widget build(BuildContext context) {
-    return MouseRegion(
-      onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() => _hovered = false),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTapDown: (_) => setState(() => _pressed = true),
-        onTapUp: (_) => setState(() => _pressed = false),
-        onTapCancel: () => setState(() => _pressed = false),
-        onTap: widget.onPressed,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 300),
-          curve: const Cubic(0.22, 1, 0.36, 1),
-          width: _expanded ? 132 : 46,
-          height: 46,
-          decoration: BoxDecoration(
-            color: _expanded ? AppColors.primaryDeep : AppColors.primaryStrong,
-            borderRadius: BorderRadius.circular(40),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x2E32260E),
-                blurRadius: 12,
-                offset: Offset(2, 2),
-              ),
-            ],
-          ),
-          clipBehavior: Clip.hardEdge,
-          child: Stack(
-            children: [
-              const Positioned(
-                left: 0,
-                top: 0,
-                width: 46,
-                height: 46,
-                child: Icon(Icons.logout_rounded, size: 18, color: Colors.white),
-              ),
-              Positioned(
-                left: 46,
-                top: 0,
-                bottom: 0,
-                width: 84,
-                child: Center(
-                  child: AnimatedOpacity(
-                    duration: const Duration(milliseconds: 220),
-                    opacity: _expanded ? 1 : 0,
-                    child: Text(
-                      widget.label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white,
-                      ),
+    final enabled = widget.onPressed != null;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final duration = reduceMotion ? Duration.zero : AppMotion.normal;
+    final style = TextStyle(
+      fontSize: 14,
+      fontWeight: FontWeight.w500,
+      letterSpacing: 1,
+      color: enabled ? widget.color : AppColors.textMuted,
+    );
+    final painter = TextPainter(
+      text: TextSpan(text: widget.label, style: style),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final lineWidth = painter.width;
+    return Semantics(
+      button: true,
+      enabled: enabled,
+      label: widget.label,
+      excludeSemantics: true,
+      child: MouseRegion(
+        cursor: enabled ? SystemMouseCursors.click : SystemMouseCursors.basic,
+        onEnter: (_) => setState(() => _active = true),
+        onExit: (_) => setState(() => _active = false),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapDown: enabled ? (_) => setState(() => _active = true) : null,
+          onTapUp: enabled ? (_) => setState(() => _active = false) : null,
+          onTapCancel: enabled ? () => setState(() => _active = false) : null,
+          onTap: widget.onPressed,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(widget.label, maxLines: 1, softWrap: false, style: style),
+                  const SizedBox(height: 4),
+                  AnimatedScale(
+                    scale: _active && enabled ? 1 : 0,
+                    alignment: Alignment.centerLeft,
+                    duration: duration,
+                    curve: Curves.easeOut,
+                    child: Container(
+                      height: 2,
+                      width: lineWidth,
+                      color: widget.color,
                     ),
                   ),
-                ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),

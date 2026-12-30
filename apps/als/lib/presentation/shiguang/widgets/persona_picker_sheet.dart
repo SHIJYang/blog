@@ -16,7 +16,7 @@ Future<AiPersonaState?> showPersonaPickerSheet(BuildContext context) {
     isScrollControlled: true,
     backgroundColor: AppColors.elevated,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.dialog)),
     ),
     builder: (_) => const _PersonaPickerSheet(),
   );
@@ -103,35 +103,47 @@ class _PersonaPickerSheetState extends State<_PersonaPickerSheet> {
                 Expanded(
                   child: Text(
                     '选择 AI 性格',
-                    style: Theme.of(context).textTheme.titleMedium,
+                    style: AppFonts.serif(
+                      20,
+                      weight: FontWeight.w600,
+                      color: AppColors.textPrimary,
+                      height: 1.3,
+                    ),
                   ),
                 ),
                 IconButton(
                   tooltip: '关闭',
-                  icon: const Icon(Icons.close, size: 20),
+                  icon: const Icon(Icons.close, size: 22),
                   onPressed: () => Navigator.pop(context),
                 ),
               ],
             ),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.sm),
             if (_loading)
               const Padding(
-                padding: EdgeInsets.symmetric(vertical: 32),
-                child: Center(child: CircularProgressIndicator()),
+                padding: EdgeInsets.symmetric(vertical: AppSpacing.xl),
+                child: Center(
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
               )
             else if (_error != null)
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: 20),
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
                 child: Column(
                   children: [
-                    Text(_error!, style: const TextStyle(color: AppColors.error)),
-                    const SizedBox(height: AppSpacing.sm),
-                    DawnButton(
-                      label: '重试',
-                      icon: Icons.refresh,
-                      variant: DawnButtonVariant.secondary,
-                      size: DawnButtonSize.sm,
+                    Text(
+                      _error!,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        height: 1.5,
+                        color: AppColors.error,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.smPlus),
+                    OutlinedButton.icon(
                       onPressed: _load,
+                      icon: const Icon(Icons.refresh, size: 18),
+                      label: const Text('重试'),
                     ),
                   ],
                 ),
@@ -144,7 +156,12 @@ class _PersonaPickerSheetState extends State<_PersonaPickerSheet> {
                 child: ListView.separated(
                   shrinkWrap: true,
                   itemCount: _state?.personas.length ?? 0,
-                  separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
+                  separatorBuilder: (_, _) => const Divider(
+                    height: 1,
+                    indent: AppSpacing.sm,
+                    endIndent: AppSpacing.sm,
+                    color: AppColors.borderSubtle,
+                  ),
                   itemBuilder: (context, index) {
                     final persona = _state!.personas[index];
                     final active = persona.code == _state?.activeCode;
@@ -180,94 +197,69 @@ class _PersonaOptionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(AppRadius.card),
-      onTap: saving ? null : onTap,
-      child: Container(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        decoration: BoxDecoration(
-          color: active
-              ? AppColors.navActiveBg
-              : AppColors.surface.withValues(alpha: 0.35),
-          borderRadius: BorderRadius.circular(AppRadius.card),
-          border: Border.all(
-            color: active ? AppColors.primary : AppColors.border,
+    return Semantics(
+      button: true,
+      selected: active,
+      label: persona.description.isEmpty
+          ? persona.name
+          : '${persona.name}，${persona.description}',
+      excludeSemantics: true,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppRadius.tag),
+        onTap: saving ? null : onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.sm,
+            vertical: AppSpacing.smPlus,
           ),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Flexible(
-                        child: Text(
-                          persona.name,
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.textPrimary,
-                          ),
-                        ),
-                      ),
-                      if (active) ...[
-                        const SizedBox(width: 8),
-                        const MiniTag(text: '当前', color: AppColors.primaryStrong),
-                      ],
-                    ],
-                  ),
-                  if (persona.description.isNotEmpty) ...[
-                    const SizedBox(height: 5),
+          decoration: BoxDecoration(
+            color: active ? AppColors.primarySoft : Colors.transparent,
+            borderRadius: BorderRadius.circular(AppRadius.tag),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
                     Text(
-                      persona.description,
+                      persona.name,
                       style: const TextStyle(
-                        fontSize: 12,
-                        height: 1.55,
-                        color: AppColors.textSecondary,
+                        fontSize: 15,
+                        height: 1.4,
+                        fontWeight: FontWeight.w500,
+                        color: AppColors.textPrimary,
                       ),
                     ),
+                    if (persona.description.isNotEmpty) ...[
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        persona.description,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          height: 1.55,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
-            ),
-            const SizedBox(width: 10),
-            if (saving)
-              const SizedBox(
-                width: 18,
-                height: 18,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              )
-            else if (active)
-              const Icon(Icons.check_circle, color: AppColors.primary, size: 20)
-            else
-              const Icon(Icons.circle_outlined, color: AppColors.border, size: 20),
-          ],
+              const SizedBox(width: AppSpacing.smPlus),
+              if (saving)
+                const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              else if (active)
+                const Icon(Icons.check_circle, color: AppColors.primary, size: 20)
+              else
+                const Icon(Icons.circle_outlined, color: AppColors.textMuted, size: 20),
+            ],
+          ),
         ),
-      ),
-    );
-  }
-}
-
-class MiniTag extends StatelessWidget {
-  const MiniTag({super.key, required this.text, required this.color});
-
-  final String text;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Text(
-        text,
-        style: TextStyle(fontSize: 10, color: color, fontWeight: FontWeight.w600),
       ),
     );
   }

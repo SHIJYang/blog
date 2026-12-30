@@ -32,7 +32,7 @@ class SedimentBadge extends StatelessWidget {
         vertical: 2,
       ),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(AppRadius.code),
+        borderRadius: BorderRadius.circular(AppRadius.tag),
         color: _color.withValues(alpha: 0.10),
         border: Border.all(color: _color.withValues(alpha: 0.28)),
       ),

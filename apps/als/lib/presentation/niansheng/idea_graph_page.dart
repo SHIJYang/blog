@@ -77,7 +77,7 @@ class _IdeaGraphPageState extends State<IdeaGraphPage> {
         actions: [
           IconButton(
             tooltip: '刷新',
-            icon: const Icon(Icons.refresh),
+            icon: const Icon(Icons.refresh, size: 22),
             onPressed: _load,
           ),
           const SizedBox(width: AppSpacing.sm),
@@ -93,7 +93,7 @@ class _IdeaGraphPageState extends State<IdeaGraphPage> {
     final graph = _graph;
     if (graph == null || graph.nodes.isEmpty) {
       return const EmptyState(
-        message: '还没有想法。\n先去种下一个，图谱才有第一个节点。',
+        message: '还没有想法。',
         icon: Icons.hub_outlined,
       );
     }
@@ -175,14 +175,14 @@ class _IdeaGraphPageState extends State<IdeaGraphPage> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Container(
-                          width: 7,
-                          height: 7,
+                          width: 8,
+                          height: 8,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: stateColorOf(code),
                           ),
                         ),
-                        const SizedBox(width: 3),
+                        const SizedBox(width: AppSpacing.xs),
                         Text(
                           _names[code] ?? code,
                           style: Theme.of(context).textTheme.labelSmall,
@@ -190,11 +190,6 @@ class _IdeaGraphPageState extends State<IdeaGraphPage> {
                       ],
                     ),
                 ],
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                '点圆点查看想法',
-                style: Theme.of(context).textTheme.labelSmall,
               ),
             ],
           ),

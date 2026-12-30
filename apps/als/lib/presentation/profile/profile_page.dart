@@ -13,6 +13,7 @@ import '../../state/pin_state.dart';
 import '../shiguang/emotions_page.dart';
 import '../shiguang/public_square_page.dart';
 import '../shiguang/widgets/persona_picker_sheet.dart';
+import '../widgets/app_ui.dart';
 import '../widgets/uiverse/uiverse_widgets.dart';
 import 'annual_report_page.dart';
 import 'profile_edit_page.dart';
@@ -85,203 +86,192 @@ class _ProfilePageState extends State<ProfilePage> {
           child: ListView(
             padding: const EdgeInsets.all(AppSpacing.md),
             children: [
-              // ---- 账号 ----
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(AppSpacing.lg),
-                  child: Row(
-                    children: [
-                      CircleAvatar(
-                        radius: 26,
-                        backgroundColor: AppColors.navActiveBg,
-                        backgroundImage: auth.avatarUrl.isEmpty
-                            ? null
-                            : NetworkImage(auth.avatarUrl),
-                        child: auth.avatarUrl.isEmpty
-                            ? Text(
-                                auth.profile?.initial ??
-                                    (auth.username.isNotEmpty
-                                        ? auth.username[0].toUpperCase()
-                                        : '?'),
-                                style: const TextStyle(
-                                  color: AppColors.primaryStrong,
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              )
-                            : null,
-                      ),
-                      const SizedBox(width: AppSpacing.md),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              auth.displayName.isEmpty ? '（未登录）' : auth.displayName,
-                              style: Theme.of(context).textTheme.titleMedium,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              auth.username.isEmpty ? '' : '@${auth.username}',
-                              style: Theme.of(context).textTheme.labelSmall,
-                            ),
-                            Text(
-                              '角色：${_roleLabel(auth.profile?.role ?? auth.role)}'
-                              '${(auth.profile?.email.isNotEmpty ?? false) ? ' · ${auth.profile!.email}' : ''}',
-                              style: Theme.of(context).textTheme.labelSmall,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-
-              // ---- 账号管理 ----
-              const SizedBox(height: AppSpacing.md),
-              _SectionTitle('账号'),
-              Card(
-                child: Column(
+              // ---- 账号（纸面抬头，不套卡片） ----
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                child: Row(
                   children: [
-                    ListTile(
-                      leading: const Icon(Icons.badge_outlined, size: 20),
-                      title: const Text('编辑资料'),
-                      trailing: const Icon(Icons.chevron_right, size: 18),
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => const ProfileEditPage(),
-                        ),
-                      ),
-                    ),
-                    ListTile(
-                      leading: const Icon(Icons.password_outlined, size: 20),
-                      title: const Text('修改密码'),
-                      trailing: const Icon(Icons.chevron_right, size: 18),
-                      onTap: () => _changePasswordDialog(),
-                    ),
-                    ListTile(
-                      leading: const Icon(Icons.schedule_outlined, size: 20),
-                      title: const Text('登录信息'),
-                      subtitle: Text(
-                        '上次登录：${_formatTime(auth.profile?.lastLoginTime)}'
-                        '\n注册于：${_formatTime(auth.profile?.createTime)}',
-                        style: const TextStyle(fontSize: 12),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: AppSpacing.md),
-
-              // ---- AI 性格 ----
-              _SectionTitle('AI 性格'),
-              Card(
-                child: ListTile(
-                  leading: const Icon(Icons.auto_awesome_outlined, size: 20),
-                  title: const Text('拾光性格'),
-                  subtitle: Text(
-                    _personaSubtitle,
-                    style: const TextStyle(fontSize: 12),
-                  ),
-                  trailing: _personaLoading
-                      ? const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.chevron_right, size: 18),
-                  onTap: _pickPersona,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.md),
-
-              // ---- 封存 PIN ----
-              _SectionTitle('封存 PIN'),
-              Card(
-                child: Column(
-                  children: [
-                    ListTile(
-                      leading: const Icon(Icons.lock_outline, size: 20),
-                      title: Text(pin.status?.hasPin == true ? '已设置' : '未设置'),
-                      trailing: pin.status?.hasPin == true
+                    CircleAvatar(
+                      radius: 26,
+                      backgroundColor: AppColors.navActiveBg,
+                      backgroundImage: auth.avatarUrl.isEmpty
+                          ? null
+                          : NetworkImage(auth.avatarUrl),
+                      child: auth.avatarUrl.isEmpty
                           ? Text(
-                              pin.status!.unlocked ? '已解锁' : '已锁定',
-                              style: Theme.of(context).textTheme.labelSmall,
+                              auth.profile?.initial ??
+                                  (auth.username.isNotEmpty
+                                      ? auth.username[0].toUpperCase()
+                                      : '?'),
+                              style: const TextStyle(
+                                color: AppColors.primaryStrong,
+                                fontSize: 20,
+                                fontWeight: FontWeight.w600,
+                              ),
                             )
                           : null,
                     ),
-                    ListTile(
-                      leading: const Icon(Icons.key_outlined, size: 20),
-                      title: Text(
-                        pin.status?.hasPin == true ? '修改 PIN' : '设置 PIN',
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            auth.displayName.isEmpty ? '（未登录）' : auth.displayName,
+                            style: AppFonts.serif(
+                              22,
+                              weight: FontWeight.w600,
+                              color: AppColors.textPrimary,
+                              height: 1.3,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(
+                            auth.username.isEmpty ? '' : '@${auth.username}',
+                            style: Theme.of(context).textTheme.labelSmall,
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            '角色：${_roleLabel(auth.profile?.role ?? auth.role)}'
+                            '${(auth.profile?.email.isNotEmpty ?? false) ? ' · ${auth.profile!.email}' : ''}',
+                            style: Theme.of(context).textTheme.labelSmall,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
                       ),
-                      onTap: () => _setPinDialog(),
                     ),
-                    if (pin.status?.hasPin == true)
-                      ListTile(
-                        leading: const Icon(
-                          Icons.lock_reset_outlined,
-                          size: 20,
-                        ),
-                        title: const Text('立即上锁'),
-                        onTap: () async {
-                          await context.read<PinState>().lock();
-                          if (context.mounted) showAppMessage(context, '已上锁');
-                        },
-                      ),
                   ],
                 ),
               ),
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: AppSpacing.lg),
+
+              // ---- 账号管理 ----
+              _SectionTitle('账号'),
+              AppListGroup(
+                children: [
+                  AppListRow(
+                    leading: Icons.badge_outlined,
+                    title: '编辑资料',
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const ProfileEditPage(),
+                      ),
+                    ),
+                  ),
+                  AppListRow(
+                    leading: Icons.password_outlined,
+                    title: '修改密码',
+                    onTap: () => _changePasswordDialog(),
+                  ),
+                  AppListRow(
+                    leading: Icons.schedule_outlined,
+                    title: '登录信息',
+                    subtitle:
+                        '上次登录：${_formatTime(auth.profile?.lastLoginTime)}'
+                        '\n注册于：${_formatTime(auth.profile?.createTime)}',
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.lg),
+
+              // ---- AI 性格 ----
+              _SectionTitle('AI 性格'),
+              AppListGroup(
+                children: [
+                  AppListRow(
+                    leading: Icons.auto_awesome_outlined,
+                    title: '拾光性格',
+                    subtitle: _personaSubtitle,
+                    trailing: _personaLoading
+                        ? const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : null,
+                    onTap: _pickPersona,
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.lg),
+
+              // ---- 封存 PIN ----
+              _SectionTitle('封存 PIN'),
+              AppListGroup(
+                children: [
+                  AppListRow(
+                    leading: Icons.lock_outline,
+                    title: pin.status?.hasPin == true ? '已设置' : '未设置',
+                    trailing: pin.status?.hasPin == true
+                        ? Text(
+                            pin.status!.unlocked ? '已解锁' : '已锁定',
+                            style: Theme.of(context).textTheme.labelSmall,
+                          )
+                        : null,
+                  ),
+                  AppListRow(
+                    leading: Icons.key_outlined,
+                    title: pin.status?.hasPin == true ? '修改 PIN' : '设置 PIN',
+                    onTap: () => _setPinDialog(),
+                  ),
+                  if (pin.status?.hasPin == true)
+                    AppListRow(
+                      leading: Icons.lock_reset_outlined,
+                      title: '立即上锁',
+                      onTap: () async {
+                        await context.read<PinState>().lock();
+                        if (context.mounted) showAppMessage(context, '已上锁');
+                      },
+                    ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.lg),
 
               // ---- 快捷入口 ----
               _SectionTitle('入口'),
-              Card(
-                child: Column(
-                  children: [
-                    ListTile(
-                      leading: const Icon(Icons.public_outlined, size: 20),
-                      title: const Text('公开广场'),
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => const PublicSquarePage(),
-                        ),
+              AppListGroup(
+                children: [
+                  AppListRow(
+                    leading: Icons.public_outlined,
+                    title: '公开广场',
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const PublicSquarePage(),
                       ),
                     ),
-                    ListTile(
-                      leading: const Icon(Icons.mood_outlined, size: 20),
-                      title: const Text('情绪统计'),
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute(builder: (_) => const EmotionsPage()),
+                  ),
+                  AppListRow(
+                    leading: Icons.mood_outlined,
+                    title: '情绪统计',
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const EmotionsPage()),
+                    ),
+                  ),
+                  AppListRow(
+                    leading: Icons.auto_graph_outlined,
+                    title: '年度报告',
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const AnnualReportPage(),
                       ),
                     ),
-                    ListTile(
-                      leading: const Icon(Icons.auto_graph_outlined, size: 20),
-                      title: const Text('年度报告'),
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => const AnnualReportPage(),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-              const SizedBox(height: AppSpacing.md),
-
-              // ---- 退出 ----
               const SizedBox(height: AppSpacing.lg),
-              Center(
-                child: UiverseLogoutButton(
-                  onPressed: () => context.read<AuthState>().logout(),
-                ),
+
+              // ---- 退出（普通危险列表项） ----
+              AppListGroup(
+                children: [
+                  UiverseLogoutButton(
+                    onPressed: () => context.read<AuthState>().logout(),
+                  ),
+                ],
               ),
-              const SizedBox(height: AppSpacing.xxxl),
+              const SizedBox(height: AppSpacing.xxl),
             ],
           ),
         ),
@@ -309,7 +299,7 @@ class _ProfilePageState extends State<ProfilePage> {
           maxLength: 6,
           style: const TextStyle(letterSpacing: 6),
           decoration: const InputDecoration(
-            hintText: '4-6 位数字',
+            labelText: '4-6 位数字',
             counterText: '',
           ),
         ),
@@ -388,7 +378,7 @@ class _ProfilePageState extends State<ProfilePage> {
                       validator: (v) =>
                           (v == null || v.isEmpty) ? '请输入原密码' : null,
                     ),
-                    const SizedBox(height: AppSpacing.sm),
+                    const SizedBox(height: AppSpacing.smPlus),
                     TextFormField(
                       controller: newCtrl,
                       obscureText: true,
@@ -405,7 +395,7 @@ class _ProfilePageState extends State<ProfilePage> {
                         return null;
                       },
                     ),
-                    const SizedBox(height: AppSpacing.sm),
+                    const SizedBox(height: AppSpacing.smPlus),
                     TextFormField(
                       controller: confirmCtrl,
                       obscureText: true,
@@ -449,11 +439,8 @@ class _SectionTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(
-        left: AppSpacing.xs,
-        bottom: AppSpacing.sm,
-      ),
-      child: Text(text, style: Theme.of(context).textTheme.titleSmall),
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      child: AppEyebrow(text, color: AppColors.textSecondary),
     );
   }
 }

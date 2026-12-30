@@ -87,12 +87,12 @@ class _IdeaEditPageState extends State<IdeaEditPage> {
                 maxLines: 14,
                 autofocus: !_editing,
                 maxLength: 4000,
-                decoration: const InputDecoration(hintText: '想法内容'),
+                decoration: const InputDecoration(labelText: '想法内容'),
               ),
               const SizedBox(height: AppSpacing.md),
               TextField(
                 controller: _tags,
-                decoration: const InputDecoration(hintText: '标签（逗号分隔）'),
+                decoration: const InputDecoration(labelText: '标签（逗号分隔）'),
               ),
               const SizedBox(height: AppSpacing.lg),
               Row(
@@ -115,10 +115,17 @@ class _IdeaEditPageState extends State<IdeaEditPage> {
               ElevatedButton(
                 onPressed: _saving ? null : _save,
                 child: _saving
-                    ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: AppColors.onPrimaryButton,
+                        ),
+                      )
                     : Text(_editing ? '保存' : '种下'),
               ),
-              const SizedBox(height: AppSpacing.xxxl),
+              const SizedBox(height: AppSpacing.xxl),
             ],
           ),
         ),

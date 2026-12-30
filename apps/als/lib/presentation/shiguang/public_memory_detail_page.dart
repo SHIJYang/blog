@@ -83,7 +83,7 @@ class _PublicMemoryDetailPageState extends State<PublicMemoryDetailPage> {
 
     final diary = item.diary?.trim() ?? '';
     return ListView(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      padding: const EdgeInsets.all(AppSpacing.md),
       children: [
         if (item.coverPhoto?.isNotEmpty == true) ...[
           ClipRRect(
@@ -110,7 +110,7 @@ class _PublicMemoryDetailPageState extends State<PublicMemoryDetailPage> {
           children: [
             const Icon(
               Icons.person_outline,
-              size: 13,
+              size: 16,
               color: AppColors.textMuted,
             ),
             Text(
@@ -124,37 +124,22 @@ class _PublicMemoryDetailPageState extends State<PublicMemoryDetailPage> {
               style: Theme.of(context).textTheme.labelSmall,
             ),
             for (final e in item.emotionList)
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.sm,
-                  vertical: 2,
-                ),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(AppRadius.code),
-                  color: emotionColor(e).withValues(alpha: 0.12),
-                ),
-                child: Text(
-                  e,
-                  style: TextStyle(fontSize: 11, color: emotionColor(e)),
-                ),
+              Text(
+                e,
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: emotionColor(e),
+                    ),
               ),
           ],
         ),
         const SizedBox(height: AppSpacing.md),
-        const Divider(),
+        const Divider(height: 1, color: AppColors.borderSubtle),
         const SizedBox(height: AppSpacing.md),
         if (diary.isEmpty)
           Text('暂无正文', style: Theme.of(context).textTheme.bodySmall)
         else
           SelectableText(diary, style: Theme.of(context).textTheme.bodyLarge),
         const SizedBox(height: AppSpacing.xxl),
-        Center(
-          child: Text(
-            '来自拾光 · 公开记忆',
-            style: Theme.of(context).textTheme.labelSmall,
-          ),
-        ),
-        const SizedBox(height: AppSpacing.lg),
       ],
     );
   }

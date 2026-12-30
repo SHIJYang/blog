@@ -10,7 +10,9 @@ import '../../data/models/public_models.dart';
 import '../../data/services/memory_service.dart';
 import '../../data/services/public_service.dart';
 import '../../state/auth_state.dart';
+import '../widgets/app_ui.dart';
 import '../widgets/states.dart';
+import '../widgets/uiverse/uiverse_widgets.dart';
 import 'memory_detail_page.dart';
 import 'widgets/authed_image.dart';
 import 'widgets/html_content.dart';
@@ -143,7 +145,7 @@ class _PublicArticleDetailPageState extends State<PublicArticleDetailPage> {
 
     final content = article.content?.trim() ?? '';
     return ListView(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      padding: const EdgeInsets.all(AppSpacing.md),
       children: [
         if (article.coverImage?.isNotEmpty == true) ...[
           ClipRRect(
@@ -171,7 +173,7 @@ class _PublicArticleDetailPageState extends State<PublicArticleDetailPage> {
             if (article.authorName?.isNotEmpty == true) ...[
               const Icon(
                 Icons.person_outline,
-                size: 13,
+                size: 16,
                 color: AppColors.textMuted,
               ),
               Text(
@@ -195,21 +197,26 @@ class _PublicArticleDetailPageState extends State<PublicArticleDetailPage> {
             spacing: AppSpacing.sm,
             runSpacing: AppSpacing.xs,
             children: [
-              for (final c in article.categories)
-                _Pill(text: c, color: AppColors.primaryStrong),
-              for (final t in article.tags)
-                _Pill(text: '#$t', color: AppColors.info),
+              for (final c in article.categories.take(2))
+                AppTag(c, color: AppColors.primaryStrong),
+              for (final t in article.tags.take(2))
+                Text(
+                  '#$t',
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        color: AppColors.info,
+                      ),
+                ),
             ],
           ),
         ],
         const SizedBox(height: AppSpacing.md),
-        const Divider(),
+        const Divider(height: 1, color: AppColors.borderSubtle),
         const SizedBox(height: AppSpacing.md),
         if (content.isEmpty)
           Text(
             article.summary?.isNotEmpty == true
                 ? article.summary!
-                : '这篇文章还没有正文。',
+                : '暂无正文',
             style: Theme.of(context).textTheme.bodyLarge,
           )
         else
@@ -225,15 +232,14 @@ class _PublicArticleDetailPageState extends State<PublicArticleDetailPage> {
         if (article.sourceMemoryId != null && token != null) ...[
           const SizedBox(height: AppSpacing.md),
           Center(
-            child: OutlinedButton.icon(
+            child: UiverseCtaButton(
+              label: '回到原记忆',
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute(
                   builder: (_) =>
                       MemoryDetailPage(memoryId: article.sourceMemoryId!),
                 ),
               ),
-              icon: const Icon(Icons.chat_bubble_outline, size: 16),
-              label: const Text('回到原记忆'),
             ),
           ),
         ],
@@ -241,44 +247,14 @@ class _PublicArticleDetailPageState extends State<PublicArticleDetailPage> {
         if (token != null && _mine && article.sourceMemoryId == null) ...[
           const SizedBox(height: AppSpacing.md),
           Center(
-            child: OutlinedButton.icon(
+            child: UiverseCtaButton(
+              label: _collecting ? '正在收进…' : '收进拾光',
               onPressed: _collecting ? null : _collectToShiguang,
-              icon: _collecting
-                  ? const SizedBox(
-                      width: 14,
-                      height: 14,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.bookmark_add_outlined, size: 16),
-              label: Text(_collecting ? '正在收进…' : '收进拾光'),
             ),
           ),
         ],
         const SizedBox(height: AppSpacing.lg),
       ],
-    );
-  }
-}
-
-class _Pill extends StatelessWidget {
-  const _Pill({required this.text, required this.color});
-
-  final String text;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
-        vertical: 2,
-      ),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(AppRadius.code),
-        color: color.withValues(alpha: 0.10),
-        border: Border.all(color: color.withValues(alpha: 0.25)),
-      ),
-      child: Text(text, style: TextStyle(fontSize: 11, color: color)),
     );
   }
 }

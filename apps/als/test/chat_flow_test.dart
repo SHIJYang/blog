@@ -159,7 +159,7 @@ void main() {
     expect(createCalled, isTrue);
     // 已在对话页：开场白 + 输入框
     expect(find.text('很高兴见到这一刻。'), findsOneWidget);
-    expect(find.text('说点什么，或者只发一张照片…'), findsOneWidget);
+    expect(find.text('说点什么…'), findsOneWidget);
   });
 
   testWidgets('文字入口：写一句 → 开启对话 → 首句自动发出', (tester) async {

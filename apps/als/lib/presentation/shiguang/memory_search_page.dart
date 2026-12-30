@@ -127,7 +127,7 @@ class _MemorySearchPageState extends State<MemorySearchPage> {
                   onChanged: _onKeywordChanged,
                   onSubmitted: (_) => _fetch(),
                   decoration: InputDecoration(
-                    hintText: '搜标题、日记、碎念…',
+                    labelText: '搜索记忆',
                     prefixIcon: const Icon(Icons.search, size: 20),
                     suffixIcon: _keyword.text.isEmpty
                         ? null
@@ -143,7 +143,7 @@ class _MemorySearchPageState extends State<MemorySearchPage> {
                 ),
               ),
               SizedBox(
-                height: 40,
+                height: 44,
                 child: ListView(
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.symmetric(
@@ -151,7 +151,7 @@ class _MemorySearchPageState extends State<MemorySearchPage> {
                   ),
                   children: [
                     for (final status in _filters) ...[
-                      _FilterPill(
+                      _FilterOption(
                         label: status == null ? '全部' : statusLabel(status),
                         selected: _status == status,
                         onTap: () {
@@ -175,7 +175,7 @@ class _MemorySearchPageState extends State<MemorySearchPage> {
 
   Widget _buildResult(String? token) {
     if (_loading) {
-      return const Center(child: CircularProgressIndicator(strokeWidth: 2));
+      return const LoadStateView(loading: true);
     }
     if (_error != null) {
       return LoadStateView(error: _error, onRetry: _fetch);
@@ -200,7 +200,7 @@ class _MemorySearchPageState extends State<MemorySearchPage> {
       itemBuilder: (context, i) {
         if (i == 0) {
           return Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+            padding: const EdgeInsets.only(bottom: AppSpacing.xs),
             child: Text(
               '共 ${_items.length} 条',
               style: Theme.of(context).textTheme.labelSmall,
@@ -208,21 +208,18 @@ class _MemorySearchPageState extends State<MemorySearchPage> {
           );
         }
         final item = _items[i - 1];
-        return Padding(
-          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-          child: MemoryCard(
-            item: item,
-            token: token,
-            onTap: () => _openDetail(item),
-          ),
+        return MemoryCard(
+          item: item,
+          token: token,
+          onTap: () => _openDetail(item),
         );
       },
     );
   }
 }
 
-class _FilterPill extends StatelessWidget {
-  const _FilterPill({
+class _FilterOption extends StatelessWidget {
+  const _FilterOption({
     required this.label,
     required this.selected,
     required this.onTap,
@@ -234,25 +231,41 @@ class _FilterPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(20),
-      onTap: onTap,
-      child: Container(
-        alignment: Alignment.center,
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-        decoration: BoxDecoration(
-          color: selected ? AppColors.primarySoft : AppColors.surface,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: selected ? AppColors.primaryMedium : AppColors.border,
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      excludeSemantics: true,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppRadius.button),
+        onTap: onTap,
+        child: Container(
+          alignment: Alignment.center,
+          constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.smPlus),
+          decoration: BoxDecoration(
+            color: selected ? AppColors.primarySoft : AppColors.elevated,
+            borderRadius: BorderRadius.circular(AppRadius.button),
+            border: Border.all(
+              color: selected ? AppColors.primaryMedium : AppColors.borderSubtle,
+            ),
           ),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 12.5,
-            fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-            color: selected ? AppColors.primaryStrong : AppColors.textSecondary,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (selected) ...[
+                const Icon(Icons.check, size: 16, color: AppColors.primaryStrong),
+                const SizedBox(width: AppSpacing.xs),
+              ],
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                  color: selected ? AppColors.primaryStrong : AppColors.textSecondary,
+                ),
+              ),
+            ],
           ),
         ),
       ),

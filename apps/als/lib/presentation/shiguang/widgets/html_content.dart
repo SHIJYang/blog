@@ -102,12 +102,12 @@ class HtmlContent extends StatelessWidget {
                   ),
                 ),
                 if (accent > 0) ...[
-                  const SizedBox(height: 6),
+                  const SizedBox(height: AppSpacing.sm),
                   Container(
                     width: accent,
                     height: 2,
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(2),
+                      borderRadius: BorderRadius.circular(AppRadius.code),
                       gradient: AppColors.brandText,
                     ),
                   ),

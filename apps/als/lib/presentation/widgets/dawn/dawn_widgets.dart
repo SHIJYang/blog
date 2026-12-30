@@ -17,7 +17,7 @@ const _dawnSpring = Cubic(0.34, 1.56, 0.64, 1);
 const _dawnOut = Cubic(0.2, 0.8, 0.2, 1);
 
 // ---------------------------------------------------------------------------
-// DawnButton（Follow Button / 胶囊按钮）
+// DawnButton（主按钮浅金 48 / 次按钮白底 44 / 文字按钮 40）
 // ---------------------------------------------------------------------------
 
 enum DawnButtonVariant { primary, secondary, ghost, danger }
@@ -54,21 +54,27 @@ class _DawnButtonState extends State<DawnButton> {
   @override
   Widget build(BuildContext context) {
     final enabled = widget.onPressed != null && !widget.loading;
-    final height = switch (widget.size) {
-      DawnButtonSize.sm => 30.0,
-      DawnButtonSize.md => 38.0,
-      DawnButtonSize.lg => 46.0,
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final motion = reduceMotion ? Duration.zero : const Duration(milliseconds: 180);
+    // 主按钮默认 48 高；次按钮 44；文字按钮 40。sm/lg 显式覆盖。
+    final height = switch ((widget.variant, widget.size)) {
+      (DawnButtonVariant.primary, DawnButtonSize.md) => 48.0,
+      (DawnButtonVariant.ghost, DawnButtonSize.md) => 40.0,
+      (_, DawnButtonSize.sm) => 40.0,
+      (_, DawnButtonSize.lg) => 48.0,
+      _ => 44.0,
     };
     final padding = switch (widget.size) {
-      DawnButtonSize.sm => const EdgeInsets.symmetric(horizontal: 13),
-      DawnButtonSize.md => const EdgeInsets.symmetric(horizontal: 18),
-      DawnButtonSize.lg => const EdgeInsets.symmetric(horizontal: 22),
+      DawnButtonSize.sm => const EdgeInsets.symmetric(horizontal: AppSpacing.smPlus),
+      DawnButtonSize.md => const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+      DawnButtonSize.lg => const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
     };
     final fontSize = switch (widget.size) {
-      DawnButtonSize.sm => 12.0,
+      DawnButtonSize.sm => 13.0,
       DawnButtonSize.md => 14.0,
       DawnButtonSize.lg => 15.0,
     };
+    final primary = widget.variant == DawnButtonVariant.primary;
     late Color bg;
     late Color fg;
     Border? border;
@@ -83,12 +89,12 @@ class _DawnButtonState extends State<DawnButton> {
         border = Border.all(color: AppColors.border);
       case DawnButtonVariant.ghost:
         bg = Colors.transparent;
-        fg = AppColors.textSecondary;
-        border = Border.all(color: AppColors.border);
+        fg = AppColors.primaryStrong;
+        border = null;
       case DawnButtonVariant.danger:
-        bg = const Color(0x14B4452F);
+        bg = AppColors.dangerSoft;
         fg = AppColors.error;
-        border = Border.all(color: const Color(0x40B4452F));
+        border = Border.all(color: AppColors.dangerBorder);
     }
 
     final content = Row(
@@ -97,27 +103,32 @@ class _DawnButtonState extends State<DawnButton> {
       children: [
         if (widget.loading)
           SizedBox(
-            width: 14,
-            height: 14,
+            width: 16,
+            height: 16,
             child: CircularProgressIndicator(strokeWidth: 2, color: fg),
           )
         else if (widget.icon != null)
-          Icon(widget.icon, size: 16, color: fg),
-        if (widget.loading || widget.icon != null) const SizedBox(width: 7),
+          Icon(widget.icon, size: 18, color: fg),
+        if (widget.loading || widget.icon != null) const SizedBox(width: AppSpacing.sm),
         Text(
           widget.label,
-          style: TextStyle(fontSize: fontSize, fontWeight: FontWeight.w600, color: fg),
+          style: TextStyle(
+            fontSize: fontSize,
+            fontWeight: primary ? FontWeight.w600 : FontWeight.w500,
+            color: fg,
+            letterSpacing: 0.2,
+          ),
         ),
       ],
     );
 
     final button = AnimatedContainer(
-      duration: const Duration(milliseconds: 220),
+      duration: motion,
       height: height,
       padding: padding,
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(AppRadius.button),
         border: border,
       ),
       alignment: widget.expand ? Alignment.center : null,
@@ -128,12 +139,13 @@ class _DawnButtonState extends State<DawnButton> {
       button: true,
       enabled: enabled,
       label: widget.label,
+      excludeSemantics: true,
       child: AnimatedOpacity(
-        duration: const Duration(milliseconds: 180),
+        duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 180),
         opacity: enabled || widget.loading ? 1 : 0.35,
         child: AnimatedScale(
           scale: _pressed && enabled ? 0.96 : 1,
-          duration: const Duration(milliseconds: 220),
+          duration: motion,
           curve: _dawnSpring,
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
@@ -315,23 +327,19 @@ class _DawnPromptComposerState extends State<DawnPromptComposer> {
   Widget build(BuildContext context) {
     final canSend = widget.enabled && widget.controller.text.trim().isNotEmpty;
     final goEnabled = widget.busy || canSend;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
     return AnimatedOpacity(
-      duration: const Duration(milliseconds: 180),
+      duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 180),
       opacity: widget.enabled || widget.busy ? 1 : 0.45,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.fromLTRB(14, 8, 8, 8),
+        duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 180),
+        padding: const EdgeInsets.fromLTRB(16, 4, 8, 4),
         decoration: BoxDecoration(
           color: AppColors.elevated,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: _focused ? AppColors.primary : AppColors.border),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x14502E0A),
-              blurRadius: 18,
-              offset: Offset(0, 8),
-            ),
-          ],
+          borderRadius: BorderRadius.circular(AppRadius.input),
+          border: Border.all(
+            color: _focused ? AppColors.primary : AppColors.border,
+          ),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -339,7 +347,7 @@ class _DawnPromptComposerState extends State<DawnPromptComposer> {
           children: [
             if (widget.before != null) ...[
               widget.before!,
-              const SizedBox(height: 6),
+              const SizedBox(height: AppSpacing.sm),
             ],
             Row(
               crossAxisAlignment: CrossAxisAlignment.end,
@@ -366,30 +374,27 @@ class _DawnPromptComposerState extends State<DawnPromptComposer> {
                         enabledBorder: InputBorder.none,
                         focusedBorder: InputBorder.none,
                         disabledBorder: InputBorder.none,
-                        contentPadding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(minHeight: 44),
+                        contentPadding: const EdgeInsets.symmetric(vertical: 12),
                         hintText: widget.placeholder,
+                        hintMaxLines: 1,
                         hintStyle: const TextStyle(fontSize: 14, color: AppColors.textMuted),
                       ),
                     ),
                   ),
                 ),
                 if (!widget.compact) ...[
-                  const SizedBox(width: 8),
+                  const SizedBox(width: AppSpacing.xs),
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       if (widget.showAttach)
-                        Padding(
-                          padding: const EdgeInsets.only(right: 6),
-                          child: _ComposerRoundButton(
-                            tooltip: '发送图片',
-                            size: 26,
-                            background: AppColors.surface,
-                            foreground: AppColors.textSecondary,
-                            onTap: widget.enabled ? widget.onAttach : null,
-                            icon: Icons.add,
-                            iconSize: 16,
-                          ),
+                        _ComposerRoundButton(
+                          tooltip: '发送图片',
+                          foreground: AppColors.textSecondary,
+                          onTap: widget.enabled ? widget.onAttach : null,
+                          icon: Icons.add,
+                          iconSize: 18,
                         ),
                       _ComposerSendButton(
                         busy: widget.busy,
@@ -401,7 +406,7 @@ class _DawnPromptComposerState extends State<DawnPromptComposer> {
                     ],
                   ),
                 ] else ...[
-                  const SizedBox(width: 8),
+                  const SizedBox(width: AppSpacing.xs),
                   _ComposerSendButton(
                     busy: widget.busy,
                     enabled: goEnabled,
@@ -422,8 +427,6 @@ class _DawnPromptComposerState extends State<DawnPromptComposer> {
 class _ComposerRoundButton extends StatelessWidget {
   const _ComposerRoundButton({
     required this.tooltip,
-    required this.size,
-    required this.background,
     required this.foreground,
     required this.onTap,
     required this.icon,
@@ -431,8 +434,6 @@ class _ComposerRoundButton extends StatelessWidget {
   });
 
   final String tooltip;
-  final double size;
-  final Color background;
   final Color foreground;
   final VoidCallback? onTap;
   final IconData icon;
@@ -440,18 +441,21 @@ class _ComposerRoundButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Tooltip(
-      message: tooltip,
-      child: Material(
-        color: background,
-        shape: const CircleBorder(),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
+    return Semantics(
+      button: true,
+      enabled: onTap != null,
+      label: tooltip,
+      child: Tooltip(
+        message: tooltip,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
           onTap: onTap,
           child: SizedBox(
-            width: size,
-            height: size,
-            child: Icon(icon, size: iconSize, color: foreground),
+            width: 44,
+            height: 44,
+            child: Center(
+              child: Icon(icon, size: iconSize, color: foreground),
+            ),
           ),
         ),
       ),
@@ -468,13 +472,17 @@ class _ComposerSendButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
     final circle = AnimatedContainer(
-      duration: const Duration(milliseconds: 200),
-      width: 30,
-      height: 30,
+      duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 180),
+      width: 32,
+      height: 32,
       decoration: BoxDecoration(
-        color: enabled ? AppColors.primaryButton : AppColors.surface,
-        shape: BoxShape.circle,
+        color: enabled ? AppColors.primaryButton : Colors.transparent,
+        borderRadius: BorderRadius.circular(AppRadius.button),
+        border: Border.all(
+          color: enabled ? AppColors.primaryButtonBorder : AppColors.border,
+        ),
       ),
       child: busy
           ? const Center(
@@ -491,7 +499,7 @@ class _ComposerSendButton extends StatelessWidget {
             )
           : Icon(
               Icons.arrow_upward_rounded,
-              size: 17,
+              size: 18,
               color: enabled ? AppColors.onPrimaryButton : AppColors.textMuted,
             ),
     );
@@ -503,15 +511,15 @@ class _ComposerSendButton extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: enabled ? onTap : null,
         child: SizedBox(
-          width: 36,
-          height: 36,
+          width: 44,
+          height: 44,
           child: Stack(
             alignment: Alignment.center,
             children: [
               if (busy)
                 const SizedBox(
-                  width: 36,
-                  height: 36,
+                  width: 40,
+                  height: 40,
                   child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary),
                 ),
               circle,
@@ -594,24 +602,24 @@ class _DawnToolCallTileState extends State<DawnToolCallTile> {
     };
 
     final row = Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Container(
-            width: 26,
-            height: 26,
-            decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(8)),
-            alignment: Alignment.center,
+          SizedBox(
+            width: 18,
+            height: 18,
             child: widget.status == DawnToolStatus.run
-                ? SizedBox(
-                    width: 15,
-                    height: 15,
-                    child: CircularProgressIndicator(strokeWidth: 1.6, color: iconColor),
+                ? Center(
+                    child: SizedBox(
+                      width: 14,
+                      height: 14,
+                      child: CircularProgressIndicator(strokeWidth: 1.6, color: iconColor),
+                    ),
                   )
-                : Icon(icon, size: 15, color: iconColor),
+                : Icon(icon, size: 18, color: iconColor),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: AppSpacing.smPlus),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -621,7 +629,7 @@ class _DawnToolCallTileState extends State<DawnToolCallTile> {
                   title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: AppColors.textPrimary),
                 ),
                 if (widget.detail.isNotEmpty)
                   Text(
@@ -635,32 +643,28 @@ class _DawnToolCallTileState extends State<DawnToolCallTile> {
           ),
           if (widget.count.isNotEmpty)
             Padding(
-              padding: const EdgeInsets.only(left: 8),
+              padding: const EdgeInsets.only(left: AppSpacing.sm),
               child: Text(widget.count, style: const TextStyle(fontSize: 12, color: AppColors.primaryStrong)),
             ),
           if (elapsed.isNotEmpty)
             Padding(
-              padding: const EdgeInsets.only(left: 8),
-              child: Text(elapsed, style: const TextStyle(fontSize: 11.5, color: AppColors.textMuted)),
+              padding: const EdgeInsets.only(left: AppSpacing.sm),
+              child: Text(elapsed, style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
             ),
           if (_expandable)
             AnimatedRotation(
               turns: _open ? 0.125 : -0.125,
               duration: const Duration(milliseconds: 220),
-              child: const Icon(Icons.chevron_right_rounded, size: 16, color: AppColors.textMuted),
+              child: const Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.textMuted),
             ),
         ],
       ),
     );
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 6),
-      decoration: BoxDecoration(
-        color: AppColors.elevated,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.border),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: AppColors.borderSubtle)),
       ),
-      clipBehavior: Clip.antiAlias,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -678,7 +682,7 @@ class _DawnToolCallTileState extends State<DawnToolCallTile> {
               child: !_open
                   ? const SizedBox(width: double.infinity)
                   : Padding(
-                      padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
+                      padding: const EdgeInsets.fromLTRB(34, 0, 4, 12),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
@@ -696,17 +700,17 @@ class _DawnToolCallTileState extends State<DawnToolCallTile> {
   Widget _rawBlock(String label, String content) {
     return Container(
       margin: const EdgeInsets.only(top: 6),
-      padding: const EdgeInsets.all(8),
+      padding: const EdgeInsets.all(AppSpacing.sm),
       decoration: BoxDecoration(
         color: AppColors.background,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.border),
+        borderRadius: BorderRadius.circular(AppRadius.code),
+        border: Border.all(color: AppColors.borderSubtle),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(label.toUpperCase(), style: AppFonts.mono(size: 10, color: AppColors.textMuted)),
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSpacing.xs),
           Text(content, style: AppFonts.mono(size: 11, color: AppColors.textSecondary)),
         ],
       ),
@@ -742,15 +746,15 @@ class DawnMemoryChips extends StatelessWidget {
     if (items.isEmpty) return const SizedBox.shrink();
     final visible = items.take(3).toList();
     return Wrap(
-      spacing: 8,
-      runSpacing: 8,
+      spacing: AppSpacing.sm,
+      runSpacing: AppSpacing.sm,
       children: [
         for (var i = 0; i < visible.length; i++)
           Material(
-            color: AppColors.elevated,
+            color: AppColors.background,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-              side: const BorderSide(color: AppColors.border),
+              borderRadius: BorderRadius.circular(AppRadius.tag),
+              side: const BorderSide(color: AppColors.borderSubtle),
             ),
             clipBehavior: Clip.antiAlias,
             child: InkWell(
@@ -758,27 +762,27 @@ class DawnMemoryChips extends StatelessWidget {
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 260),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 5),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Container(
-                        width: 14,
-                        height: 14,
+                        width: 10,
+                        height: 10,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          border: Border.all(color: AppColors.primary, width: 1.8),
+                          border: Border.all(color: AppColors.primary, width: 1.6),
                         ),
                       ),
-                      const SizedBox(width: 7),
-                      Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+                      const SizedBox(width: 6),
+                      Text(label, style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
                       const SizedBox(width: 6),
                       Flexible(
                         child: Text(
                           visible[i].title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+                          style: const TextStyle(fontSize: 12.5, color: AppColors.textPrimary),
                         ),
                       ),
                     ],

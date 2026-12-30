@@ -7,6 +7,7 @@ import '../../core/theme/app_theme.dart';
 import '../../data/models/memory_models.dart';
 import '../../data/services/memory_service.dart';
 import '../shiguang/memory_detail_page.dart';
+import '../widgets/app_ui.dart';
 import '../widgets/states.dart';
 
 /// 年度报告：公私双轴（拾光记忆/对话/情绪 + 公开文章/阅读量 + 念生六态）。
@@ -65,26 +66,7 @@ class _AnnualReportPageState extends State<AnnualReportPage> {
   Widget build(BuildContext context) {
     final wide = MediaQuery.of(context).size.width >= 900;
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('年度报告'),
-        actions: [
-          IconButton(
-            tooltip: '上一年',
-            icon: const Icon(Icons.chevron_left),
-            onPressed: _year <= 2000 ? null : () => _shiftYear(-1),
-          ),
-          Center(
-            child: Text('$_year', style: Theme.of(context).textTheme.titleMedium),
-          ),
-          IconButton(
-            tooltip: '下一年',
-            icon: const Icon(Icons.chevron_right),
-            onPressed:
-                _year >= DateTime.now().year ? null : () => _shiftYear(1),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-        ],
-      ),
+      appBar: AppBar(title: const Text('年度报告')),
       body: Center(
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: wide ? 760 : double.infinity),
@@ -102,7 +84,7 @@ class _AnnualReportPageState extends State<AnnualReportPage> {
     final report = _report;
     if (report == null || report.memory.total == 0 && report.publicPart.articleCount == 0) {
       return const EmptyState(
-        message: '这一年还没有留下记录。\n写下第一句，明年的报告就有了开头。',
+        message: '这一年没有记录。',
         icon: Icons.auto_graph_outlined,
       );
     }
@@ -110,12 +92,28 @@ class _AnnualReportPageState extends State<AnnualReportPage> {
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.md),
       children: [
-        _YearHeadline(report: report),
-        const SizedBox(height: AppSpacing.lg),
         Row(
           children: [
+            Expanded(child: _YearHeadline(report: report)),
+            IconButton(
+              tooltip: '上一年',
+              icon: const Icon(Icons.chevron_left, size: 22),
+              onPressed: _year <= 2000 ? null : () => _shiftYear(-1),
+            ),
+            IconButton(
+              tooltip: '下一年',
+              icon: const Icon(Icons.chevron_right, size: 22),
+              onPressed:
+                  _year >= DateTime.now().year ? null : () => _shiftYear(1),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
             Expanded(
-              child: _AxisCard(
+              child: _AxisBlock(
                 title: '私 · 拾光',
                 lines: [
                   '${report.memory.total} 段记忆',
@@ -123,9 +121,14 @@ class _AnnualReportPageState extends State<AnnualReportPage> {
                 ],
               ),
             ),
-            const SizedBox(width: AppSpacing.sm),
+            Container(
+              width: 1,
+              height: 72,
+              margin: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+              color: AppColors.borderSubtle,
+            ),
             Expanded(
-              child: _AxisCard(
+              child: _AxisBlock(
                 title: '公 · 博客',
                 lines: [
                   '${report.publicPart.articleCount} 篇文章',
@@ -136,71 +139,85 @@ class _AnnualReportPageState extends State<AnnualReportPage> {
           ],
         ),
         const SizedBox(height: AppSpacing.lg),
-        _SectionTitle('按月分布'),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.md,
-              AppSpacing.md,
-              AppSpacing.md,
-              AppSpacing.sm,
-            ),
-            child: _MonthlyBars(
-              months: report.memory.months,
-              peakMonth: report.memory.peakMonth,
-            ),
+        if (report.memory.months.isNotEmpty) ...[
+          const AppSectionTitle('按月分布', padding: EdgeInsets.only(bottom: AppSpacing.sm)),
+          _MonthlyBars(
+            months: report.memory.months,
+            peakMonth: report.memory.peakMonth,
           ),
-        ),
-        const SizedBox(height: AppSpacing.lg),
-        _SectionTitle('常出现的情绪'),
-        if (report.memory.topEmotions.isEmpty)
-          Text('这一年还没有提取到情绪。', style: Theme.of(context).textTheme.bodySmall)
-        else
+          const SizedBox(height: AppSpacing.lg),
+        ],
+        if (report.memory.topEmotions.isNotEmpty) ...[
+          const AppSectionTitle('常出现的情绪', padding: EdgeInsets.only(bottom: AppSpacing.sm)),
           _EmotionBars(emotions: report.memory.topEmotions),
-        const SizedBox(height: AppSpacing.lg),
-        _SectionTitle('念生 · 想法分布'),
-        if (report.ideaStates.isEmpty)
-          Text('这一年还没有种下想法。', style: Theme.of(context).textTheme.bodySmall)
-        else
+          const SizedBox(height: AppSpacing.lg),
+        ],
+        if (report.ideaStates.isNotEmpty) ...[
+          const AppSectionTitle('念生 · 想法分布', padding: EdgeInsets.only(bottom: AppSpacing.sm)),
           _IdeaDistribution(states: report.ideaStates),
-        const SizedBox(height: AppSpacing.lg),
-        _SectionTitle('年度代表记忆'),
-        if (report.memory.highlights.isEmpty)
-          Text('还没有凝聚成日记的记忆。', style: Theme.of(context).textTheme.bodySmall)
-        else
+          const SizedBox(height: AppSpacing.lg),
+        ],
+        if (report.memory.highlights.isNotEmpty) ...[
+          const AppSectionTitle('年度代表记忆', padding: EdgeInsets.only(bottom: AppSpacing.xs)),
           for (final item in report.memory.highlights)
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-              child: Card(
-                child: ListTile(
-                  leading: const Icon(
-                    Icons.auto_stories_outlined,
-                    size: 20,
-                    color: AppColors.primary,
-                  ),
-                  title: Text(
-                    item.title?.isNotEmpty == true ? item.title! : '（无标题）',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  subtitle: Text(
-                    [
-                      if (item.time != null)
-                        '${item.time!.year}-${item.time!.month.toString().padLeft(2, '0')}-${item.time!.day.toString().padLeft(2, '0')}',
-                      if ((item.emotions ?? '').isNotEmpty) item.emotions!,
-                    ].join(' · '),
-                    style: Theme.of(context).textTheme.labelSmall,
-                  ),
-                  trailing: const Icon(Icons.chevron_right, size: 18),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => MemoryDetailPage(memoryId: item.id),
+            Container(
+              decoration: const BoxDecoration(
+                border: Border(bottom: BorderSide(color: AppColors.borderSubtle)),
+              ),
+              child: Semantics(
+                button: true,
+                label: item.title?.isNotEmpty == true ? item.title! : '（无标题）',
+                excludeSemantics: true,
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => MemoryDetailPage(memoryId: item.id),
+                      ),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: AppSpacing.smPlus),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.auto_stories_outlined,
+                            size: 20,
+                            color: AppColors.primary,
+                          ),
+                          const SizedBox(width: AppSpacing.smPlus),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  item.title?.isNotEmpty == true ? item.title! : '（无标题）',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: Theme.of(context).textTheme.titleMedium,
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  [
+                                    if (item.time != null)
+                                      '${item.time!.year}-${item.time!.month.toString().padLeft(2, '0')}-${item.time!.day.toString().padLeft(2, '0')}',
+                                    if ((item.emotions ?? '').isNotEmpty) item.emotions!,
+                                  ].join(' · '),
+                                  style: Theme.of(context).textTheme.labelSmall,
+                                ),
+                              ],
+                            ),
+                          ),
+                          const Icon(Icons.chevron_right, size: 18, color: AppColors.textMuted),
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
-        const SizedBox(height: AppSpacing.xxxl),
+        ],
+        const SizedBox(height: AppSpacing.xxl),
       ],
     );
   }
@@ -213,60 +230,45 @@ class _YearHeadline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text('${report.year} 年', style: Theme.of(context).textTheme.headlineMedium),
-        const SizedBox(height: AppSpacing.xs),
-        Text(
-          report.memory.total == 0
-              ? '这一年，博客留下了文字，拾光还没有记录。'
-              : '这一年，拾光收下了 ${report.memory.total} 段记忆。',
-          style: Theme.of(context).textTheme.bodyMedium,
-        ),
-      ],
+    return Text(
+      '${report.year} 年',
+      style: AppFonts.serif(
+        34,
+        weight: FontWeight.w600,
+        color: AppColors.textPrimary,
+        height: 1.2,
+      ),
     );
   }
 }
 
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-      child: Text(text, style: Theme.of(context).textTheme.titleSmall),
-    );
-  }
-}
-
-class _AxisCard extends StatelessWidget {
-  const _AxisCard({required this.title, required this.lines});
+class _AxisBlock extends StatelessWidget {
+  const _AxisBlock({required this.title, required this.lines});
 
   final String title;
   final List<String> lines;
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(title, style: Theme.of(context).textTheme.titleSmall),
-            const SizedBox(height: AppSpacing.sm),
-            for (final line in lines)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 2),
-                child: Text(line, style: Theme.of(context).textTheme.bodyMedium),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AppEyebrow(title, color: AppColors.textSecondary),
+        const SizedBox(height: AppSpacing.sm),
+        for (final line in lines)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+            child: Text(
+              line,
+              style: const TextStyle(
+                fontSize: 16,
+                height: 1.5,
+                fontWeight: FontWeight.w500,
+                color: AppColors.textPrimary,
               ),
-          ],
-        ),
-      ),
+            ),
+          ),
+      ],
     );
   }
 }
@@ -380,50 +382,52 @@ class _EmotionBars extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final maxCount = emotions.fold<int>(1, (best, e) => e.count > best ? e.count : best);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Column(
-          children: [
-            for (final emotion in emotions)
-              Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                child: Row(
-                  children: [
-                    SizedBox(
-                      width: 64,
-                      child: Text(
-                        emotion.emotion,
-                        style: Theme.of(context).textTheme.bodySmall,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+      child: Column(
+        children: [
+          for (final emotion in emotions)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 64,
+                    child: Text(
+                      emotion.emotion,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        height: 1.4,
+                        color: AppColors.textSecondary,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  Expanded(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(AppRadius.code),
+                      child: LinearProgressIndicator(
+                        value: emotion.count / maxCount,
+                        minHeight: 6,
+                        backgroundColor: AppColors.surface,
+                        valueColor: const AlwaysStoppedAnimation(AppColors.primary),
                       ),
                     ),
-                    Expanded(
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(2),
-                        child: LinearProgressIndicator(
-                          value: emotion.count / maxCount,
-                          minHeight: 6,
-                          backgroundColor: AppColors.surface,
-                          valueColor: const AlwaysStoppedAnimation(AppColors.primary),
-                        ),
-                      ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  SizedBox(
+                    width: 28,
+                    child: Text(
+                      '${emotion.count}',
+                      textAlign: TextAlign.right,
+                      style: Theme.of(context).textTheme.labelSmall,
                     ),
-                    const SizedBox(width: AppSpacing.sm),
-                    SizedBox(
-                      width: 28,
-                      child: Text(
-                        '${emotion.count}',
-                        textAlign: TextAlign.right,
-                        style: Theme.of(context).textTheme.labelSmall,
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-          ],
-        ),
+            ),
+        ],
       ),
     );
   }
@@ -467,44 +471,50 @@ class _IdeaDistribution extends StatelessWidget {
         (a, b) => _order.indexOf(a.state).compareTo(_order.indexOf(b.state)),
       );
     final maxCount = ordered.fold<int>(1, (best, s) => s.count > best ? s.count : best);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Column(
-          children: [
-            for (final state in ordered)
-              Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                child: Row(
-                  children: [
-                    SizedBox(
-                      width: 56,
-                      child: Text(
-                        _names[state.state] ?? state.state,
-                        style: Theme.of(context).textTheme.bodySmall,
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+      child: Column(
+        children: [
+          for (final state in ordered)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 56,
+                    child: Text(
+                      _names[state.state] ?? state.state,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        height: 1.4,
+                        color: AppColors.textSecondary,
                       ),
                     ),
-                    Expanded(
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(2),
-                        child: LinearProgressIndicator(
-                          value: state.count / maxCount,
-                          minHeight: 6,
-                          backgroundColor: AppColors.surface,
-                          valueColor: AlwaysStoppedAnimation(_color(state.state)),
-                        ),
+                  ),
+                  Expanded(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(AppRadius.code),
+                      child: LinearProgressIndicator(
+                        value: state.count / maxCount,
+                        minHeight: 6,
+                        backgroundColor: AppColors.surface,
+                        valueColor: AlwaysStoppedAnimation(_color(state.state)),
                       ),
                     ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Text(
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  SizedBox(
+                    width: 28,
+                    child: Text(
                       '${state.count}',
+                      textAlign: TextAlign.right,
                       style: Theme.of(context).textTheme.labelSmall,
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-          ],
-        ),
+            ),
+        ],
       ),
     );
   }

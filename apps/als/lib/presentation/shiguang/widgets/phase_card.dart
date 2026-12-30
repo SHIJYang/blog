@@ -20,14 +20,9 @@ class PhaseCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final data = phase;
     if (loading && data == null) {
-      return const Card(
-        child: Padding(
-          padding: EdgeInsets.all(AppSpacing.md),
-          child: SizedBox(
-            height: 64,
-            child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
-          ),
-        ),
+      return const SizedBox(
+        height: 64,
+        child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
       );
     }
     if (data == null || data.segments.isEmpty) return const SizedBox.shrink();
@@ -37,38 +32,35 @@ class PhaseCard extends StatelessWidget {
       (best, item) => item.memoryCount > best ? item.memoryCount : best,
     );
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Text('最近的你', style: Theme.of(context).textTheme.titleSmall),
-                const SizedBox(width: AppSpacing.sm),
-                Text(
-                  data.source == 'ai' ? 'AI 阶段状态' : '按记录归纳',
-                  style: Theme.of(context).textTheme.labelSmall,
-                ),
-              ],
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '最近的你',
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            data.statement,
+            style: AppFonts.serif(
+              17,
+              color: AppColors.textPrimary,
+              height: 1.65,
             ),
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              data.statement,
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    fontSize: 15,
-                    height: 1.7,
-                  ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                for (final segment in data.segments)
-                  Expanded(
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              for (final segment in data.segments)
+                Expanded(
+                  child: Semantics(
+                    button: onTapSegment != null,
+                    label: '${segment.start} 至 ${segment.end}，${segment.memoryCount} 条记忆',
                     child: InkWell(
-                      borderRadius: BorderRadius.circular(AppRadius.code),
+                      borderRadius: BorderRadius.circular(AppRadius.button),
                       onTap: onTapSegment == null
                           ? null
                           : () => onTapSegment!(segment),
@@ -88,17 +80,17 @@ class PhaseCard extends StatelessWidget {
                                   height:
                                       6 + 26 * (segment.memoryCount / maxCount),
                                   decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(2),
+                                    borderRadius: BorderRadius.circular(AppRadius.code),
                                     color: AppColors.primary.withValues(
                                       alpha: segment.memoryCount == 0
-                                          ? 0.12
-                                          : 0.45,
+                                          ? 0.14
+                                          : 0.5,
                                     ),
                                   ),
                                 ),
                               ),
                             ),
-                            const SizedBox(height: 4),
+                            const SizedBox(height: AppSpacing.xs),
                             Text(
                               segment.start,
                               style: Theme.of(context).textTheme.labelSmall,
@@ -114,10 +106,10 @@ class PhaseCard extends StatelessWidget {
                       ),
                     ),
                   ),
-              ],
-            ),
-          ],
-        ),
+                ),
+            ],
+          ),
+        ],
       ),
     );
   }

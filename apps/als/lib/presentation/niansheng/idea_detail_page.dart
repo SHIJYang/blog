@@ -8,6 +8,7 @@ import '../../data/models/idea_models.dart';
 import '../../data/services/idea_service.dart';
 import 'idea_edit_page.dart';
 import 'niansheng_board_page.dart' show NianshengState, stateColorOf;
+import '../widgets/states.dart';
 
 /// 想法详情：内容 / 迁移 / 历史 / AI 分析与质疑。
 ///
@@ -97,7 +98,7 @@ class _IdeaDetailPageState extends State<IdeaDetailPage> {
           controller: controller,
           autofocus: true,
           maxLength: 255,
-          decoration: const InputDecoration(hintText: '迁移原因（可选）'),
+          decoration: const InputDecoration(labelText: '迁移原因（可选）'),
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context), child: const Text('取消')),
@@ -119,8 +120,9 @@ class _IdeaDetailPageState extends State<IdeaDetailPage> {
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.error,
-              foregroundColor: Colors.white,
+              backgroundColor: AppColors.dangerSoft,
+              foregroundColor: AppColors.error,
+              side: const BorderSide(color: AppColors.dangerBorder),
             ),
             child: const Text('删除'),
           ),
@@ -176,12 +178,12 @@ class _IdeaDetailPageState extends State<IdeaDetailPage> {
           if (_idea != null) ...[
             IconButton(
               tooltip: '编辑',
-              icon: const Icon(Icons.edit_outlined, size: 20),
+              icon: const Icon(Icons.edit_outlined, size: 22),
               onPressed: _edit,
             ),
             IconButton(
               tooltip: '删除',
-              icon: const Icon(Icons.delete_outline, size: 20),
+              icon: const Icon(Icons.delete_outline, size: 22),
               onPressed: _delete,
             ),
             const SizedBox(width: AppSpacing.sm),
@@ -194,26 +196,17 @@ class _IdeaDetailPageState extends State<IdeaDetailPage> {
 
   Widget _buildBody() {
     if (_loading) {
-      return const Center(child: CircularProgressIndicator(strokeWidth: 2));
+      return const LoadStateView(loading: true);
     }
     if (_error != null || _idea == null) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(_error ?? '想法不存在', style: Theme.of(context).textTheme.bodySmall),
-            const SizedBox(height: AppSpacing.md),
-            OutlinedButton(onPressed: _load, child: const Text('重试')),
-          ],
-        ),
-      );
+      return LoadStateView(error: _error ?? '想法不存在', onRetry: _load);
     }
     final idea = _idea!;
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 720),
         child: ListView(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: const EdgeInsets.all(AppSpacing.md),
           children: [
             _buildHeader(idea),
             const SizedBox(height: AppSpacing.lg),
@@ -222,8 +215,10 @@ class _IdeaDetailPageState extends State<IdeaDetailPage> {
             _buildMoveRow(idea),
             const SizedBox(height: AppSpacing.xl),
             _buildAiSection(),
-            const SizedBox(height: AppSpacing.xl),
-            _buildHistory(),
+            if (_history.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.xl),
+              _buildHistory(),
+            ],
             const SizedBox(height: AppSpacing.xxxl),
           ],
         ),
@@ -232,31 +227,16 @@ class _IdeaDetailPageState extends State<IdeaDetailPage> {
   }
 
   Widget _buildHeader(Idea idea) {
-    final color = stateColorOf(idea.state);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Wrap(
-          spacing: AppSpacing.sm,
-          runSpacing: AppSpacing.xs,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 2),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(AppRadius.code),
-                color: color.withValues(alpha: 0.15),
-                border: Border.all(color: color.withValues(alpha: 0.4)),
-              ),
-              child: Text(
-                idea.stateName ?? idea.state,
-                style: TextStyle(fontSize: 12, color: color),
-              ),
-            ),
-            if (idea.priority > 0)
-              Text('优先级 P${idea.priority}', style: Theme.of(context).textTheme.labelSmall),
-            Text(formatDateTime(idea.createTime), style: Theme.of(context).textTheme.labelSmall),
-          ],
+        Text(
+          [
+            idea.stateName ?? idea.state,
+            if (idea.priority > 0) 'P${idea.priority}',
+            formatDateTime(idea.createTime),
+          ].join(' · '),
+          style: Theme.of(context).textTheme.labelSmall,
         ),
         if (idea.tagList.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.sm),
@@ -305,12 +285,12 @@ class _IdeaDetailPageState extends State<IdeaDetailPage> {
             const Spacer(),
             TextButton.icon(
               onPressed: _aiBusy ? null : () => _runAi('analyze'),
-              icon: const Icon(Icons.psychology_outlined, size: 16),
+              icon: const Icon(Icons.psychology_outlined, size: 18),
               label: const Text('分析'),
             ),
             TextButton.icon(
               onPressed: _aiBusy ? null : () => _runAi('challenge'),
-              icon: const Icon(Icons.gavel_outlined, size: 16),
+              icon: const Icon(Icons.gavel_outlined, size: 18),
               label: const Text('质疑'),
             ),
           ],
@@ -326,12 +306,7 @@ class _IdeaDetailPageState extends State<IdeaDetailPage> {
               ],
             ),
           ),
-        if (_analyses.isEmpty && !_aiBusy)
-          Text(
-            '让 AI 把想法摊开看：主张是什么、依赖哪些假设、有什么风险、该问自己什么。\n原始文本永远不会被覆盖。',
-            style: Theme.of(context).textTheme.bodySmall,
-          )
-        else
+        if (_analyses.isNotEmpty)
           for (final a in _analyses)
             _AnalysisCard(analysis: a),
       ],
@@ -344,10 +319,7 @@ class _IdeaDetailPageState extends State<IdeaDetailPage> {
       children: [
         Text('迁移历史', style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: AppSpacing.md),
-        if (_history.isEmpty)
-          Text('暂无迁移记录', style: Theme.of(context).textTheme.bodySmall)
-        else
-          for (final t in _history)
+        for (final t in _history)
             Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.sm),
               child: Row(
@@ -391,64 +363,77 @@ class _AnalysisCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isChallenge = analysis.kind == 'challenge';
-    return Card(
-      margin: const EdgeInsets.only(bottom: AppSpacing.md),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(
-                  isChallenge ? Icons.gavel_outlined : Icons.psychology_outlined,
-                  size: 14,
-                  color: isChallenge ? AppColors.warning : AppColors.primaryStrong,
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                Text(isChallenge ? '质疑' : '分析', style: Theme.of(context).textTheme.titleSmall),
-                if (analysis.model?.isNotEmpty == true) ...[
-                  const SizedBox(width: AppSpacing.sm),
-                  Text(analysis.model!, style: Theme.of(context).textTheme.labelSmall),
-                ],
-                const Spacer(),
-                Text(formatDateTime(analysis.createTime), style: Theme.of(context).textTheme.labelSmall),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.md),
-            if (analysis.degraded) ...[
-              // 红线：degraded=1 必须可视，显示提示 + 原始文本
-              Container(
-                padding: const EdgeInsets.all(AppSpacing.sm),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(AppRadius.button),
-                  color: AppColors.warning.withValues(alpha: 0.1),
-                  border: Border.all(color: AppColors.warning.withValues(alpha: 0.4)),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(Icons.info_outline, size: 14, color: AppColors.warning),
-                    const SizedBox(width: AppSpacing.sm),
-                    Expanded(
-                      child: Text(
-                        analysis.degradeMessage ?? 'AI 输出没能解析成结构，原始回答保留在下面。',
-                        style: const TextStyle(fontSize: 12, color: AppColors.warning),
-                      ),
-                    ),
-                  ],
+    return Container(
+      margin: const EdgeInsets.only(bottom: AppSpacing.lg),
+      padding: const EdgeInsets.only(left: AppSpacing.smPlus),
+      decoration: BoxDecoration(
+        border: Border(
+          left: BorderSide(
+            color: isChallenge ? AppColors.warning : AppColors.primary,
+            width: 2,
+          ),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                isChallenge ? Icons.gavel_outlined : Icons.psychology_outlined,
+                size: 16,
+                color: isChallenge ? AppColors.warning : AppColors.primaryStrong,
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Text(
+                isChallenge ? '质疑' : '分析',
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textPrimary,
                 ),
               ),
-              const SizedBox(height: AppSpacing.sm),
-              if (analysis.rawText?.isNotEmpty == true)
-                SelectableText(analysis.rawText!, style: Theme.of(context).textTheme.bodySmall),
-            ] else ...[
-              _Section(title: '主张', items: analysis.section('claims'), color: AppColors.primaryStrong),
-              _Section(title: '假设', items: analysis.section('assumptions'), color: AppColors.info),
-              _Section(title: '风险', items: analysis.section('risks'), color: AppColors.warning),
-              _Section(title: '该问自己的', items: analysis.section('questions'), color: AppColors.success),
+              if (analysis.model?.isNotEmpty == true) ...[
+                const SizedBox(width: AppSpacing.sm),
+                Text(analysis.model!, style: Theme.of(context).textTheme.labelSmall),
+              ],
+              const Spacer(),
+              Text(formatDateTime(analysis.createTime), style: Theme.of(context).textTheme.labelSmall),
             ],
+          ),
+          const SizedBox(height: AppSpacing.smPlus),
+          if (analysis.degraded) ...[
+            // 红线：degraded=1 必须可视，显示提示 + 原始文本
+            Container(
+              padding: const EdgeInsets.all(AppSpacing.sm),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(AppRadius.tag),
+                color: AppColors.warning.withValues(alpha: 0.1),
+                border: Border.all(color: AppColors.warning.withValues(alpha: 0.4)),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.info_outline, size: 16, color: AppColors.warning),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Text(
+                      analysis.degradeMessage ?? 'AI 输出没能解析成结构，原始回答保留在下面。',
+                      style: const TextStyle(fontSize: 12, color: AppColors.warning),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            if (analysis.rawText?.isNotEmpty == true)
+              SelectableText(analysis.rawText!, style: Theme.of(context).textTheme.bodySmall),
+          ] else ...[
+            _Section(title: '主张', items: analysis.section('claims'), color: AppColors.primaryStrong),
+            _Section(title: '假设', items: analysis.section('assumptions'), color: AppColors.info),
+            _Section(title: '风险', items: analysis.section('risks'), color: AppColors.warning),
+            _Section(title: '该问自己的', items: analysis.section('questions'), color: AppColors.success),
           ],
-        ),
+        ],
       ),
     );
   }

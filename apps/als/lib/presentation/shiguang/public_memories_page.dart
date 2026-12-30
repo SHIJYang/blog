@@ -43,7 +43,8 @@ class PublicMemoriesList extends StatelessWidget {
           service.page(current: current, size: size, refresh: refresh),
       emptyMessage: '还没有人把记忆公开在这里。',
       emptyIcon: Icons.public_outlined,
-      itemBuilder: (context, item, _) => _PublicMemoryCard(
+      itemPadding: EdgeInsets.zero,
+      itemBuilder: (context, item, _) => _PublicMemoryRow(
         item: item,
         token: token,
         onTap: () => _openDetail(context, item),
@@ -60,8 +61,8 @@ class PublicMemoriesList extends StatelessWidget {
   }
 }
 
-class _PublicMemoryCard extends StatelessWidget {
-  const _PublicMemoryCard({required this.item, required this.token, this.onTap});
+class _PublicMemoryRow extends StatelessWidget {
+  const _PublicMemoryRow({required this.item, required this.token, this.onTap});
 
   final PublicMemory item;
   final String? token;
@@ -69,95 +70,92 @@ class _PublicMemoryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (item.coverPhoto?.isNotEmpty == true)
-              SizedBox(
-                width: double.infinity,
-                height: 180,
-                child: AuthedImage(
-                  url: item.coverPhoto!,
-                  token: token,
-                  fit: BoxFit.cover,
-                  cacheWidth: 880,
-                ),
-              ),
-            Padding(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              child: Column(
+    final metaStyle = Theme.of(context).textTheme.labelSmall;
+    final hasCover = item.coverPhoto?.isNotEmpty == true;
+    return Container(
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: AppColors.borderSubtle)),
+      ),
+      child: Semantics(
+        button: onTap != null,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(AppRadius.button),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.smPlus),
+              child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    item.title?.isNotEmpty == true ? item.title! : '（无标题）',
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  if (item.diary?.isNotEmpty == true) ...[
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      item.diary!,
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                  ],
-                  const SizedBox(height: AppSpacing.sm),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Wrap(
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          item.title?.isNotEmpty == true ? item.title! : '（无标题）',
+                          style: AppFonts.serif(
+                            19,
+                            weight: FontWeight.w600,
+                            color: AppColors.textPrimary,
+                            height: 1.35,
+                          ),
+                        ),
+                        if (item.diary?.isNotEmpty == true) ...[
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(
+                            item.diary!,
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ],
+                        const SizedBox(height: AppSpacing.sm),
+                        Wrap(
                           spacing: AppSpacing.sm,
                           runSpacing: AppSpacing.xs,
+                          crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            for (final e in item.emotionList.take(3))
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: AppSpacing.sm,
-                                  vertical: 2,
-                                ),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(
-                                    AppRadius.code,
-                                  ),
-                                  color: emotionColor(e)
-                                      .withValues(alpha: 0.12),
-                                ),
-                                child: Text(
-                                  e,
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    color: emotionColor(e),
-                                  ),
-                                ),
+                            for (final e in item.emotionList.take(2))
+                              Text(
+                                e,
+                                style: metaStyle?.copyWith(color: emotionColor(e)),
                               ),
+                            Text(
+                              (item.authorNickname?.isNotEmpty == true)
+                                  ? item.authorNickname!
+                                  : '匿名',
+                              style: metaStyle,
+                            ),
+                            Text(
+                              formatDate(item.finishTime ?? item.createTime),
+                              style: metaStyle,
+                            ),
                           ],
                         ),
-                      ),
-                      const Icon(
-                        Icons.person_outline,
-                        size: 13,
-                        color: AppColors.textMuted,
-                      ),
-                      Text(
-                        (item.authorNickname?.isNotEmpty == true)
-                            ? item.authorNickname!
-                            : '匿名',
-                        style: Theme.of(context).textTheme.labelSmall,
-                      ),
-                      Text(
-                        formatDate(item.finishTime ?? item.createTime),
-                        style: Theme.of(context).textTheme.labelSmall,
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
+                  if (hasCover) ...[
+                    const SizedBox(width: AppSpacing.md),
+                    SizedBox(
+                      width: 88,
+                      height: 88,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(AppRadius.tag),
+                        child: AuthedImage(
+                          url: item.coverPhoto!,
+                          token: token,
+                          fit: BoxFit.cover,
+                          cacheWidth: 176,
+                        ),
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
-          ],
+          ),
         ),
       ),
     );

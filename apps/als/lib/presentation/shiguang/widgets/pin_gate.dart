@@ -89,11 +89,6 @@ class _PinDialogState extends State<_PinDialog> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            '封存的记忆需要 PIN 解锁，令牌 5 分钟内有效。',
-            style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
-          ),
-          const SizedBox(height: AppSpacing.md),
           TextField(
             controller: _controller,
             autofocus: true,
@@ -103,7 +98,7 @@ class _PinDialogState extends State<_PinDialog> {
             enabled: !_verifying,
             style: const TextStyle(letterSpacing: 6),
             decoration: InputDecoration(
-              hintText: '4-6 位数字',
+              labelText: '4-6 位数字',
               counterText: '',
               errorText: _error,
             ),
@@ -119,7 +114,14 @@ class _PinDialogState extends State<_PinDialog> {
         ElevatedButton(
           onPressed: _verifying ? null : _verify,
           child: _verifying
-              ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+              ? const SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: AppColors.onPrimaryButton,
+                  ),
+                )
               : const Text('解锁'),
         ),
       ],

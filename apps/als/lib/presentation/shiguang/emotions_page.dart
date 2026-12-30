@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 import '../../core/network/api_client.dart';
 import '../../core/network/api_exception.dart';
@@ -7,7 +8,6 @@ import '../../core/utils/labels.dart';
 import '../../data/models/memory_models.dart';
 import '../../data/services/memory_service.dart';
 import '../widgets/states.dart';
-import 'package:provider/provider.dart';
 
 /// 情绪统计：分布条形图（情绪优先的产品口径，锚点不是事件是心情）。
 class EmotionsPage extends StatefulWidget {
@@ -69,22 +69,24 @@ class _EmotionsPageState extends State<EmotionsPage> {
     if (_loading) return const LoadStateView(loading: true);
     if (_error != null) return LoadStateView(error: _error, onRetry: _load);
     if (_stats.isEmpty) {
-      return const EmptyState(message: '还没有留下情绪的痕迹。\n对话时「拾光」会先感知心情，再回应内容。', icon: Icons.mood_outlined);
+      return const EmptyState(message: '还没有情绪记录。', icon: Icons.mood_outlined);
     }
     return ListView(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      padding: const EdgeInsets.all(AppSpacing.md),
       children: [
-        Text(
-          total > 0 ? '共 $total 次情绪锚点' : '',
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
-        const SizedBox(height: AppSpacing.lg),
+        if (total > 0) ...[
+          Text(
+            '共 $total 次情绪锚点',
+            style: Theme.of(context).textTheme.labelSmall,
+          ),
+          const SizedBox(height: AppSpacing.md),
+        ],
         for (final s in _stats)
           Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.md),
+            padding: const EdgeInsets.only(bottom: AppSpacing.lg),
             child: _EmotionBar(stat: s, total: total),
           ),
-        const SizedBox(height: AppSpacing.xxl),
+        const SizedBox(height: AppSpacing.lg),
       ],
     );
   }
@@ -105,7 +107,15 @@ class _EmotionBar extends StatelessWidget {
       children: [
         Row(
           children: [
-            Text(stat.emotion, style: Theme.of(context).textTheme.titleSmall),
+            Text(
+              stat.emotion,
+              style: const TextStyle(
+                fontSize: 15,
+                height: 1.4,
+                fontWeight: FontWeight.w500,
+                color: AppColors.textPrimary,
+              ),
+            ),
             const Spacer(),
             Text(
               '${stat.count} 次 · ${(ratio * 100).toStringAsFixed(0)}%',
@@ -113,7 +123,7 @@ class _EmotionBar extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: AppSpacing.xs),
+        const SizedBox(height: AppSpacing.sm),
         ClipRRect(
           borderRadius: BorderRadius.circular(AppRadius.code),
           child: TweenAnimationBuilder<double>(

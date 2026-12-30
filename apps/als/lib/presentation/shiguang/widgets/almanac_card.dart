@@ -30,17 +30,8 @@ class AlmanacCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final data = day;
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: AppColors.border),
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFFFDFBF4), AppColors.elevated],
-        ),
-      ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
       child: data != null
           ? _buildData(data)
           : loading
@@ -53,14 +44,6 @@ class AlmanacCard extends StatelessWidget {
     final ganZhi = [data.ganZhiYear, data.ganZhiMonth, data.ganZhiDay]
         .where((e) => e.isNotEmpty)
         .join(' · ');
-    final meta = [
-      if (data.zodiac.isNotEmpty) '生肖${data.zodiac}',
-      if (data.constellation.isNotEmpty) data.constellation,
-      if (data.dayWuXing.isNotEmpty) data.dayWuXing,
-      if (data.xiu.isNotEmpty) data.xiu,
-      if (data.liuYao.isNotEmpty) '六曜${data.liuYao}',
-      if (data.chongSha.isNotEmpty) data.chongSha,
-    ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -136,13 +119,6 @@ class AlmanacCard extends StatelessWidget {
         _YiJiRow(label: '宜', items: data.yi, color: AppColors.success),
         const SizedBox(height: AppSpacing.xs),
         _YiJiRow(label: '忌', items: data.ji, color: AppColors.error),
-        if (meta.isNotEmpty) ...[
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            meta.join(' · '),
-            style: AppFonts.mono(size: 10.5, color: AppColors.textMuted),
-          ),
-        ],
         if (stat != null) ...[
           const SizedBox(height: AppSpacing.xs),
           _StatLine(stat: stat!, sealedCount: sealedCount),
@@ -220,22 +196,15 @@ class _YiJiRow extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          width: 22,
-          height: 22,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.10),
-            borderRadius: BorderRadius.circular(AppRadius.code),
-            border: Border.all(color: color.withValues(alpha: 0.28)),
-          ),
+        SizedBox(
+          width: 20,
           child: Text(
             label,
             style: TextStyle(
-              fontSize: 12,
+              fontSize: 14,
               fontWeight: FontWeight.w600,
               color: color,
-              height: 1.2,
+              height: 1.6,
             ),
           ),
         ),
@@ -244,7 +213,7 @@ class _YiJiRow extends StatelessWidget {
           child: Text(
             items.isEmpty ? '—' : items.join(' · '),
             style: const TextStyle(
-              fontSize: 13.5,
+              fontSize: 14,
               height: 1.6,
               color: AppColors.textPrimary,
             ),
@@ -275,14 +244,14 @@ class _StatLine extends StatelessWidget {
       children: [
         const Icon(
           Icons.local_fire_department_outlined,
-          size: 13,
+          size: 15,
           color: AppColors.primary,
         ),
-        const SizedBox(width: AppSpacing.xs),
+        const SizedBox(width: AppSpacing.sm),
         Expanded(
           child: Text(
             parts.join(' · '),
-            style: AppFonts.mono(size: 10.5, color: AppColors.textMuted),
+            style: AppFonts.mono(size: 11, color: AppColors.textMuted),
           ),
         ),
       ],
@@ -302,11 +271,10 @@ class _Tag extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 2),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(AppRadius.code),
-        border: Border.all(color: color.withValues(alpha: 0.26)),
+        color: color.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(AppRadius.tag),
       ),
-      child: Text(text, style: TextStyle(fontSize: 11, color: color, height: 1.4)),
+      child: Text(text, style: TextStyle(fontSize: 12, color: color, height: 1.4)),
     );
   }
 }

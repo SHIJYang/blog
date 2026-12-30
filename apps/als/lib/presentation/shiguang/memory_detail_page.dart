@@ -17,10 +17,10 @@ import 'widgets/authed_image.dart';
 import 'widgets/chat_widgets.dart';
 import 'widgets/persona_picker_sheet.dart';
 import 'widgets/privacy_menu.dart';
-import 'widgets/sediment_badge.dart';
 import 'public_article_detail_page.dart';
 import '../widgets/dawn/dawn_widgets.dart';
 import '../widgets/states.dart';
+import '../widgets/uiverse/uiverse_widgets.dart';
 
 /// 本地乐观消息（服务端落库前的过渡展示；刷新详情后以服务端历史为准）。
 class _Extra {
@@ -350,7 +350,7 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
         title: const Text('凝聚成日记'),
         content: TextField(
           controller: titleController,
-          decoration: const InputDecoration(hintText: '标题（可选）'),
+          decoration: const InputDecoration(labelText: '标题（可选）'),
         ),
         actions: [
           TextButton(
@@ -438,18 +438,18 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
             children: [
               TextField(
                 controller: titleController,
-                decoration: const InputDecoration(hintText: '标题'),
+                decoration: const InputDecoration(labelText: '标题'),
               ),
               const SizedBox(height: AppSpacing.md),
               TextField(
                 controller: emotionsController,
-                decoration: const InputDecoration(hintText: '情绪标签'),
+                decoration: const InputDecoration(labelText: '情绪标签'),
               ),
               const SizedBox(height: AppSpacing.md),
               TextField(
                 controller: diaryController,
                 maxLines: 6,
-                decoration: const InputDecoration(hintText: '正文'),
+                decoration: const InputDecoration(labelText: '正文'),
               ),
             ],
           ),
@@ -565,8 +565,9 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.error,
-              foregroundColor: Colors.white,
+              backgroundColor: AppColors.dangerSoft,
+              foregroundColor: AppColors.error,
+              side: const BorderSide(color: AppColors.dangerBorder),
             ),
             child: const Text('废弃'),
           ),
@@ -600,7 +601,7 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
           maxLines: 3,
           maxLength: 200,
           autofocus: true,
-          decoration: const InputDecoration(hintText: '内容'),
+          decoration: const InputDecoration(labelText: '内容'),
         ),
         actions: [
           TextButton(
@@ -662,17 +663,17 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
         actions: [
           IconButton(
             tooltip: 'AI 性格',
-            icon: const Icon(Icons.auto_awesome_outlined, size: 20),
+            icon: const Icon(Icons.auto_awesome_outlined, size: 22),
             onPressed: _loading || _error != null ? null : _pickPersona,
           ),
           IconButton(
             tooltip: '编辑',
-            icon: const Icon(Icons.edit_outlined, size: 20),
+            icon: const Icon(Icons.edit_outlined, size: 22),
             onPressed: _loading || _error != null ? null : _edit,
           ),
           IconButton(
             tooltip: '废弃',
-            icon: const Icon(Icons.delete_outline, size: 20),
+            icon: const Icon(Icons.delete_outline, size: 22),
             onPressed: _loading || _error != null ? null : _abandon,
           ),
           const SizedBox(width: AppSpacing.sm),
@@ -693,25 +694,67 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
     return Center(
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: wide ? 760 : double.infinity),
-        child: ListView(
-          padding: const EdgeInsets.all(AppSpacing.md),
+        child: Column(
           children: [
-            _buildHeader(note, jwt, sealedToken),
-            const SizedBox(height: AppSpacing.lg),
-            // 对话是主体（照片记忆进来第一步就是聊）
-            _buildChat(jwt, sealedToken),
-            const SizedBox(height: AppSpacing.lg),
-            if (_sedimentPulse) ...[
-              _SedimentRipple(level: note.sedimentLevel),
-              const SizedBox(height: AppSpacing.sm),
-            ],
-            _buildCondenseRow(),
-            const SizedBox(height: AppSpacing.xl),
-            _buildDiary(note),
-            const SizedBox(height: AppSpacing.xl),
-            _buildInsights(),
-            const SizedBox(height: AppSpacing.xxxl),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                children: [
+                  _buildHeader(note, jwt, sealedToken),
+                  const SizedBox(height: AppSpacing.lg),
+                  // 对话是主体（照片记忆进来第一步就是聊）
+                  _buildChat(jwt, sealedToken),
+                  const SizedBox(height: AppSpacing.lg),
+                  if (_sedimentPulse) ...[
+                    _SedimentRipple(level: note.sedimentLevel),
+                    const SizedBox(height: AppSpacing.sm),
+                  ],
+                  _buildCondenseRow(),
+                  const SizedBox(height: AppSpacing.xl),
+                  if (note.finalDiary?.isNotEmpty == true) ...[
+                    _buildDiary(note),
+                    const SizedBox(height: AppSpacing.xl),
+                  ],
+                  _buildInsights(),
+                  const SizedBox(height: AppSpacing.md),
+                ],
+              ),
+            ),
+            _buildComposerBar(),
           ],
+        ),
+      ),
+    );
+  }
+
+  /// 输入栏常驻底部，不随内容滚走。
+  Widget _buildComposerBar() {
+    return SafeArea(
+      top: false,
+      child: Container(
+        decoration: const BoxDecoration(
+          border: Border(top: BorderSide(color: AppColors.borderSubtle)),
+        ),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.md,
+          AppSpacing.sm,
+          AppSpacing.md,
+          AppSpacing.sm,
+        ),
+        child: DawnPromptComposer(
+          controller: _chatController,
+          busy: _sending,
+          enabled: !_sending,
+          placeholder: '说点什么…',
+          showAttach: true,
+          autofocus: widget.freshPhoto,
+          onAttach: _sending ? null : _sendImage,
+          onSend: (text) {
+            final content = text.trim();
+            if (content.isEmpty || _sending) return;
+            _chatController.clear();
+            _sendText(content);
+          },
         ),
       ),
     );
@@ -752,37 +795,31 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
           ],
         ),
         const SizedBox(height: AppSpacing.sm),
-        Wrap(
-          spacing: AppSpacing.sm,
-          runSpacing: AppSpacing.xs,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            MiniBadge(
-              text: statusLabel(note.status),
-              color: statusColor(note.status),
-            ),
+        Text(
+          [
+            statusLabel(note.status),
             if (note.sedimentLevel > 0)
-              SedimentBadge(level: note.sedimentLevel),
-            for (final e in note.emotionList)
-              MiniBadge(text: e, color: emotionColor(e)),
-            Text(
-              formatDateTime(note.finishTime ?? note.createTime),
-              style: Theme.of(context).textTheme.labelSmall,
-            ),
-          ],
+              switch (note.sedimentLevel) {
+                3 => '时光沉淀',
+                2 => '深沉淀',
+                _ => '轻沉淀',
+              },
+            ...note.emotionList,
+            formatDateTime(note.finishTime ?? note.createTime),
+          ].join(' · '),
+          style: Theme.of(context).textTheme.labelSmall,
         ),
         if (_articleId != null)
           Padding(
             padding: const EdgeInsets.only(top: AppSpacing.xs),
-            child: TextButton.icon(
+            child: UiverseCtaButton(
+              label: '查看公开文章',
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute(
                   builder: (_) =>
                       PublicArticleDetailPage(articleId: _articleId!),
                 ),
               ),
-              icon: const Icon(Icons.open_in_new, size: 16),
-              label: const Text('查看公开文章'),
             ),
           ),
       ],
@@ -798,21 +835,22 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
     return Wrap(
       spacing: AppSpacing.sm,
       runSpacing: AppSpacing.sm,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        OutlinedButton.icon(
-          onPressed: _condenseAction,
-          icon: const Icon(Icons.auto_stories_outlined, size: 16),
-          label: const Text('凝聚日记'),
-        ),
         ElevatedButton.icon(
           onPressed: _condenseAndPublish,
-          icon: const Icon(Icons.publish_outlined, size: 16),
+          icon: const Icon(Icons.publish_outlined, size: 18),
           label: const Text('凝聚并发布'),
         ),
+        OutlinedButton.icon(
+          onPressed: _condenseAction,
+          icon: const Icon(Icons.auto_stories_outlined, size: 18),
+          label: const Text('凝聚日记'),
+        ),
         if (canDraft)
-          OutlinedButton.icon(
+          TextButton.icon(
             onPressed: _toDraft,
-            icon: const Icon(Icons.post_add_outlined, size: 16),
+            icon: const Icon(Icons.post_add_outlined, size: 18),
             label: const Text('转为博客草稿'),
           ),
       ],
@@ -864,20 +902,12 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
   }
 
   Widget _buildDiary(MemoryNote note) {
-    final diary = note.finalDiary;
-    final empty = diary == null || diary.isEmpty;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text('日记', style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: AppSpacing.sm),
-        if (empty)
-          Text(
-            '暂无日记',
-            style: Theme.of(context).textTheme.bodySmall,
-          )
-        else
-          SelectableText(diary, style: Theme.of(context).textTheme.bodyLarge),
+        SelectableText(note.finalDiary!, style: Theme.of(context).textTheme.bodyLarge),
       ],
     );
   }
@@ -897,67 +927,45 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
             const Spacer(),
             TextButton.icon(
               onPressed: _addInsight,
-              icon: const Icon(Icons.add, size: 16),
+              icon: const Icon(Icons.add, size: 18),
               label: const Text('收藏一个'),
             ),
           ],
         ),
-        if (_insights.isEmpty)
-          Text(
-            '暂无闪光点',
-            style: Theme.of(context).textTheme.bodySmall,
-          )
-        else
-          for (final insight in _insights)
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-              child: Card(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.md,
-                    vertical: AppSpacing.sm,
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        insight.source == 1
-                            ? Icons.auto_awesome
-                            : Icons.front_hand_outlined,
-                        size: 14,
-                        color: emotionColor(insight.emotion ?? ''),
-                      ),
-                      const SizedBox(width: AppSpacing.sm),
-                      Expanded(
-                        child: Text(
-                          insight.content ?? '',
-                          style: Theme.of(context).textTheme.bodyMedium,
-                        ),
-                      ),
-                      IconButton(
-                        tooltip: '升级为想法',
-                        icon: const Icon(
-                          Icons.emoji_objects_outlined,
-                          size: 18,
-                        ),
-                        onPressed: () => _upgradeInsight(insight),
-                      ),
-                      IconButton(
-                        tooltip: '删除',
-                        icon: const Icon(Icons.close, size: 16),
-                        onPressed: () async {
-                          try {
-                            await _memoryService.insightDelete(insight.id);
-                            setState(() => _insights.remove(insight));
-                          } on ApiException catch (e) {
-                            if (mounted) showAppMessage(context, e.message);
-                          }
-                        },
-                      ),
-                    ],
+        for (final insight in _insights)
+          Container(
+            decoration: const BoxDecoration(
+              border: Border(bottom: BorderSide(color: AppColors.borderSubtle)),
+            ),
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    insight.content ?? '',
+                    style: Theme.of(context).textTheme.bodyMedium,
                   ),
                 ),
-              ),
+                IconButton(
+                  tooltip: '升级为想法',
+                  icon: const Icon(Icons.emoji_objects_outlined, size: 18),
+                  onPressed: () => _upgradeInsight(insight),
+                ),
+                IconButton(
+                  tooltip: '删除',
+                  icon: const Icon(Icons.close, size: 18),
+                  onPressed: () async {
+                    try {
+                      await _memoryService.insightDelete(insight.id);
+                      setState(() => _insights.remove(insight));
+                    } on ApiException catch (e) {
+                      if (mounted) showAppMessage(context, e.message);
+                    }
+                  },
+                ),
+              ],
             ),
+          ),
       ],
     );
   }
@@ -1055,22 +1063,6 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
               onTap: (i) => _openRecalled(_lastRecalls![i]),
             ),
           ),
-        const SizedBox(height: AppSpacing.md),
-        DawnPromptComposer(
-          controller: _chatController,
-          busy: _sending,
-          enabled: !_sending,
-          placeholder: '说点什么，或者只发一张照片…',
-          showAttach: true,
-          autofocus: widget.freshPhoto,
-          onAttach: _sending ? null : _sendImage,
-          onSend: (text) {
-            final content = text.trim();
-            if (content.isEmpty || _sending) return;
-            _chatController.clear();
-            _sendText(content);
-          },
-        ),
       ],
     );
   }
