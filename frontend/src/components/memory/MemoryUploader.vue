@@ -22,15 +22,14 @@
       <span class="upload-icon" aria-hidden="true">
         <ImagePlus :size="22" :stroke-width="1.6" />
       </span>
-      <p class="upload-text">拖入或点击上传一张照片</p>
-      <p class="upload-sub">拾光会为你记住这一刻</p>
+      <p class="upload-text">上传照片</p>
     </template>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref } from 'vue'
-import { ElMessage } from 'element-plus'
+import { UiMessage } from '@/components/ui/feedback'
 import { ImagePlus } from 'lucide-vue-next'
 import { createMemory } from '@/api/memory'
 
@@ -70,10 +69,10 @@ async function performUpload(file: File) {
   loading.value = true
   try {
     const note = await createMemory(file)
-    ElMessage.success('时刻已收藏')
+    UiMessage.success('时刻已收藏')
     emit('created', note)
   } catch (e: any) {
-    ElMessage.error(e?.message || '上传失败')
+    UiMessage.error(e?.message || '上传失败')
   } finally {
     loading.value = false
   }

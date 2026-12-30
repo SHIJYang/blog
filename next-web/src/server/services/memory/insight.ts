@@ -3,6 +3,8 @@ import { getDb } from '../../db/client'
 import { memoryInsight } from '../../db/schema'
 import { AppError } from '../../http/result'
 import { chat, embed, normalizeVector } from '../ai/client'
+import { isAgentSkillEnabled } from '../ai/settings'
+import { resolveSkillPrompt } from '../ai/skills'
 import { INSIGHT_SOURCE, truncate } from './common'
 import { mapToCanonical } from './emotion'
 
@@ -162,7 +164,13 @@ ${
 
   let raw: string
   try {
-    raw = await chat(SYSTEM_PROMPT, [prompt], 800, 0.5)
+    if (!(await isAgentSkillEnabled('shiguang.insight_extract'))) {
+      throw new Error('闪光点提炼已在后台停用')
+    }
+    const systemPrompt = await resolveSkillPrompt('shiguang.insight_extract', SYSTEM_PROMPT, {
+      applyPersona: false,
+    })
+    raw = await chat(systemPrompt, [prompt], 800, 0.5)
   } catch (error) {
     console.warn('[memory] 闪光点提炼失败:', (error as Error).message)
     throw new AppError(500, '闪光点提炼失败，请稍后再试')

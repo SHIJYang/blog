@@ -33,7 +33,7 @@ export async function ensureDefaultProviders() {
       name: 'Agnes',
       baseUrl: 'https://api.agnes-ai.cn/v1/chat/completions',
       apiKey: '',
-      model: 'agnes-2.5-flash',
+      model: 'agnes-3.0-flash',
       isActive: 1,
       enabled: 1,
     },
@@ -58,6 +58,7 @@ export async function ensureDefaultProviders() {
       .set({ apiKey: legacy.value.trim(), updateTime: new Date() })
       .where(and(eq(aiProvider.name, 'Agnes'), eq(aiProvider.apiKey, '')))
   }
+  invalidateProviderCache()
 }
 
 export async function listProviders() {
@@ -75,8 +76,22 @@ async function getActiveProvider(): Promise<AiProviderRow | undefined> {
 
 export type ResolvedProvider = { url: string; model: string; apiKey: string }
 
-/** 解析当前对话供应商参数，供 chat 调用 */
+const PROVIDER_CACHE_TTL_MS = 30_000
+let activeProviderCache: {
+  value: ResolvedProvider & { baseUrl: string; name: string }
+  expiresAt: number
+} | null = null
+
+export function invalidateProviderCache(): void {
+  activeProviderCache = null
+}
+
+/** 解析当前对话供应商参数，供 chat / Agent 调用；30 秒进程内缓存，管理端变更立即失效 */
 export async function resolveActiveProvider(): Promise<ResolvedProvider & { baseUrl: string; name: string }> {
+  const now = Date.now()
+  if (activeProviderCache && activeProviderCache.expiresAt > now) {
+    return activeProviderCache.value
+  }
   const provider = await getActiveProvider()
   if (!provider) {
     throw new AppError(500, '未配置 AI 对话供应商，请在后台添加并激活')
@@ -90,13 +105,15 @@ export async function resolveActiveProvider(): Promise<ResolvedProvider & { base
   if (!provider.baseUrl?.trim() || !provider.model?.trim()) {
     throw new AppError(500, `当前 AI 对话供应商（${provider.name}）接口地址或模型未配置`)
   }
-  return {
+  const resolved = {
     name: provider.name,
     baseUrl: provider.baseUrl,
     url: provider.baseUrl,
     model: provider.model,
     apiKey: provider.apiKey,
   }
+  activeProviderCache = { value: resolved, expiresAt: now + PROVIDER_CACHE_TTL_MS }
+  return resolved
 }
 
 async function ensureAtLeastOneActive() {
@@ -132,6 +149,7 @@ export async function createProvider(input: ProviderInput) {
     })
     .returning()
   await ensureAtLeastOneActive()
+  invalidateProviderCache()
   return row
 }
 
@@ -164,6 +182,7 @@ export async function updateProvider(id: number, input: ProviderInput) {
     .returning()
 
   await ensureAtLeastOneActive()
+  invalidateProviderCache()
   return row
 }
 
@@ -175,6 +194,7 @@ export async function deleteProvider(id: number) {
     throw new AppError(400, '不能删除当前激活的供应商，请先切换激活')
   }
   await db.delete(aiProvider).where(eq(aiProvider.id, id))
+  invalidateProviderCache()
 }
 
 export async function activateProvider(id: number) {
@@ -185,23 +205,55 @@ export async function activateProvider(id: number) {
 
   await db.update(aiProvider).set({ isActive: 0, updateTime: new Date() }).where(ne(aiProvider.id, id))
   await db.update(aiProvider).set({ isActive: 1, updateTime: new Date() }).where(eq(aiProvider.id, id))
+  invalidateProviderCache()
 }
 
 export async function testProvider(id: number) {
   const db = getDb()
   const [provider] = await db.select().from(aiProvider).where(eq(aiProvider.id, id)).limit(1)
   if (!provider) throw new AppError(404, '供应商不存在')
+  if (!provider.enabled) {
+    return { reachable: 'false', message: '该供应商已停用，请先启用' }
+  }
   if (!provider.apiKey?.trim()) {
     return { reachable: 'false', message: '该供应商未配置 API Key' }
   }
+  if (!provider.baseUrl?.trim() || !provider.model?.trim()) {
+    return { reachable: 'false', message: '该供应商未配置接口地址或模型' }
+  }
   try {
-    await resolveActiveProvider()
+    const response = await fetch(provider.baseUrl, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${provider.apiKey.trim()}`,
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify({
+        model: provider.model.trim(),
+        messages: [{ role: 'user', content: 'ping' }],
+        max_tokens: 8,
+        stream: false,
+      }),
+      signal: AbortSignal.timeout(10_000),
+    })
+    if (!response.ok) {
+      return {
+        reachable: 'false',
+        message: `供应商返回 HTTP ${response.status}`,
+        provider: provider.name,
+      }
+    }
     return {
       reachable: 'true',
-      message: '配置已就绪（联通测试需实际发一次对话验证）',
+      message: '连接成功，模型可返回响应',
       provider: provider.name,
     }
   } catch (error) {
-    return { reachable: 'false', message: (error as AppError).message }
+    return {
+      reachable: 'false',
+      message: `连接失败：${(error as Error).message}`,
+      provider: provider.name,
+    }
   }
 }

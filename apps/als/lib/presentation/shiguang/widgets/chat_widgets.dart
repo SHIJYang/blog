@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../data/models/memory_models.dart';
+import '../../widgets/uiverse/uiverse_widgets.dart';
 import 'authed_image.dart';
 
 /// 「拾光正在输入…」指示气泡（网络在途时显示）。
@@ -26,11 +27,7 @@ class TypingBubble extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const SizedBox(
-              width: 12,
-              height: 12,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            ),
+            const UiverseBouncingDots(size: 6),
             const SizedBox(width: AppSpacing.sm),
             Text('拾光正在输入…', style: Theme.of(context).textTheme.bodySmall),
           ],

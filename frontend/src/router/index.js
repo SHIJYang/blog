@@ -135,13 +135,21 @@ const routes = [
         path: 'configs',
         name: 'AdminConfigs',
         component: () => import('@/views/admin/configs/index.vue'),
-        meta: { title: '系统配置', roles: ['ADMIN'] }
+        meta: { title: '站点配置', roles: ['ADMIN'] }
+      },
+      {
+        path: 'ai',
+        name: 'AdminAiCenter',
+        component: () => import('@/views/admin/ai/index.vue'),
+        meta: { title: 'AI 中心', roles: ['ADMIN'] }
       },
       {
         path: 'ai-model',
-        name: 'AdminAiModel',
-        component: () => import('@/views/admin/configs/aiModel.vue'),
-        meta: { title: 'AI 对话配置', roles: ['ADMIN'] }
+        redirect: { path: '/admin/ai', query: { tab: 'providers' } }
+      },
+      {
+        path: 'ai-agent',
+        redirect: { path: '/admin/ai', query: { tab: 'capabilities' } }
       },
       {
         path: 'memory',

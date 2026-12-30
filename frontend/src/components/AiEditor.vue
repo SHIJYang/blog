@@ -29,58 +29,39 @@ const emit = defineEmits(['update:modelValue'])
 const editorRef = ref(null)
 let aiEditor = null
 
-const AGNES_ENDPOINT = 'https://apihub.agnes-ai.com/v1/chat/completions'
-const AGNES_MODEL = 'agnes-3.0-flash'
+const AI_EDITOR_URL = '/api/ai/editor'
 
 /**
- * AI 写作密钥不再写死在源码里：
- * 优先读构建环境变量 VITE_AGNES_API_KEY，其次复用「Agnes 图片/视频」工具保存在本地的 agnes_api_key。
- * 没有密钥时编辑器仍可正常写作，只是不启用 AI 润色。
+ * 编辑器 AI 统一走后端代理 `/api/ai/editor`：
+ * 浏览器不再持有供应商 API Key，也不直连外部模型地址；未登录时编辑器仍可正常写作。
  */
-function resolveApiKey() {
-  return import.meta.env.VITE_AGNES_API_KEY || localStorage.getItem('agnes_api_key') || ''
-}
-
-function buildAiConfig(apiKey) {
+function buildAiConfig(token) {
   return {
     models: {
       custom: {
-        url: AGNES_ENDPOINT,
+        url: AI_EDITOR_URL,
 
         headers: () => ({
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${apiKey}`
+          'Authorization': `Bearer ${token}`
         }),
 
-        // 把 AiEditor 传入的 prompt 转为 Agnes 请求体（兼容 OpenAI 格式）
+        // 只发送用户消息：system 提示词由后端按 AI 中心的 Skill 配置注入
         wrapPayload: (message) => {
           return JSON.stringify({
-            model: AGNES_MODEL,
             stream: true,
             temperature: 0.7,
             max_tokens: 4096,
             messages: [
               {
-                role: 'system',
-                content: [
-                  '你是一位专业的中文写作助手。',
-                  '请根据用户的指令处理以下内容。',
-                  '要求：',
-                  '1. 直接输出结果，不要添加解释说明；',
-                  '2. 保持原文的核心意思不变；',
-                  '3. 使用流畅自然的中文；',
-                  '4. 如果是润色/改写，保持与原文相近的篇幅。'
-                ].join('\n')
-              },
-              {
                 role: 'user',
-                content: message
+                content: typeof message === 'string' ? message : String(message ?? '')
               }
             ]
           })
         },
 
-        // 解析 Agnes 返回的 OpenAI SSE 流式数据
+        // 解析 OpenAI 兼容 SSE 流式数据
         parseMessage: (message) => {
           if (typeof message === 'string' && message.trim() === '[DONE]') {
             return { role: 'assistant', content: '', index: 0, status: 2 }
@@ -117,7 +98,7 @@ function buildAiConfig(apiKey) {
 }
 
 onMounted(() => {
-  const apiKey = resolveApiKey()
+  const token = localStorage.getItem('token') || ''
   aiEditor = new AiEditor({
     element: editorRef.value,
     placeholder: props.placeholder,
@@ -126,7 +107,7 @@ onMounted(() => {
     onChange: (editor) => {
       emit('update:modelValue', editor.getHtml())
     },
-    ...(apiKey ? { ai: buildAiConfig(apiKey) } : {})
+    ...(token ? { ai: buildAiConfig(token) } : {})
   })
 })
 

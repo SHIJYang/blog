@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, ilike, or } from 'drizzle-orm'
+import { and, asc, count, desc, eq, ilike, ne, notLike, or } from 'drizzle-orm'
 import bcrypt from 'bcryptjs'
 import { getDb } from '../db/client'
 import {
@@ -357,12 +357,33 @@ export async function deleteComment(id: number) {
 
 // ==================== 配置 ====================
 
+/** 由 AI 中心/人设系统维护的内部配置，不在站点配置列表里暴露/编辑 */
+const INTERNAL_CONFIG_KEY = 'ai.agent.config'
+const INTERNAL_CONFIG_PATTERNS = ['ai.agent.%', 'ai.user_persona.%']
+
+function isInternalConfigKey(key: string): boolean {
+  return (
+    key === INTERNAL_CONFIG_KEY ||
+    key === 'ai.personas' ||
+    key.startsWith('ai.agent.') ||
+    key.startsWith('ai.user_persona.')
+  )
+}
+
+function internalConfigFilter() {
+  return and(
+    ne(blogConfig.configKey, INTERNAL_CONFIG_KEY),
+    ne(blogConfig.configKey, 'ai.personas'),
+    ...INTERNAL_CONFIG_PATTERNS.map((pattern) => notLike(blogConfig.configKey, pattern)),
+  )
+}
+
 export async function listAllConfigs() {
   const db = getDb()
   return db
     .select()
     .from(blogConfig)
-    .where(eq(blogConfig.isDeleted, 0))
+    .where(and(eq(blogConfig.isDeleted, 0), internalConfigFilter()))
     .orderBy(asc(blogConfig.createTime))
 }
 
@@ -371,6 +392,7 @@ export async function pageConfigs(query: PageQuery, keyword?: string) {
   const kw = keyword?.trim()
   const where = and(
     eq(blogConfig.isDeleted, 0),
+    internalConfigFilter(),
     kw
       ? or(ilike(blogConfig.configKey, `%${kw}%`), ilike(blogConfig.configName, `%${kw}%`))
       : undefined,
@@ -407,6 +429,9 @@ export type ConfigInput = {
 
 export async function saveConfig(input: ConfigInput) {
   const db = getDb()
+  if (isInternalConfigKey(input.configKey)) {
+    throw new AppError(400, '该配置由 AI 中心维护，不能在此修改')
+  }
   const [existing] = await db
     .select({ id: blogConfig.id })
     .from(blogConfig)

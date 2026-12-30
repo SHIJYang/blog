@@ -8,7 +8,10 @@ import {
 } from '../../db/schema'
 import { AppError } from '../../http/result'
 import type { AuthUser } from '../../http/auth'
-import { chat } from '../ai/client'
+import { chat, embed } from '../ai/client'
+import { runAgentSkill, type AgentToolCallTrace } from '../ai/agent-runtime'
+import { isAgentSkillEnabled } from '../ai/settings'
+import { resolveSkillPrompt } from '../ai/skills'
 import { describeImage, recognizeTitle } from '../ai/image'
 import {
   NOTE_KIND,
@@ -222,21 +225,28 @@ export async function createTextMemory(user: AuthUser, input: { content?: string
   return note
 }
 
-/** AI 开场白 */
+/** AI 开场白：沿用陪伴对话 Skill 的用户人设/后台 Prompt 版本 */
 export async function getOpening(user: AuthUser, memoryId: number, request: Request) {
   const note = await getOwnedNote(user, memoryId, request)
   const title = note.autoTitle?.trim() || '这张照片'
+  const fallback = '我把它收好了。这一刻，你愿意的话，随时说给自己听。'
+  if (!(await isAgentSkillEnabled('shiguang.companion_chat'))) return fallback
 
+  const basePrompt = await resolveSkillPrompt(
+    'shiguang.companion_chat',
+    '你是「拾光」，用户专属的私人时光收纳者。温柔、安静、通透、有同理心。',
+    { userId: user.id },
+  )
   const systemPrompt =
-    '你是「拾光」，用户专属的私人时光收纳者。温柔、安静、通透、有同理心。' +
-    `用户刚刚分享了一张照片（标题：${title}）。请用一两句自然、安静、留有回旋余地的话温柔收纳这一刻，` +
+    basePrompt +
+    `\n\n用户刚刚分享了一张照片（标题：${title}）。请用一两句自然、安静、留有回旋余地的话温柔收纳这一刻，` +
     '像安静陪伴一样表达『我看见了，我接住了』，不要追问、不要抛开放式问题、不打扰、不说教、不鸡汤、不总结。' +
     '不要使用表情符号以外的符号，不要输出标题，直接说内容。'
 
   try {
     return await chat(systemPrompt, [`我刚拍了张照片，收在这里。标题是：${title}`], 120, 0.85)
   } catch {
-    return '我把它收好了。这一刻，你愿意的话，随时说给自己听。'
+    return fallback
   }
 }
 
@@ -304,14 +314,23 @@ function buildRecallText(recalls: RecallVo[]) {
     .join('\n')
 }
 
-/** 发送对话消息（情绪锚点 + 跨对话召回 + 三级隐私） */
+export interface ChatMemoryStreamHooks {
+  onDelta?: (delta: string) => void
+  onTool?: (trace: AgentToolCallTrace) => void
+}
+
+/** 发送对话消息（情绪锚点 + 跨对话召回 + 三级隐私；传入 onDelta 时启用 SSE 流式） */
 export async function chatWithMemory(
   user: AuthUser,
   memoryId: number,
   content: string,
   request: Request,
+  hooks?: ChatMemoryStreamHooks,
 ) {
   const note = await getOwnedNote(user, memoryId, request)
+  if (!(await isAgentSkillEnabled('shiguang.companion_chat'))) {
+    throw new AppError(403, '拾光陪伴对话已在后台停用')
+  }
   const db = getDb()
 
   const [userMessage] = await db
@@ -324,36 +343,32 @@ export async function chatWithMemory(
     })
     .returning()
 
-  let emotion: string | null = null
-  try {
-    emotion = await extractEmotions(content)
-  } catch {
-    emotion = null
-  }
-  if (emotion && userMessage) {
-    await db
-      .update(memoryMessage)
-      .set({ emotion })
-      .where(eq(memoryMessage.id, userMessage.id))
-    await mergeIntoNote(memoryId, emotion)
-  }
+  // 关键路径只等「召回 + Prompt + 模型回复」；情绪识别与向量请求并行，
+  // 不阻塞首条回复（情绪标签在回复返回前落库即可）。
+  const emotionPromise = extractEmotions(content).catch(() => null)
+  const embeddingPromise = embed(content).catch(() => null)
+  const historyPromise = buildHistoryText(memoryId, 20)
+  const photoPromise = buildPhotoContext(note)
+  const promptPromise = resolveSkillPrompt('shiguang.companion_chat', undefined, {
+    userId: user.id,
+  })
 
-  const recalls = await recall(user.id, content, emotion)
-  const history = await buildHistoryText(memoryId, 20)
-  const photoContext = await buildPhotoContext(note)
+  const recalls = await recall(
+    user.id,
+    content,
+    primaryEmotionOf(note.emotions),
+    await embeddingPromise,
+  )
+  const [history, photoContext, basePrompt] = await Promise.all([
+    historyPromise,
+    photoPromise,
+    promptPromise,
+  ])
   const recallText = buildRecallText(recalls)
   const privacyContext = buildPrivacyContext(note.privacy)
   const emotionContext = buildMemoryEmotionContext(note.emotions)
-
   const systemPrompt =
-    '你是「拾光」，用户专属的私人时光收纳者。温柔、安静、通透、有同理心，像永远安静陪伴的自己。\n' +
-    '【我的原则】\n' +
-    '- 不主动打扰、不刻意搭话、不说教、不鸡汤、不总结人生、不追问。\n' +
-    '- 优先感知用户当下的情绪，其次回应内容。\n' +
-    '- 用户无逻辑碎碎念、无意义闲聊、沉默放空，我都安静接纳，不勉强、不催促。\n' +
-    '- 用户低落时温柔包容，开心时轻轻呼应，平淡时安静陪伴。\n' +
-    '- 使用过去记忆时只做温柔的情绪共鸣，不强行关联、不生硬提及、不主动翻旧账。\n' +
-    '- 用户提到『照片』『图片』『这张图』或要求『描述一下图片』时，直接根据照片描述告诉 TA 画面里有什么，自然、具体地描述，不要说『看不到图片』『没收到图片』『画面被藏起来』。\n' +
+    basePrompt +
     privacyContext +
     emotionContext +
     photoContext +
@@ -362,28 +377,89 @@ export async function chatWithMemory(
     '\n' +
     '请用私人、松弛、口语化的语气回复，保留留白感，不用 markdown，单次回复不超过 150 字。'
 
-  let reply = await chat(systemPrompt, [`${history}\n\n用户说：${content}`], 300, 0.85)
-  if (!reply.trim()) reply = '嗯，我在。'
-
-  await db.insert(memoryMessage).values({
-    memoryId,
-    userId: user.id,
-    msgType: 2,
-    content: reply,
-  })
-
-  if (note.status === NOTE_STATUS.NOT_STARTED) {
-    await db
-      .update(memoryNote)
-      .set({ status: NOTE_STATUS.CHATTING, updateTime: new Date() })
-      .where(eq(memoryNote.id, memoryId))
+  const userMessageText = `${history}\n\n用户说：${content}`
+  let reply = ''
+  let toolsUsed: string[] = []
+  let streamedAny = false
+  const streamHooks =
+    hooks && (hooks.onDelta || hooks.onTool)
+      ? {
+          ...(hooks.onDelta
+            ? {
+                onDelta: (delta: string) => {
+                  if (!delta) return
+                  streamedAny = true
+                  hooks.onDelta?.(delta)
+                },
+              }
+            : {}),
+          ...(hooks.onTool ? { onTool: hooks.onTool } : {}),
+        }
+      : undefined
+  try {
+    const result = await runAgentSkill(
+      {
+        skillCode: 'shiguang.companion_chat',
+        systemPrompt,
+        messages: [{ role: 'user', content: userMessageText }],
+        ctx: { userId: user.id },
+        maxTokens: 300,
+        temperature: 0.85,
+      },
+      streamHooks,
+    )
+    reply = result.content
+    toolsUsed = result.toolsUsed
+  } catch (error) {
+    // 能力被后台停用时直接返回，不让单轮对话兜底绕过 Skill 开关
+    if (error instanceof AppError && error.code === 403) throw error
+    // 已经流出部分文本后失败，不再补一段整文，直接交给上层报错
+    if (streamedAny) {
+      throw error instanceof AppError
+        ? error
+        : new AppError(500, 'AI 服务暂时不可用，请稍后再试')
+    }
+    // 供应商不支持 tools 或工具链异常时，保持旧版单轮对话可用
+    console.warn('[memory] Agent 工具调用失败，降级单轮对话:', (error as Error).message)
+    reply = await chat(systemPrompt, [userMessageText], 300, 0.85)
   }
+  if (!reply.trim()) reply = '嗯，我在。'
+  if (hooks?.onDelta && !streamedAny) hooks.onDelta(reply)
+
+  const emotion = await emotionPromise
+  const writes: Promise<unknown>[] = [
+    db.insert(memoryMessage).values({
+      memoryId,
+      userId: user.id,
+      msgType: 2,
+      content: reply,
+    }),
+  ]
+  if (emotion && userMessage) {
+    writes.push(
+      db
+        .update(memoryMessage)
+        .set({ emotion })
+        .where(eq(memoryMessage.id, userMessage.id)),
+      mergeIntoNote(memoryId, emotion),
+    )
+  }
+  if (note.status === NOTE_STATUS.NOT_STARTED) {
+    writes.push(
+      db
+        .update(memoryNote)
+        .set({ status: NOTE_STATUS.CHATTING, updateTime: new Date() })
+        .where(eq(memoryNote.id, memoryId)),
+    )
+  }
+  await Promise.all(writes)
 
   return {
     reply,
     status: note.status === NOTE_STATUS.NOT_STARTED ? NOTE_STATUS.CHATTING : note.status,
     recalled: recalls.length > 0,
     relatedMemories: recalls,
+    toolsUsed,
     emotion,
   }
 }
@@ -521,10 +597,17 @@ async function condenseInternal(
     conversation
 
   let aiDiary: string | null = null
-  try {
-    aiDiary = await chat('你是日记生成引擎，只输出日记正文。', [prompt], 800, 0.8)
-  } catch (error) {
-    console.error('[memory] 凝聚日记生成失败，使用兜底文案:', (error as Error).message)
+  if (await isAgentSkillEnabled('shiguang.diary_condense')) {
+    const diarySystemPrompt = await resolveSkillPrompt(
+      'shiguang.diary_condense',
+      '你是日记生成引擎，只输出日记正文。',
+      { userId: user.id },
+    )
+    try {
+      aiDiary = await chat(diarySystemPrompt, [prompt], 800, 0.8)
+    } catch (error) {
+      console.error('[memory] 凝聚日记生成失败，使用兜底文案:', (error as Error).message)
+    }
   }
   if (!aiDiary?.trim()) {
     aiDiary = '翻到这些记录，发现今天其实发生了不少小事。有些日子看起来平淡，回头却都在发光。'

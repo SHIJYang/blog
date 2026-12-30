@@ -3,6 +3,8 @@ import { getDb } from '../../db/client'
 import { memoryEmotion, memoryNote } from '../../db/schema'
 import { splitEmotions } from './common'
 import { chat } from '../ai/client'
+import { isAgentSkillEnabled } from '../ai/settings'
+import { resolveSkillPrompt } from '../ai/skills'
 
 /**
  * 情绪锚点记忆（对应旧后端 MemoryEmotionService）。
@@ -22,9 +24,15 @@ export function mapToCanonical(tag: string): string {
 /** 从一段文字中提取 1-3 个情绪标签；失败返回 null，不阻断主流程 */
 export async function extractEmotions(text: string | null | undefined): Promise<string | null> {
   if (!text || !text.trim()) return null
+  if (!(await isAgentSkillEnabled('shiguang.emotion_extract'))) return null
   try {
-    const raw = await chat(
+    const systemPrompt = await resolveSkillPrompt(
+      'shiguang.emotion_extract',
       '你是敏锐温柔的情绪感知器，只如实捕捉文字里的真实情绪。',
+      { applyPersona: false },
+    )
+    const raw = await chat(
+      systemPrompt,
       [
         `从这段文字中提取用户的情绪/心境，用 1-3 个中文双字词表述（如实、克制，不要鸡汤化）。直接输出用逗号分隔的词，不要解释，不要标点符号。\n文字：${text}`,
       ],

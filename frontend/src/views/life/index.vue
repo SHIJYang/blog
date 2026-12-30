@@ -2,13 +2,11 @@
   <div class="life-page container">
     <header class="page-head">
       <h1 class="page-head__title">拾光碎念</h1>
-      <p class="page-head__desc">上传一张照片，和拾光聊聊，把日子收进心里。</p>
     </header>
 
     <!-- 未登录 -->
     <div v-if="!loggedIn" class="life-gate">
-      <p class="life-gate__text">这里是被温柔收藏的私人时光。</p>
-      <button type="button" class="btn btn--ink" @click="goLogin">登录后开始记录</button>
+      <UiButton type="primary" size="large" @click="goLogin">登录后开始记录</UiButton>
     </div>
 
     <!-- 已登录 -->
@@ -33,8 +31,7 @@
       <!-- 右侧：对话区 -->
       <main class="life-main">
         <div v-if="!currentMemoryId" class="life-empty">
-          <p class="life-empty__title">上传一张照片，开始和拾光说话。</p>
-          <p class="life-empty__sub">或从左侧选择一段记忆继续。</p>
+          <p class="life-empty__title">选择一条记忆</p>
         </div>
         <ChatConversation
           v-else
@@ -63,8 +60,8 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import 'element-plus/dist/index.css'
+import { UiMessage, UiMessageBox } from '@/components/ui/feedback'
+
 import MemoryUploader from '@/components/memory/MemoryUploader.vue'
 import MemoryListPanel, { type MemItem } from '@/components/memory/MemoryListPanel.vue'
 import ChatConversation from '@/components/memory/ChatConversation.vue'
@@ -121,7 +118,7 @@ function handleEdit(m: MemItem) {
 
 // ============ 凝聚（对话中 → 已成念） ============
 function handleCondense(m: MemItem) {
-  ElMessageBox.confirm(`将把「${m.autoTitle || '这条记忆'}」凝聚为日记，是否继续？`, '凝聚确认', {
+  UiMessageBox.confirm(`将把「${m.autoTitle || '这条记忆'}」凝聚为日记，是否继续？`, '凝聚确认', {
     confirmButtonText: '凝聚',
     cancelButtonText: '取消',
     type: 'info'
@@ -129,10 +126,10 @@ function handleCondense(m: MemItem) {
     .then(async () => {
       try {
         await condenseMemory(m.id, undefined)
-        ElMessage.success('凝聚完成')
+        UiMessage.success('凝聚完成')
         doRefresh()
       } catch (e: any) {
-        ElMessage.error(e?.message || '凝聚失败')
+        UiMessage.error(e?.message || '凝聚失败')
       }
     })
     .catch(() => {})
@@ -140,7 +137,7 @@ function handleCondense(m: MemItem) {
 
 // ============ 发布（已成念 → 博客文章） ============
 function handlePublish(m: MemItem) {
-  ElMessageBox.confirm(`把「${m.autoTitle || '这条记忆'}」发布为博客文章？`, '发布确认', {
+  UiMessageBox.confirm(`把「${m.autoTitle || '这条记忆'}」发布为博客文章？`, '发布确认', {
     confirmButtonText: '发布',
     cancelButtonText: '取消',
     type: 'info'
@@ -148,10 +145,10 @@ function handlePublish(m: MemItem) {
     .then(async () => {
       try {
         await publishMemory(m.id)
-        ElMessage.success('已发布为文章')
+        UiMessage.success('已发布为文章')
         doRefresh()
       } catch (e: any) {
-        ElMessage.error(e?.message || '发布失败')
+        UiMessage.error(e?.message || '发布失败')
       }
     })
     .catch(() => {})
@@ -169,7 +166,7 @@ function handlePrivacy(m: MemItem) {
 
 // ============ 废弃（删除） ============
 function handleAbandon(m: MemItem) {
-  ElMessageBox.confirm(`确定废弃「${m.autoTitle || '这条记忆'}」吗？废弃后不可恢复。`, '废弃确认', {
+  UiMessageBox.confirm(`确定废弃「${m.autoTitle || '这条记忆'}」吗？废弃后不可恢复。`, '废弃确认', {
     confirmButtonText: '确定废弃',
     cancelButtonText: '取消',
     type: 'warning'
@@ -177,13 +174,13 @@ function handleAbandon(m: MemItem) {
     .then(async () => {
       try {
         await abandonMemory(m.id)
-        ElMessage.success('已废弃')
+        UiMessage.success('已废弃')
         if (currentMemoryId.value === m.id) {
           currentMemoryId.value = null
         }
         doRefresh()
       } catch (e: any) {
-        ElMessage.error(e?.message || '操作失败')
+        UiMessage.error(e?.message || '操作失败')
       }
     })
     .catch(() => {})

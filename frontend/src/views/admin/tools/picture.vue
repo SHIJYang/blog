@@ -5,17 +5,16 @@
       <input type="file" ref="fileInput" accept="image/*" @change="handleFileChange" style="display: none;" />
       <div v-if="loading" class="status">上传中...</div>
       <div v-else class="status">
-        <p>将图片拖拽到此处，或<span>点击上传</span></p>
-        <p class="tip">上传到后端存储（{{ isPrivate ? '私有' : '公开' }}）</p>
+        <p><span>点击</span>或拖拽上传图片</p>
       </div>
     </div>
 
     <!-- 是否私有 -->
     <div class="privacy-row">
-      <el-radio-group v-model="isPrivate">
-        <el-radio :value="0">公开</el-radio>
-        <el-radio :value="1">私有</el-radio>
-      </el-radio-group>
+      <UiRadioGroup v-model="isPrivate">
+        <UiRadio :value="0">公开</UiRadio>
+        <UiRadio :value="1">私有</UiRadio>
+      </UiRadioGroup>
     </div>
 
     <!-- 上传成功显示 URL -->
@@ -26,8 +25,8 @@
         <span>缩略图</span>
       </div>
       <div class="url-box">
-        <input type="text" readonly :value="uploadedUrl" ref="urlRef" />
-        <button @click="copyToClipboard">复制</button>
+        <UiInput :model-value="uploadedUrl" readonly />
+        <UiverseCtaButton @click="copyToClipboard">复制</UiverseCtaButton>
       </div>
     </div>
 
@@ -40,10 +39,11 @@
 
 <script setup>
 import { ref } from 'vue';
+import { UiMessage } from '@/components/ui/feedback';
+import UiverseCtaButton from '@/components/uiverse/UiverseCtaButton.vue';
 import { uploadImage } from '@/api/upload';
 
 const fileInput = ref(null);
-const urlRef = ref(null);
 const loading = ref(false);
 const isDragging = ref(false);
 const uploadedUrl = ref('');
@@ -115,38 +115,53 @@ async function performUpload(file) {
 
 // 复制链接方法（包含现代 API 兼容处理）
 async function copyToClipboard() {
-  if (urlRef.value) {
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(urlRef.value.value);
-        alert('链接已复制到剪贴板');
-      } else {
-        urlRef.value.select();
-        document.execCommand('copy');
-        alert('链接已复制到剪贴板');
-      }
-    } catch (err) {
-      alert('复制失败，请手动选择复制');
+  const text = uploadedUrl.value
+  if (!text) return
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text)
+    } else {
+      const ta = document.createElement('textarea')
+      ta.value = text
+      ta.style.position = 'fixed'
+      ta.style.opacity = '0'
+      document.body.appendChild(ta)
+      ta.select()
+      document.execCommand('copy')
+      ta.remove()
     }
+    UiMessage.success('链接已复制到剪贴板')
+  } catch (err) {
+    UiMessage.error('复制失败，请手动选择复制')
   }
 }
 </script>
 
 <style scoped>
 .image-uploader {
-  max-width: 500px;
+  max-width: 560px;
   margin: 20px auto;
-  font-family: sans-serif;
+  font-family: var(--font-ui);
 }
 
 .drop-area {
-  border: 2px dashed #ccc;
-  border-radius: 8px;
+  border: 2px dashed var(--border);
+  border-radius: 14px;
   padding: 40px 20px;
   text-align: center;
   cursor: pointer;
-  background-color: var(--bg);
+  background-color: var(--bg-elevated);
   transition: background-color 0.2s, border-color 0.2s;
+}
+
+.drop-area:hover {
+  border-color: var(--accent-medium);
+}
+
+.status p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 14px;
 }
 
 .drop-area.dragging {
@@ -166,7 +181,8 @@ async function copyToClipboard() {
 
 .privacy-row {
   margin-top: 16px;
-  text-align: center;
+  display: flex;
+  justify-content: center;
 }
 
 .upload-result {
@@ -193,23 +209,12 @@ async function copyToClipboard() {
 
 .url-box {
   display: flex;
+  align-items: center;
   gap: 10px;
 }
 
-.url-box input {
+.url-box .ui-input {
   flex: 1;
-  padding: 8px;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-}
-
-.url-box button {
-  padding: 0 15px;
-  background-color: var(--accent-strong);
-  color: white;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
 }
 
 .error-msg {

@@ -1,133 +1,134 @@
 <template>
   <div class="user-management">
-    <div class="table-header">
-      <el-input v-model="queryParams.keyword" placeholder="搜索用户名或昵称" clearable style="width: 260px;"
-        @clear="handleSearch" @keyup.enter="handleSearch">
-        <template #append>
-          <el-button :icon="Search" @click="handleSearch" />
-        </template>
-      </el-input>
-      <el-button type="primary" :icon="Plus" @click="openDialog()">添加用户</el-button>
+    <div class="admin-filter-bar">
+      <div class="admin-filter-controls">
+        <UiInput v-model="queryParams.keyword" placeholder="搜索用户名或昵称" clearable style="width: 260px;"
+          @clear="handleSearch" @keyup.enter="handleSearch">
+          <template #append>
+            <UiButton :icon="Search" aria-label="搜索用户" @click="handleSearch" />
+          </template>
+        </UiInput>
+      </div>
+      <div class="admin-filter-actions">
+        <UiverseCtaButton @click="openDialog()">添加用户</UiverseCtaButton>
+      </div>
     </div>
 
     <!-- 表格区 -->
-    <el-table :data="tableData" v-loading="loading" border style="width: 100%; margin-top: 16px;">
-      <el-table-column label="头像" width="80" align="center">
+    <UiTable :data="tableData" v-loading="loading" border style="width: 100%; margin-top: 16px;">
+      <UiTableColumn label="头像" width="80" align="center">
         <template #default="scope">
-          <el-avatar :src="scope.row.avatar" :size="40">
+          <UiAvatar :src="scope.row.avatar" :size="40">
             {{ scope.row.nickname?.charAt(0) }}
-          </el-avatar>
+          </UiAvatar>
         </template>
-      </el-table-column>
-      <el-table-column prop="id" label="ID" width="80" align="center" />
-      <el-table-column prop="username" label="用户名" width="150" />
-      <el-table-column prop="nickname" label="昵称" width="150" />
-      <el-table-column prop="email" label="邮箱" min-width="180" show-overflow-tooltip />
-      <el-table-column prop="role" label="角色" width="120" align="center">
+      </UiTableColumn>
+      <UiTableColumn prop="id" label="ID" width="80" align="center" />
+      <UiTableColumn prop="username" label="用户名" width="150" />
+      <UiTableColumn prop="nickname" label="昵称" width="150" />
+      <UiTableColumn prop="email" label="邮箱" min-width="180" show-overflow-tooltip />
+      <UiTableColumn prop="role" label="角色" width="120" align="center">
         <template #default="scope">
-          <el-tag :type="scope.row.role === 'ADMIN' ? 'danger' : (scope.row.role === 'AUTHOR' ? 'warning' : 'success')">
+          <UiTag :type="scope.row.role === 'ADMIN' ? 'danger' : (scope.row.role === 'AUTHOR' ? 'warning' : 'success')">
             {{ scope.row.role === 'ADMIN' ? '系统管理员' : (scope.row.role === 'AUTHOR' ? '作者' : '读者') }}
-          </el-tag>
+          </UiTag>
         </template>
-      </el-table-column>
+      </UiTableColumn>
 
-      <el-table-column label="状态" width="110" align="center">
+      <UiTableColumn label="状态" width="110" align="center">
         <template #default="scope">
-          <el-tooltip v-if="isLockedRow(scope.row)" content="连续登录失败触发临时锁定，可编辑用户重置密码解锁" placement="top">
-            <el-tag type="warning">锁定中</el-tag>
-          </el-tooltip>
-          <el-tag v-else :type="scope.row.status === 1 ? 'success' : 'info'">
+          <UiTooltip v-if="isLockedRow(scope.row)" content="连续登录失败触发临时锁定，可编辑用户重置密码解锁" placement="top">
+            <UiTag type="warning">锁定中</UiTag>
+          </UiTooltip>
+          <UiTag v-else :type="scope.row.status === 1 ? 'success' : 'info'">
             {{ scope.row.status === 1 ? '正常' : '禁用' }}
-          </el-tag>
+          </UiTag>
         </template>
-      </el-table-column>
+      </UiTableColumn>
 
-      <el-table-column prop="createTime" label="创建时间" width="180" align="center" :formatter="timeCell" />
+      <UiTableColumn prop="createTime" label="创建时间" width="180" align="center" :formatter="timeCell" />
 
-      <el-table-column prop="lastLoginTime" label="最后登录" width="180" align="center" :formatter="timeCell" />
+      <UiTableColumn prop="lastLoginTime" label="最后登录" width="180" align="center" :formatter="timeCell" />
 
-      <el-table-column label="操作" width="180" align="center" fixed="right">
+      <UiTableColumn label="操作" width="180" align="center" fixed="right">
         <template #default="scope">
-          <el-button size="small" :icon="Edit" @click="openDialog(scope.row)">编辑</el-button>
-          <el-button size="small" type="danger" :icon="Delete" :disabled="scope.row.username === authStore.username"
+          <UiButton size="small" text :icon="Edit" @click="openDialog(scope.row)">编辑</UiButton>
+          <UiButton size="small" text type="danger" :icon="Delete" :disabled="scope.row.username === authStore.username"
             @click="handleDelete(scope.row)">
             删除
-          </el-button>
+          </UiButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </UiTableColumn>
+    </UiTable>
 
     <!-- 分页 -->
     <div class="pagination-container">
-      <el-pagination v-model:current-page="queryParams.current" v-model:page-size="queryParams.size"
+      <UiPagination v-model:current-page="queryParams.current" v-model:page-size="queryParams.size"
         :page-sizes="[10, 20, 50]" layout="total, sizes, prev, pager, next, jumper" :total="total"
         @size-change="handleSizeChange" @current-change="handleCurrentChange" />
     </div>
 
     <!-- 新增/编辑弹窗 -->
-    <el-dialog v-model="dialogVisible" :title="form.id ? '编辑用户资料' : '添加系统用户'" width="550px" @closed="resetForm">
-      <el-form ref="formRef" :model="form" :rules="rules" label-width="100px">
-        <el-form-item label="头像" prop="avatar">
+    <UiDialog v-model="dialogVisible" :title="form.id ? '编辑用户资料' : '添加系统用户'" width="550px" @closed="resetForm">
+      <UiForm ref="formRef" :model="form" :rules="rules" label-width="100px">
+        <UiFormItem label="头像" prop="avatar">
           <div class="avatar-wrapper">
-            <el-avatar :src="form.avatar" :size="80" class="preview-avatar">
+            <UiAvatar :src="form.avatar" :size="80" class="preview-avatar">
               {{ form.nickname?.charAt(0) }}
-            </el-avatar>
+            </UiAvatar>
             <div class="avatar-input">
-              <el-input v-model="form.avatar" placeholder="请输入头像图片URL地址" clearable />
-              <div class="avatar-tip">支持输入网络图片链接（如：https://xxx.jpg）</div>
+              <UiInput v-model="form.avatar" placeholder="头像 URL" clearable />
             </div>
           </div>
-        </el-form-item>
+        </UiFormItem>
 
-        <el-form-item label="用户名" prop="username">
-          <el-input v-model="form.username" :disabled="!!form.id" placeholder="请输入用户名" />
-        </el-form-item>
+        <UiFormItem label="用户名" prop="username">
+          <UiInput v-model="form.username" :disabled="!!form.id" placeholder="用户名" />
+        </UiFormItem>
 
-        <el-form-item label="密码" prop="password">
-          <el-input v-model="form.password" type="password" show-password maxlength="20"
-            :placeholder="form.id ? '不修改请留空；填写即为重置密码' : '8-20 位，需含字母和数字'" />
-          <span class="field-hint">重置密码会同时解除该账号的登录锁定</span>
-        </el-form-item>
+        <UiFormItem label="密码" prop="password">
+          <UiInput v-model="form.password" type="password" show-password maxlength="20"
+            :placeholder="form.id ? '留空不修改' : '8-20 位字母+数字'" />
+        </UiFormItem>
 
-        <el-form-item label="用户昵称" prop="nickname">
-          <el-input v-model="form.nickname" placeholder="显示的名字" />
-        </el-form-item>
+        <UiFormItem label="用户昵称" prop="nickname">
+          <UiInput v-model="form.nickname" placeholder="昵称" />
+        </UiFormItem>
 
-        <el-form-item label="邮箱地址" prop="email">
-          <el-input v-model="form.email" placeholder="邮箱" />
-        </el-form-item>
+        <UiFormItem label="邮箱地址" prop="email">
+          <UiInput v-model="form.email" placeholder="邮箱" />
+        </UiFormItem>
 
-        <el-form-item label="系统角色" prop="role">
-          <el-select v-model="form.role" style="width: 100%;" :disabled="isEditingSelf">
-            <el-option label="系统管理员 (ADMIN)" value="ADMIN" />
-            <el-option label="作者 (AUTHOR)" value="AUTHOR" />
-            <el-option label="读者 (READER)" value="READER" />
-          </el-select>
-          <span v-if="isEditingSelf" class="field-hint">不能修改自己的角色，请让其他管理员操作</span>
-        </el-form-item>
+        <UiFormItem label="系统角色" prop="role">
+          <UiSelect v-model="form.role" style="width: 100%;" :disabled="isEditingSelf">
+            <UiOption label="系统管理员 (ADMIN)" value="ADMIN" />
+            <UiOption label="作者 (AUTHOR)" value="AUTHOR" />
+            <UiOption label="读者 (READER)" value="READER" />
+          </UiSelect>
+        </UiFormItem>
 
-        <el-form-item label="使用状态" prop="status">
-          <el-radio-group v-model="form.status" :disabled="isEditingSelf">
-            <el-radio :value="1">启用</el-radio>
-            <el-radio :value="0">锁定禁用</el-radio>
-          </el-radio-group>
-          <span v-if="isEditingSelf" class="field-hint">不能禁用自己的账号</span>
-        </el-form-item>
-      </el-form>
+        <UiFormItem label="使用状态" prop="status">
+          <UiRadioGroup v-model="form.status" :disabled="isEditingSelf">
+            <UiRadio :value="1">启用</UiRadio>
+            <UiRadio :value="0">锁定禁用</UiRadio>
+          </UiRadioGroup>
+        </UiFormItem>
+      </UiForm>
       <template #footer>
         <span class="dialog-footer">
-          <el-button @click="dialogVisible = false">取消</el-button>
-          <el-button type="primary" :loading="submitLoading" @click="handleSubmit">保存</el-button>
+          <UiButton @click="dialogVisible = false">取消</UiButton>
+          <UiverseCtaButton :loading="submitLoading" @click="handleSubmit">保存</UiverseCtaButton>
         </span>
       </template>
-    </el-dialog>
+    </UiDialog>
   </div>
 </template>
 
 <script setup>
 import { ref, reactive, onMounted, computed } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { Plus, Edit, Delete, Search } from '@element-plus/icons-vue'
+import { UiMessage, UiMessageBox } from '@/components/ui/feedback'
+import { Plus, Edit, Delete, Search } from '@/components/ui/icons'
+import UiverseCtaButton from '@/components/uiverse/UiverseCtaButton.vue'
 import { getUserPage, createUser, updateUser, deleteUser, getUserById } from '@/api/user'
 import { formatDateTime } from '@/utils/format'
 import { useAuthStore } from '@/stores/auth'
@@ -246,13 +247,13 @@ const handleSubmit = () => {
 
     // 如果是新建，必须填密码
     if (!form.id && !form.password) {
-      ElMessage.warning('新用户必须设置初始密码')
+      UiMessage.warning('新用户必须设置初始密码')
       return
     }
 
     // 填了密码就按统一策略校验（新增初始密码 / 重置密码都走这里）
     if (form.password && !/^(?=.*[A-Za-z])(?=.*\d).{8,20}$/.test(form.password)) {
-      ElMessage.warning('密码需 8-20 位，且同时包含字母和数字')
+      UiMessage.warning('密码需 8-20 位，且同时包含字母和数字')
       return
     }
 
@@ -260,10 +261,10 @@ const handleSubmit = () => {
     try {
       if (form.id) {
         await updateUser(form)
-        ElMessage.success('用户资料更新成功')
+        UiMessage.success('用户资料更新成功')
       } else {
         await createUser(form)
-        ElMessage.success('用户创建成功')
+        UiMessage.success('用户创建成功')
       }
       dialogVisible.value = false
       getList()
@@ -275,14 +276,14 @@ const handleSubmit = () => {
 }
 
 const handleDelete = (row) => {
-  ElMessageBox.confirm(`确定要注销并删除该账户 "${row.username}" 吗？`, '删除警告', {
+  UiMessageBox.confirm(`确定要注销并删除该账户 "${row.username}" 吗？`, '删除警告', {
     confirmButtonText: '确定删除',
     cancelButtonText: '取消',
     type: 'danger'
   }).then(async () => {
     try {
       await deleteUser(row.id)
-      ElMessage.success('用户已被永久移除')
+      UiMessage.success('用户已被永久移除')
       getList()
     } catch (error) { }
   }).catch(() => { })
@@ -296,17 +297,11 @@ onMounted(() => {
 <style lang="scss" scoped>
 .user-management {
   background-color: #fff;
-  padding: 24px;
-  border-radius: 8px;
-
-  .table-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
+  padding: 18px;
+  border-radius: 12px;
 
   .pagination-container {
-    margin-top: 20px;
+    margin-top: 14px;
     display: flex;
     justify-content: flex-end;
   }

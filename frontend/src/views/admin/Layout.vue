@@ -1,38 +1,34 @@
 <template>
-  <el-container class="admin-layout">
-    <!-- 侧边栏导航 -->
-    <el-aside :width="narrow ? '64px' : '212px'" class="layout-aside" :class="{ 'is-narrow': narrow }">
+  <UiContainer class="admin-layout">
+    <UiAside :width="narrow ? '68px' : '236px'" class="layout-aside" :class="{ 'is-narrow': narrow }">
       <router-link to="/" class="sidebar-logo" title="回到前台">
-        <span class="sidebar-logo__name">{{ narrow ? siteName.slice(0, 1) : siteName }}</span>
-        <span v-if="!narrow" class="sidebar-logo__sub">管理后台</span>
+        <span class="sidebar-logo__mark" aria-hidden="true">拾</span>
+        <span v-if="!narrow" class="sidebar-logo__copy">
+          <span class="sidebar-logo__name">{{ siteName }}</span>
+        </span>
       </router-link>
 
-      <el-menu :default-active="activeMenu" class="sidebar-menu" router :collapse="narrow">
-        <template v-for="item in visibleMenus" :key="item.index">
-          <!-- 带子项的分组（工具） -->
-          <el-sub-menu v-if="item.children" :index="item.index">
-            <template #title>
-              <el-icon><component :is="item.icon" /></el-icon>
-              <span>{{ item.label }}</span>
-            </template>
-            <el-menu-item v-for="child in item.children" :key="child.index" :index="child.index">
-              {{ child.label }}
-            </el-menu-item>
-          </el-sub-menu>
+      <UiScrollbar class="sidebar-scroll">
+        <UiMenu :default-active="activeMenu" class="sidebar-menu" router :collapse="narrow">
+          <template v-for="group in visibleGroups" :key="group.key">
+            <div v-if="!narrow" class="sidebar-section">
+              {{ group.label }}
+            </div>
+            <UiMenuItem
+              v-for="item in group.items"
+              :key="item.index"
+              :index="item.index"
+            >
+              <UiIcon><component :is="item.icon" /></UiIcon>
+              <template #title>{{ item.label }}</template>
+            </UiMenuItem>
+          </template>
+        </UiMenu>
+      </UiScrollbar>
+    </UiAside>
 
-          <el-menu-item v-else :index="item.index">
-            <el-icon><component :is="item.icon" /></el-icon>
-            <template #title>
-              <span>{{ item.label }}</span>
-            </template>
-          </el-menu-item>
-        </template>
-      </el-menu>
-    </el-aside>
-
-    <el-container class="main-container">
-      <!-- 顶栏：当前页 + 当前账号 -->
-      <el-header class="layout-header" height="60px">
+    <UiContainer class="main-container">
+      <UiHeader class="layout-header" height="64px">
         <div class="header-left">
           <span class="header-title">{{ currentTitle }}</span>
         </div>
@@ -40,38 +36,37 @@
         <div class="header-right">
           <router-link to="/" class="header-front-link">查看前台</router-link>
 
-          <el-dropdown trigger="click" @command="handleCommand">
+          <UiDropdown trigger="click" @command="handleCommand">
             <span class="user-dropdown-link">
-              <el-avatar :size="28" :src="authStore.userInfo?.avatar || undefined" class="header-avatar">
+              <UiAvatar :size="28" :src="authStore.userInfo?.avatar || undefined" class="header-avatar">
                 {{ avatarText }}
-              </el-avatar>
+              </UiAvatar>
               <span v-if="!narrow" class="header-nickname">{{ authStore.displayName || '未登录' }}</span>
               <span v-if="!narrow && authStore.role" class="header-role">{{ roleLabel }}</span>
-              <el-icon class="header-arrow"><ArrowDown /></el-icon>
+              <UiIcon class="header-arrow"><ArrowDown /></UiIcon>
             </span>
             <template #dropdown>
-              <el-dropdown-menu>
-                <el-dropdown-item command="profile">个人中心</el-dropdown-item>
-                <el-dropdown-item command="logout" divided>退出登录</el-dropdown-item>
-              </el-dropdown-menu>
+              <UiDropdownMenu>
+                <UiDropdownItem command="profile">个人中心</UiDropdownItem>
+                <UiDropdownItem command="logout" divided>退出登录</UiDropdownItem>
+              </UiDropdownMenu>
             </template>
-          </el-dropdown>
+          </UiDropdown>
         </div>
-      </el-header>
+      </UiHeader>
 
-      <!-- 主要内容渲染区 -->
-      <el-main class="layout-main">
+      <UiMain class="layout-main">
         <router-view />
-      </el-main>
-    </el-container>
-  </el-container>
+      </UiMain>
+    </UiContainer>
+  </UiContainer>
 </template>
 
 <script setup>
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { ElMessageBox, ElMessage } from 'element-plus'
-import 'element-plus/dist/index.css'
+import { UiMessageBox, UiMessage } from '@/components/ui/feedback'
+
 import { useAuthStore } from '@/stores/auth'
 import { useConfigStore } from '@/stores/config'
 import {
@@ -81,13 +76,16 @@ import {
   PriceTag,
   ChatDotRound,
   Link,
+  Picture,
+  VideoCamera,
   Tools,
   Setting,
   Memo,
-  Platform,
   MagicStick,
-  ArrowDown
-} from '@element-plus/icons-vue'
+  Platform,
+  ArrowDown,
+  Cpu
+} from '@/components/ui/icons'
 
 const router = useRouter()
 const route = useRoute()
@@ -96,7 +94,6 @@ const configStore = useConfigStore()
 
 const siteName = computed(() => configStore.configData?.blogname || '蒜泡水')
 
-// 窄屏折叠侧栏
 const narrow = ref(false)
 function onResize() {
   narrow.value = window.innerWidth < 960
@@ -104,7 +101,6 @@ function onResize() {
 onMounted(() => {
   onResize()
   window.addEventListener('resize', onResize)
-  // 刷新页面后 store 是空的，补拉一次当前用户（失败不阻塞，401 由拦截器统一处理）
   if (authStore.token && !authStore.userInfo) {
     authStore.fetchMe().catch(() => {})
   }
@@ -114,51 +110,73 @@ onUnmounted(() => {
 })
 
 /**
- * 菜单与角色矩阵：与后端接口的 @PreAuthorize / requireRoles 一一对应。
- * 前端隐藏只是体验，真正的拦截仍在服务端（改前端也拿不到数据）。
- *   ADMIN  —— 全部
- *   AUTHOR —— 文章 / 分类 / 标签（只管自己的内容）
- *   READER —— 不进后台
+ * 菜单与角色矩阵：与后端 requireRoles / @PreAuthorize 保持一致。
+ * 分组只服务于信息架构，不改变权限判断。
  */
-const MENUS = [
-  { index: '/admin/articles', label: '文章管理', icon: Document, roles: ['ADMIN', 'AUTHOR'] },
-  { index: '/admin/categories', label: '分类管理', icon: Collection, roles: ['ADMIN', 'AUTHOR'] },
-  { index: '/admin/tags', label: '标签管理', icon: PriceTag, roles: ['ADMIN', 'AUTHOR'] },
-  { index: '/admin/comments', label: '评论管理', icon: ChatDotRound, roles: ['ADMIN'] },
-  { index: '/admin/links', label: '友链管理', icon: Link, roles: ['ADMIN'] },
-  { index: '/admin/users', label: '用户管理', icon: User, roles: ['ADMIN'] },
+const MENU_GROUPS = [
   {
-    index: 'tools',
-    label: '工具',
-    icon: Tools,
-    roles: ['ADMIN'],
-    children: [
-      { index: '/admin/picture', label: '在线图片链接' },
-      { index: '/admin/agnes-video', label: 'Agnes 视频生成' },
-      { index: '/admin/agnes-image', label: 'Agnes 图片生成' }
+    key: 'content',
+    label: '内容',
+    items: [
+      { index: '/admin/articles', label: '文章管理', icon: Document, roles: ['ADMIN', 'AUTHOR'] },
+      { index: '/admin/categories', label: '分类管理', icon: Collection, roles: ['ADMIN', 'AUTHOR'] },
+      { index: '/admin/tags', label: '标签管理', icon: PriceTag, roles: ['ADMIN', 'AUTHOR'] },
+      { index: '/admin/comments', label: '评论管理', icon: ChatDotRound, roles: ['ADMIN'] }
     ]
   },
-  { index: '/admin/configs', label: '系统配置', icon: Setting, roles: ['ADMIN'] },
-  { index: '/admin/ai-model', label: 'AI 对话配置', icon: Platform, roles: ['ADMIN'] },
-  { index: '/admin/memory', label: '记忆管理', icon: Memo, roles: ['ADMIN'] },
-  { index: '/admin/ideas', label: '念生 · 想法', icon: MagicStick, roles: ['ADMIN'] }
+  {
+    key: 'community',
+    label: '用户与链接',
+    items: [
+      { index: '/admin/users', label: '用户管理', icon: User, roles: ['ADMIN'] },
+      { index: '/admin/links', label: '友链管理', icon: Link, roles: ['ADMIN'] }
+    ]
+  },
+  {
+    key: 'tools',
+    label: '图片工具',
+    items: [
+      { index: '/admin/picture', label: '在线图片链接', icon: Picture, roles: ['ADMIN'] },
+      { index: '/admin/agnes-image', label: 'Agnes 图片生成', icon: Tools, roles: ['ADMIN'] },
+      { index: '/admin/agnes-video', label: 'Agnes 视频生成', icon: VideoCamera, roles: ['ADMIN'] }
+    ]
+  },
+  {
+    key: 'config',
+    label: '配置中心',
+    items: [
+      { index: '/admin/configs', label: '站点配置', icon: Setting, roles: ['ADMIN'] },
+      { index: '/admin/ai', label: 'AI 中心', icon: Cpu, roles: ['ADMIN'] }
+    ]
+  },
+  {
+    key: 'story',
+    label: '拾光与念生',
+    items: [
+      { index: '/admin/memory', label: '记忆管理', icon: Memo, roles: ['ADMIN'] },
+      { index: '/admin/ideas', label: '念生 · 想法', icon: MagicStick, roles: ['ADMIN'] }
+    ]
+  }
 ]
 
-const visibleMenus = computed(() => {
+const visibleGroups = computed(() => {
   const role = authStore.role || 'READER'
-  return MENUS.filter((item) => item.roles.includes(role))
+  return MENU_GROUPS.map((group) => ({
+    ...group,
+    items: group.items.filter((item) => item.roles.includes(role))
+  })).filter((group) => group.items.length > 0)
 })
 
-// 侧边栏高亮菜单计算
-const activeMenu = computed(() => route.path)
+const activeMenu = computed(() => {
+  if (route.path.startsWith('/admin/ai')) return '/admin/ai'
+  return route.path
+})
 
-// 顶栏标题：优先路由 meta.title，其次按菜单名兜底
+const ALL_ITEMS = MENU_GROUPS.flatMap((group) => group.items.map((item) => ({ ...item, group: group.label })))
+
 const currentTitle = computed(() => {
   if (route.meta?.title) return route.meta.title
-  const hit = MENUS.find((m) => m.index === route.path)
-  if (hit) return hit.label
-  const child = MENUS.flatMap((m) => m.children || []).find((c) => c.index === route.path)
-  return child?.label || ''
+  return ALL_ITEMS.find((item) => item.index === activeMenu.value)?.label || ''
 })
 
 const roleLabel = computed(() => {
@@ -171,7 +189,6 @@ const avatarText = computed(() => {
   return name ? name.slice(0, 1).toUpperCase() : '?'
 })
 
-// 下拉菜单操作
 const handleCommand = (command) => {
   if (command === 'logout') {
     handleLogout()
@@ -180,16 +197,15 @@ const handleCommand = (command) => {
   }
 }
 
-// 登出逻辑
 const handleLogout = () => {
-  ElMessageBox.confirm('确定要退出当前账号并返回登录页吗？', '安全登出提示', {
-    confirmButtonText: '确定',
+  UiMessageBox.confirm('确定要退出当前账号并返回登录页吗？', '安全登出', {
+    confirmButtonText: '退出登录',
     cancelButtonText: '取消',
     type: 'warning'
   })
     .then(() => {
       authStore.logout()
-      ElMessage.success('登出成功')
+      UiMessage.success('已退出登录')
       router.push('/login')
     })
     .catch(() => {})
@@ -198,6 +214,8 @@ const handleLogout = () => {
 
 <style lang="scss" scoped>
 .admin-layout {
+  display: flex;
+  flex-direction: row;
   height: 100vh;
   width: 100%;
   overflow: hidden;
@@ -209,103 +227,155 @@ const handleLogout = () => {
   flex-direction: column;
   background: var(--bg-elevated);
   border-right: 1px solid var(--border);
-  transition: width 0.25s var(--ease-out);
+  transition: width 0.24s var(--ease-out);
   overflow: hidden;
 }
 
 .sidebar-logo {
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  height: 60px;
-  padding: 0 20px;
+  align-items: center;
+  gap: 11px;
+  height: 64px;
+  padding: 0 18px;
   border-bottom: 1px solid var(--border-subtle);
   flex-shrink: 0;
 }
 
 .is-narrow .sidebar-logo {
-  align-items: center;
+  justify-content: center;
   padding: 0;
 }
 
-.sidebar-logo__name {
+.sidebar-logo__mark {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  color: var(--bg-elevated);
   font-family: var(--font-display);
-  font-size: 1.25rem;
+  font-size: 15px;
   font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-  color: var(--text-primary);
+  background: var(--accent-strong);
+  border-radius: 8px;
 }
 
-.sidebar-logo__sub {
-  margin-top: 2px;
-  font-family: var(--font-ui);
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  color: var(--text-muted);
+.sidebar-logo__copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.sidebar-logo__name {
+  overflow: hidden;
+  color: var(--text-primary);
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebar-scroll {
+  flex: 1;
+  min-height: 0;
 }
 
 .sidebar-menu {
-  flex: 1;
-  overflow-y: auto;
-  overflow-x: hidden;
   border-right: none;
-  padding: 8px 0;
-  --el-menu-bg-color: transparent;
-  --el-menu-text-color: var(--text-secondary);
-  --el-menu-active-color: var(--accent-strong);
-  --el-menu-hover-bg-color: var(--surface);
-  --el-menu-item-height: 44px;
-  --el-menu-sub-item-height: 40px;
-  --el-menu-item-font-size: 14px;
-  --el-menu-base-level-padding: 20px;
+  padding: 8px 0 16px;
 }
 
-.sidebar-menu :deep(.el-menu-item),
-.sidebar-menu :deep(.el-sub-menu__title) {
-  margin: 2px 10px;
-  border-radius: 4px;
+.sidebar-section {
+  padding: 16px 20px 6px;
+  color: var(--text-muted);
   font-family: var(--font-ui);
-}
-
-.is-narrow .sidebar-menu :deep(.el-menu-item),
-.is-narrow .sidebar-menu :deep(.el-sub-menu__title) {
-  margin: 2px 6px;
-  padding: 0 !important;
-  justify-content: center;
-}
-
-.sidebar-menu :deep(.el-menu-item.is-active) {
-  background: var(--accent-soft);
+  font-size: 10.5px;
   font-weight: 600;
-  box-shadow: inset 2px 0 0 var(--accent);
+  letter-spacing: 0.08em;
+}
+
+.sidebar-section:first-child {
+  padding-top: 8px;
+}
+
+.sidebar-menu :deep(.ui-menu-item) {
+  height: 40px;
+  margin: 1px 10px;
+  padding-left: 12px;
+  padding-right: 12px;
+  border-radius: 6px;
+  font-family: var(--font-ui);
+  font-size: 13.5px;
+}
+
+.sidebar-menu :deep(.ui-menu-item__icon) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  margin-right: 9px;
+  color: var(--text-muted);
+}
+
+.sidebar-menu :deep(.ui-menu-item:hover) {
+  color: var(--text-primary);
+}
+
+.sidebar-menu :deep(.ui-menu-item.is-active) {
+  color: var(--accent-strong);
+  font-weight: 600;
+  background: var(--accent-soft);
+}
+
+.sidebar-menu :deep(.ui-menu-item.is-active .ui-menu-item__icon) {
+  color: var(--accent-strong);
+}
+
+.is-narrow .sidebar-menu :deep(.ui-menu-item) {
+  justify-content: center;
+  margin: 2px 8px;
+  padding: 0;
+}
+
+.is-narrow .sidebar-menu :deep(.ui-menu-item__icon) {
+  margin-right: 0;
 }
 
 .main-container {
   display: flex;
+  flex: 1;
   flex-direction: column;
   height: 100%;
   min-width: 0;
 }
 
 .layout-header {
-  height: 60px;
-  background: rgba(255, 253, 248, 0.86);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--border);
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
   gap: 16px;
-  padding: 0 24px;
+  height: 64px;
+  padding: 0 28px;
+  background: color-mix(in srgb, var(--bg-elevated) 88%, transparent);
+  border-bottom: 1px solid var(--border-subtle);
+  backdrop-filter: blur(10px);
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  min-width: 0;
 }
 
 .header-title {
-  font-family: var(--font-display);
-  font-size: 1.2rem;
-  font-weight: 500;
-  letter-spacing: -0.01em;
   color: var(--text-primary);
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
 }
 
 .header-right {
@@ -316,10 +386,9 @@ const handleLogout = () => {
 }
 
 .header-front-link {
-  font-family: var(--font-ui);
-  font-size: 13px;
-  font-weight: 500;
   color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 500;
   white-space: nowrap;
   transition: color 0.2s;
 }
@@ -329,13 +398,13 @@ const handleLogout = () => {
 }
 
 .user-dropdown-link {
-  cursor: pointer;
   display: flex;
   align-items: center;
   gap: 8px;
-  font-family: var(--font-ui);
-  font-size: 14px;
   color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-size: 13.5px;
+  cursor: pointer;
   outline: none;
 }
 
@@ -353,12 +422,12 @@ const handleLogout = () => {
 }
 
 .header-role {
-  padding: 2px 8px;
+  padding: 2px 7px;
+  color: var(--accent-strong);
   font-size: 11px;
   font-weight: 600;
-  color: var(--accent-strong);
   background: var(--accent-soft);
-  border-radius: 2px;
+  border-radius: 3px;
 }
 
 .header-arrow {
@@ -366,23 +435,54 @@ const handleLogout = () => {
 }
 
 .layout-main {
-  background: var(--bg);
-  padding: 22px;
-  overflow-y: auto;
   flex: 1;
+  padding: 20px 24px 28px;
+  overflow-y: auto;
+  background:
+    radial-gradient(900px 360px at 85% -10%, rgba(184, 134, 11, 0.06), transparent 70%),
+    var(--bg);
 }
 
-@media (max-width: 640px) {
+@media (max-width: 760px) {
   .layout-header {
     padding: 0 14px;
   }
 
   .layout-main {
-    padding: 14px;
+    padding: 12px 12px 20px;
   }
 
   .header-front-link {
     display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .layout-aside {
+    width: 54px !important;
+  }
+
+  .sidebar-logo {
+    padding: 0;
+    justify-content: center;
+  }
+
+  .sidebar-menu :deep(.ui-menu-item) {
+    margin: 2px 6px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .sidebar-menu :deep(.ui-menu-item__icon) {
+    margin-right: 0;
+  }
+
+  .layout-header {
+    padding: 0 10px;
+  }
+
+  .layout-main {
+    padding: 10px 10px 18px;
   }
 }
 </style>

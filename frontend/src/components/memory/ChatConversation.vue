@@ -31,49 +31,86 @@
           <span v-if="msg.content">{{ msg.content }}</span>
         </div>
       </div>
-      <div v-if="chatLoading" class="msg msg--ai">
-        <div class="bubble bubble--ai bubble--typing">拾光正在温柔回应…</div>
+      <div v-if="streamingReply || chatLoading" class="msg msg--ai">
+        <div v-if="streamingReply" class="answer-card">
+          <DawnStreamingAnswer
+            :content="streamingReply"
+            :streaming="sending"
+            @stop="stopGeneration"
+          />
+          <ul v-if="liveTools.length" class="dawn-tool-list">
+            <DawnToolCall
+              v-for="tool in liveTools"
+              :key="`${tool.name}-${tool.id}`"
+              :name="tool.name"
+              :detail="tool.name"
+              :status="tool.status"
+              :elapsed-ms="tool.elapsedMs"
+            />
+          </ul>
+        </div>
+        <div v-else class="bubble bubble--ai bubble--typing">
+          <UiverseBouncingDots />
+          <span>拾光正在温柔回应…</span>
+        </div>
       </div>
+      <template v-if="!streamingReply && liveTools.length">
+        <div class="msg msg--ai">
+          <ul class="dawn-tool-list">
+            <DawnToolCall
+              v-for="tool in liveTools"
+              :key="`${tool.name}-${tool.id}`"
+              :name="tool.name"
+              :detail="tool.name"
+              :status="tool.status"
+              :elapsed-ms="tool.elapsedMs"
+            />
+          </ul>
+        </div>
+      </template>
+      <DawnMemoryChips v-if="lastRecalls.length" :items="lastRecalls" />
+      <DawnStarterChips
+        v-if="!messages.length && !sending && !streamingReply"
+        :items="starterItems"
+        @pick="pickStarter"
+      />
     </div>
 
-    <!-- 输入区（含发图） -->
-    <form class="chat-input" @submit.prevent="sendMessage">
+    <!-- 输入区：DawnUI Prompt Composer -->
+    <div class="chat-input">
       <input ref="chatImgInput" type="file" accept="image/*" class="sr-only" @change="handleChatImgChange" />
-      <button
-        type="button"
-        class="attach-btn"
-        :disabled="imgSending"
-        aria-label="发送图片"
-        title="发送图片"
-        @click="chatImgInput?.click()"
-      >
-        <ImagePlus :size="18" />
-      </button>
-      <input
+      <DawnPromptComposer
         v-model="inputText"
-        class="chat-text"
-        type="text"
-        placeholder="说点什么，或只是安静待着…"
-        aria-label="输入消息"
-        :disabled="sending"
-      />
-      <button type="submit" class="send-btn" :disabled="sending || !inputText.trim()">
-        {{ sending ? '发送中…' : '发送' }}
-      </button>
-    </form>
+        :busy="sending"
+        :disabled="sending || imgSending"
+        :show-attach="true"
+        placeholder="发消息…"
+        @send="sendMessage"
+        @stop="stopGeneration"
+        @attach="chatImgInput?.click()"
+      >
+        <template #attach-icon><ImagePlus :size="15" /></template>
+      </DawnPromptComposer>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, watch, nextTick } from 'vue'
-import { ElMessage } from 'element-plus'
+import { UiMessage } from '@/components/ui/feedback'
 import { ImagePlus } from 'lucide-vue-next'
 import {
   getMemoryOpening,
   getMemoryDetail,
-  chatSendMemory,
+  chatSendMemoryStream,
   chatImgMemory
 } from '@/api/memory'
+import DawnPromptComposer from '@/components/dawn/DawnPromptComposer.vue'
+import DawnStreamingAnswer from '@/components/dawn/DawnStreamingAnswer.vue'
+import DawnToolCall from '@/components/dawn/DawnToolCall.vue'
+import DawnMemoryChips from '@/components/dawn/DawnMemoryChips.vue'
+import DawnStarterChips from '@/components/dawn/DawnStarterChips.vue'
+import UiverseBouncingDots from '@/components/uiverse/UiverseBouncingDots.vue'
 
 const props = defineProps<{
   memoryId: number | null
@@ -93,14 +130,37 @@ const msgBox = ref<HTMLElement | null>(null)
 const inputText = ref('')
 const sending = ref(false)
 const chatLoading = ref(false)
+const streamingReply = ref('')
 const chatImgInput = ref<HTMLInputElement | null>(null)
 const imgSending = ref(false)
+
+// DawnUI 组件状态：工具调用 / 记忆召回 / 开场建议
+type LiveTool = { id: number; name: string; status: 'run' | 'done' | 'error'; elapsedMs: number }
+const liveTools = ref<LiveTool[]>([])
+const lastRecalls = ref<any[]>([])
+const starterItems = [
+  '帮我回忆这周记下的小事',
+  '根据最近的记忆，说说我今天的心情',
+  '随便聊聊，不急着给建议'
+]
+let activeController: AbortController | null = null
+let toolSeq = 0
+
+function pickStarter(text: string) {
+  inputText.value = text
+}
 
 // 切换记忆时：重置对话 + 加载历史消息 + 拉开场白 + 滚动
 watch(() => props.memoryId, async (id) => {
   if (id == null) return
   opening.value = ''
   messages.value = []
+  streamingReply.value = ''
+  chatLoading.value = false
+  liveTools.value = []
+  lastRecalls.value = []
+  activeController?.abort()
+  activeController = null
   // 1) 加载历史对话（memory_message 已入库的记录）
   try {
     const detail = await getMemoryDetail(id)
@@ -130,29 +190,75 @@ async function scrollToBottom() {
   msgBox.value?.scrollTo({ top: msgBox.value.scrollHeight, behavior: 'smooth' })
 }
 
-// 发送文字
+function stopGeneration() {
+  activeController?.abort()
+}
+
+// 发送文字：DawnUI Prompt Composer + SSE 流式 + Tool Call 行
 async function sendMessage() {
   const content = inputText.value.trim()
-  if (!content) return
+  if (!content || sending.value) return
   if (props.memoryId == null) return
 
   messages.value.push({ role: 'me', content })
   inputText.value = ''
   sending.value = true
   chatLoading.value = true
+  streamingReply.value = ''
+  liveTools.value = []
+  lastRecalls.value = []
+  const startedAt = Date.now()
+  const controller = new AbortController()
+  activeController = controller
   scrollToBottom()
   try {
-    const res = await chatSendMemory({
-      memoryId: props.memoryId,
-      content
-    })
-    messages.value.push({ role: 'ai', content: (res as any)?.reply || '' })
+    const res = await chatSendMemoryStream(
+      { memoryId: props.memoryId, content },
+      {
+        signal: controller.signal,
+        onDelta: (text) => {
+          if (!text) return
+          chatLoading.value = false
+          streamingReply.value += text
+          scrollToBottom()
+        },
+        onTool: (trace) => {
+          if (!trace?.name) return
+          const idx = liveTools.value.findIndex((t) => t.name === trace.name && t.status === 'run')
+          const patch = {
+            status: trace.ok ? ('done' as const) : ('error' as const),
+            elapsedMs: Math.max(0, Date.now() - startedAt)
+          }
+          if (idx >= 0) {
+            liveTools.value.splice(idx, 1, { ...liveTools.value[idx], ...patch })
+          } else {
+            liveTools.value.push({ id: ++toolSeq, name: trace.name, ...patch })
+          }
+        }
+      }
+    )
+    const reply = (res as any)?.reply || streamingReply.value
+    streamingReply.value = ''
+    if (reply) messages.value.push({ role: 'ai', content: reply })
+    lastRecalls.value = Array.isArray((res as any)?.relatedMemories)
+      ? (res as any).relatedMemories
+      : []
     emit('message-sent')
   } catch (e: any) {
-    ElMessage.error(e?.message || '发送失败')
+    if (e?.name === 'AbortError') {
+      const partial = streamingReply.value.trim()
+      streamingReply.value = ''
+      if (partial) messages.value.push({ role: 'ai', content: partial })
+      UiMessage.info('已停止生成')
+    } else {
+      streamingReply.value = ''
+      UiMessage.error(e?.message || '发送失败')
+    }
   } finally {
+    activeController = null
     sending.value = false
     chatLoading.value = false
+    streamingReply.value = ''
     scrollToBottom()
   }
 }
@@ -170,10 +276,10 @@ async function sendImage(file: File) {
   try {
     await chatImgMemory(props.memoryId as number, file)
     messages.value.push({ role: 'me', content: '(发送了一张图片)' })
-    ElMessage.success('图片已发送')
+    UiMessage.success('图片已发送')
     emit('message-sent')
   } catch (e: any) {
-    ElMessage.error(e?.message || '图片发送失败')
+    UiMessage.error(e?.message || '图片发送失败')
   } finally {
     imgSending.value = false
   }
@@ -268,13 +374,45 @@ async function sendImage(file: File) {
 }
 
 .bubble--me {
-  color: #fbf8f1;
-  background: var(--ink);
+  color: var(--text-primary);
+  background: #eedbb0;
+  border: 1px solid var(--accent-medium);
   border-radius: 12px 12px 2px 12px;
 }
 
 .bubble--typing {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   color: var(--text-muted);
+}
+
+.answer-card {
+  width: 100%;
+  max-width: 100%;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, var(--bg-elevated), #f8f4ea);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-soft);
+}
+
+.dawn-tool-list {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+}
+
+.stream-cursor {
+  margin-left: 2px;
+  color: var(--accent-strong);
+  animation: stream-blink 1s steps(2, start) infinite;
+}
+
+@keyframes stream-blink {
+  to {
+    opacity: 0;
+  }
 }
 
 .msg-img {
@@ -350,16 +488,16 @@ async function sendImage(file: File) {
   font-family: var(--font-ui);
   font-size: 13px;
   font-weight: 600;
-  color: #fbf8f1;
-  background: var(--ink);
-  border: none;
+  color: var(--ui-primary-text);
+  background: var(--ui-primary-bg);
+  border: 1px solid var(--ui-primary-border);
   border-radius: 2px;
   cursor: pointer;
   transition: background 0.2s;
 }
 
 .send-btn:hover:not(:disabled) {
-  background: var(--ink-hover);
+  background: var(--ui-primary-hover);
 }
 
 .send-btn:disabled {

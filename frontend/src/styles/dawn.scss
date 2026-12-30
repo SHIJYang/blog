@@ -1,0 +1,11 @@
+/* ============================================================================
+   DawnUI 动效变量（frontend）
+   Required Notice: Copyright 2026 清晨方白晓 (Fang Baixiao in the morning)
+   DawnUI is licensed under PolyForm Noncommercial License 1.0.0:
+   https://mcp.csuyincs.dpdns.org/LICENSE.md
+   组件动效统一集中在 ui.scss；颜色使用 global.scss 纸金 / 奶油主题。
+   ========================================================================== */
+:root {
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dawn-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}

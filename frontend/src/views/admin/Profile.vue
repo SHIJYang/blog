@@ -1,94 +1,116 @@
 <template>
   <div class="profile-page" v-loading="loading">
-    <div class="page-head">
-      <h2>个人中心</h2>
-      <p>管理你的公开资料与登录密码。用户名与角色由管理员维护，这里不可修改。</p>
-    </div>
-
-    <el-row :gutter="20">
+    <UiRow :gutter="20">
       <!-- 基本资料 -->
-      <el-col :xs="24" :lg="14">
-        <el-card shadow="never" class="panel">
+      <UiCol :xs="24" :lg="14">
+        <UiCard shadow="never" class="panel">
           <template #header><span class="panel-title">基本资料</span></template>
 
           <div class="avatar-row">
-            <el-avatar :size="72" :src="form.avatar || undefined" class="avatar">
+            <UiAvatar :size="72" :src="form.avatar || undefined" class="avatar">
               {{ avatarText }}
-            </el-avatar>
+            </UiAvatar>
             <div class="avatar-actions">
-              <el-upload
+              <UiUpload
                 :show-file-list="false"
                 :http-request="handleAvatarUpload"
                 accept="image/*"
                 :disabled="avatarUploading"
               >
-                <el-button :loading="avatarUploading" size="small">更换头像</el-button>
-              </el-upload>
-              <el-button v-if="form.avatar" size="small" text type="danger" @click="form.avatar = ''">
+                <UiButton :loading="avatarUploading" size="small">更换头像</UiButton>
+              </UiUpload>
+              <UiButton v-if="form.avatar" size="small" text type="danger" @click="form.avatar = ''">
                 移除
-              </el-button>
-              <p class="avatar-hint">支持 jpg / png / webp，建议 200×200 以上</p>
+              </UiButton>
             </div>
           </div>
 
-          <el-form :model="form" label-position="top">
-            <el-form-item label="用户名">
-              <el-input :model-value="userInfo?.username" disabled />
-              <span class="field-hint">登录凭据，如需修改请联系管理员</span>
-            </el-form-item>
+          <UiForm :model="form" label-position="top">
+            <UiFormItem label="用户名">
+              <UiInput :model-value="userInfo?.username" disabled />
+            </UiFormItem>
 
-            <el-form-item label="昵称">
-              <el-input v-model="form.nickname" maxlength="50" show-word-limit placeholder="展示在文章与评论中" />
-            </el-form-item>
+            <UiFormItem label="昵称">
+              <UiInput v-model="form.nickname" maxlength="50" show-word-limit placeholder="昵称" />
+            </UiFormItem>
 
-            <el-form-item label="邮箱">
-              <el-input v-model="form.email" maxlength="100" placeholder="用于接收通知" />
-            </el-form-item>
+            <UiFormItem label="邮箱">
+              <UiInput v-model="form.email" maxlength="100" placeholder="邮箱" />
+            </UiFormItem>
 
-            <el-button type="primary" :loading="saving" @click="handleSaveProfile">保存资料</el-button>
-          </el-form>
-        </el-card>
-      </el-col>
+            <UiverseCtaButton :loading="saving" @click="handleSaveProfile">保存资料</UiverseCtaButton>
+          </UiForm>
+        </UiCard>
+      </UiCol>
 
       <!-- 安全 + 账号信息 -->
-      <el-col :xs="24" :lg="10">
-        <el-card shadow="never" class="panel">
+      <UiCol :xs="24" :lg="10">
+        <UiCard shadow="never" class="panel">
           <template #header><span class="panel-title">修改密码</span></template>
 
-          <el-form ref="pwdFormRef" :model="pwdForm" :rules="pwdRules" label-position="top">
-            <el-form-item label="原密码" prop="oldPassword">
-              <el-input v-model="pwdForm.oldPassword" type="password" show-password autocomplete="current-password" />
-            </el-form-item>
-            <el-form-item label="新密码" prop="newPassword">
-              <el-input v-model="pwdForm.newPassword" type="password" show-password maxlength="20"
-                autocomplete="new-password" placeholder="8-20 位，需含字母和数字" />
-            </el-form-item>
-            <el-form-item label="确认新密码" prop="confirmPassword">
-              <el-input v-model="pwdForm.confirmPassword" type="password" show-password maxlength="20"
+          <UiForm ref="pwdFormRef" :model="pwdForm" :rules="pwdRules" label-position="top">
+            <UiFormItem label="原密码" prop="oldPassword">
+              <UiInput v-model="pwdForm.oldPassword" type="password" show-password autocomplete="current-password" />
+            </UiFormItem>
+            <UiFormItem label="新密码" prop="newPassword">
+              <UiInput v-model="pwdForm.newPassword" type="password" show-password maxlength="20"
+                autocomplete="new-password" placeholder="8-20 位字母+数字" />
+            </UiFormItem>
+            <UiFormItem label="确认新密码" prop="confirmPassword">
+              <UiInput v-model="pwdForm.confirmPassword" type="password" show-password maxlength="20"
                 autocomplete="new-password" />
-            </el-form-item>
+            </UiFormItem>
 
-            <el-button type="primary" :loading="pwdSaving" @click="handleChangePassword">更新密码</el-button>
-            <p class="field-hint">修改后其它端（拾光 / 发布器）已有的登录状态仍然有效，下次登录请使用新密码。</p>
-          </el-form>
-        </el-card>
+            <UiverseCtaButton :loading="pwdSaving" @click="handleChangePassword">更新密码</UiverseCtaButton>
+          </UiForm>
+        </UiCard>
 
-        <el-card shadow="never" class="panel">
+        <UiCard shadow="never" class="panel">
           <template #header><span class="panel-title">账号信息</span></template>
-          <div class="meta-row"><span>角色</span><el-tag size="small" :type="roleTagType">{{ roleLabel }}</el-tag></div>
+          <div class="meta-row"><span>角色</span><UiTag size="small" :type="roleTagType">{{ roleLabel }}</UiTag></div>
           <div class="meta-row"><span>注册时间</span><b>{{ formatDateTime(userInfo?.createTime) || '-' }}</b></div>
           <div class="meta-row"><span>上次登录</span><b>{{ formatDateTime(userInfo?.lastLoginTime) || '-' }}</b></div>
-        </el-card>
-      </el-col>
-    </el-row>
+        </UiCard>
+      </UiCol>
+    </UiRow>
+
+    <UiCard shadow="never" class="panel persona-panel">
+      <template #header>
+        <span class="panel-title">AI 性格人设</span>
+      </template>
+
+      <div v-loading="personaLoading" class="persona-grid">
+        <UiButton
+          v-for="persona in personas"
+          :key="persona.code"
+          class="persona-option"
+          :class="{ 'is-active': persona.code === activePersona }"
+          :disabled="personaSaving"
+          @click="choosePersona(persona)"
+        >
+          <span class="persona-option__head">
+            <strong>{{ persona.name }}</strong>
+            <UiTag v-if="persona.code === activePersona" size="small" effect="dark">当前</UiTag>
+          </span>
+          <span class="persona-option__desc">{{ persona.description || '—' }}</span>
+        </UiButton>
+        <UiEmpty
+          v-if="!personaLoading && personas.length === 0"
+          description="暂无可用人设"
+          :image-size="52"
+        />
+      </div>
+    </UiCard>
   </div>
 </template>
 
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue'
-import { ElMessage } from 'element-plus'
+import { UiMessage } from '@/components/ui/feedback'
+import UiverseCtaButton from '@/components/uiverse/UiverseCtaButton.vue'
 import { useAuthStore } from '@/stores/auth'
 import { uploadImage } from '@/api/upload'
+import { getAiPersonas, selectAiPersona } from '@/api/aiAgent'
 import { formatDateTime } from '@/utils/format'
 
 const authStore = useAuthStore()
@@ -98,6 +120,11 @@ const saving = ref(false)
 const pwdSaving = ref(false)
 const avatarUploading = ref(false)
 const pwdFormRef = ref(null)
+
+const personas = ref([])
+const activePersona = ref('')
+const personaLoading = ref(false)
+const personaSaving = ref(false)
 
 const userInfo = computed(() => authStore.userInfo)
 
@@ -173,17 +200,45 @@ async function handleAvatarUpload(options) {
       ''
     if (!url) throw new Error('上传成功但未返回图片地址')
     form.avatar = url
-    ElMessage.success('头像已上传，记得点保存')
+    UiMessage.success('头像已上传，记得点保存')
   } catch (err) {
-    ElMessage.error(err?.message || '头像上传失败')
+    UiMessage.error(err?.message || '头像上传失败')
   } finally {
     avatarUploading.value = false
   }
 }
 
+async function loadPersonas() {
+  personaLoading.value = true
+  try {
+    const res = await getAiPersonas()
+    personas.value = Array.isArray(res?.personas) ? res.personas : []
+    activePersona.value = res?.activeCode || ''
+  } catch {
+    // 拦截器已统一提示
+  } finally {
+    personaLoading.value = false
+  }
+}
+
+async function choosePersona(persona) {
+  if (personaSaving.value || persona.code === activePersona.value) return
+  personaSaving.value = true
+  try {
+    const res = await selectAiPersona(persona.code)
+    personas.value = Array.isArray(res?.personas) ? res.personas : personas.value
+    activePersona.value = res?.activeCode || persona.code
+    UiMessage.success(`已切换为「${persona.name}」`)
+  } catch {
+    // 拦截器已统一提示
+  } finally {
+    personaSaving.value = false
+  }
+}
+
 async function handleSaveProfile() {
   if (!form.nickname.trim()) {
-    ElMessage.warning('昵称不能为空')
+    UiMessage.warning('昵称不能为空')
     return
   }
   saving.value = true
@@ -193,10 +248,10 @@ async function handleSaveProfile() {
       email: form.email.trim(),
       avatar: form.avatar || ''
     })
-    ElMessage.success('资料已更新')
+    UiMessage.success('资料已更新')
     fillForm()
   } catch (err) {
-    ElMessage.error(err?.message || '保存失败')
+    UiMessage.error(err?.message || '保存失败')
   } finally {
     saving.value = false
   }
@@ -211,13 +266,13 @@ async function handleChangePassword() {
       oldPassword: pwdForm.oldPassword,
       newPassword: pwdForm.newPassword
     })
-    ElMessage.success('密码修改成功')
+    UiMessage.success('密码修改成功')
     pwdForm.oldPassword = ''
     pwdForm.newPassword = ''
     pwdForm.confirmPassword = ''
     pwdFormRef.value?.clearValidate()
   } catch (err) {
-    ElMessage.error(err?.message || '修改失败')
+    UiMessage.error(err?.message || '修改失败')
   } finally {
     pwdSaving.value = false
   }
@@ -228,36 +283,20 @@ onMounted(async () => {
   try {
     await authStore.fetchMe()
   } catch {
-    ElMessage.error('加载个人信息失败')
+    UiMessage.error('加载个人信息失败')
   } finally {
     fillForm()
     loading.value = false
+    void loadPersonas()
   }
 })
 </script>
 
 <style scoped lang="scss">
 .profile-page {
-  .page-head {
-    margin-bottom: 16px;
-
-    h2 {
-      margin: 0 0 6px;
-      font-size: 1.25rem;
-      font-weight: 700;
-      color: var(--text-primary);
-    }
-
-    p {
-      margin: 0;
-      font-size: 0.85rem;
-      color: var(--text-secondary);
-    }
-  }
-
   .panel {
     border-radius: 12px;
-    margin-bottom: 20px;
+    margin-bottom: 14px;
 
     .panel-title {
       font-weight: 700;
@@ -267,12 +306,12 @@ onMounted(async () => {
   .avatar-row {
     display: flex;
     align-items: center;
-    gap: 16px;
-    margin-bottom: 20px;
+    gap: 14px;
+    margin-bottom: 16px;
 
     .avatar {
-      background-color: var(--el-color-primary);
-      color: #fff;
+      background-color: var(--accent);
+      color: #fbf8f1;
       font-size: 1.4rem;
       flex-shrink: 0;
     }
@@ -284,17 +323,6 @@ onMounted(async () => {
       gap: 6px;
     }
 
-    .avatar-hint {
-      margin: 0;
-      font-size: 0.75rem;
-      color: var(--text-muted);
-    }
-  }
-
-  .field-hint {
-    font-size: 0.75rem;
-    color: var(--text-muted);
-    line-height: 1.6;
   }
 
   .meta-row {
@@ -303,7 +331,7 @@ onMounted(async () => {
     align-items: center;
     padding: 8px 0;
     font-size: 0.875rem;
-    border-bottom: 1px dashed var(--el-border-color-lighter);
+    border-bottom: 1px dashed var(--border-subtle);
 
     &:last-child {
       border-bottom: none;
@@ -312,6 +340,88 @@ onMounted(async () => {
     span {
       color: var(--text-secondary);
     }
+  }
+
+  .persona-panel {
+    margin-top: 4px;
+  }
+
+  .persona-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    min-height: 100px;
+  }
+
+  .persona-option {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 5px;
+    height: auto;
+    padding: 14px;
+    text-align: left;
+    font: inherit;
+    color: inherit;
+    white-space: normal;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    box-shadow: none;
+    cursor: pointer;
+    transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+
+    &:hover:not(:disabled) {
+      border-color: var(--accent-medium);
+      background: color-mix(in srgb, var(--surface) 38%, var(--bg-elevated));
+    }
+
+    &:disabled {
+      cursor: wait;
+      opacity: 0.7;
+    }
+
+    &.is-active {
+      border-color: var(--accent);
+      box-shadow: inset 0 2px 0 var(--accent);
+      background: color-mix(in srgb, var(--accent-soft) 48%, var(--bg-elevated));
+    }
+  }
+
+  .persona-option__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+
+    strong {
+      color: var(--text-primary);
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+  }
+
+  .persona-option__desc {
+    color: var(--text-secondary);
+    font-size: 12px;
+    line-height: 1.55;
+  }
+}
+
+@media (max-width: 900px) {
+  .profile-page .persona-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .profile-page .avatar-row {
+    flex-wrap: wrap;
+  }
+
+  .profile-page .persona-grid {
+    grid-template-columns: 1fr;
   }
 }
 </style>

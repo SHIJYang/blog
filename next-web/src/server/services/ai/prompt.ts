@@ -2,6 +2,7 @@ import { and, asc, desc, eq } from 'drizzle-orm'
 import { getDb } from '../../db/client'
 import { aiPrompt } from '../../db/schema'
 import { AppError } from '../../http/result'
+import { invalidateSkillPromptCache } from './skills'
 
 /**
  * Prompt 治理（对应旧后端 IdeaPromptService）。
@@ -48,6 +49,7 @@ async function seedIfMissing(scene: string, content: string) {
     isActive: 1,
     remark: '内置默认',
   })
+  invalidateSkillPromptCache(scene)
 }
 
 /** 启动期补默认 Prompt（惰性调用，幂等） */
@@ -115,4 +117,12 @@ export async function activatePrompt(id: number) {
 
   await db.update(aiPrompt).set({ isActive: 0 }).where(eq(aiPrompt.scene, prompt.scene))
   await db.update(aiPrompt).set({ isActive: 1 }).where(eq(aiPrompt.id, id))
+  invalidateSkillPromptCache(prompt.scene)
+}
+
+/** 停用某 scene 全部生效版本（用于“留空恢复默认/关闭全局性格”）。 */
+export async function deactivateScenePrompts(scene: string) {
+  const db = getDb()
+  await db.update(aiPrompt).set({ isActive: 0 }).where(eq(aiPrompt.scene, scene))
+  invalidateSkillPromptCache(scene)
 }

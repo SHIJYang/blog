@@ -27,11 +27,6 @@
           </router-link>
 
           <div class="hero-inner">
-            <div v-if="categoryNames.length || tagNames.length" class="hero-chips">
-              <span v-for="c in categoryNames" :key="`c-${c}`" class="category-chip">{{ c }}</span>
-              <span v-for="t in tagNames" :key="`t-${t}`" class="tag-chip">#{{ t }}</span>
-            </div>
-
             <ArticleHeader :article="currentArticle" />
           </div>
 
@@ -81,18 +76,17 @@
     <div v-else class="article-empty container">
       <FileQuestion :size="40" :stroke-width="1.2" />
       <p class="empty-title">文章不存在</p>
-      <p class="empty-sub">它可能已被删除或移动到了别处。</p>
       <div class="empty-actions">
-        <button v-if="loadError" type="button" class="btn btn--line btn--sm" @click="loadArticle">重新加载</button>
-        <router-link to="/blog" class="btn btn--ink btn--sm">返回文章列表</router-link>
+        <UiButton v-if="loadError" @click="loadArticle">重新加载</UiButton>
+        <router-link to="/blog" class="ui-btn ui-btn--primary">返回文章列表</router-link>
       </div>
     </div>
 
     <!-- 回到顶部 -->
     <Transition name="pop">
-      <button v-show="showTop" type="button" class="to-top" aria-label="回到顶部" @click="scrollToTop">
+      <UiButton v-show="showTop" circle class="to-top" aria-label="回到顶部" @click="scrollToTop">
         <ArrowUp :size="18" />
-      </button>
+      </UiButton>
     </Transition>
   </div>
 </template>
@@ -124,13 +118,6 @@ const showTop = ref(false)
 let revealObserver = null
 
 const siteName = computed(() => configStore.configData?.blogname || '蒜泡水')
-
-const categoryNames = computed(() =>
-  (currentArticle.value?.categories || []).map((c) => c?.name).filter(Boolean)
-)
-const tagNames = computed(() =>
-  (currentArticle.value?.tags || []).map((t) => t?.name).filter(Boolean)
-)
 
 const allowComment = computed(() => Number(currentArticle.value?.allowComment ?? 0) === 1)
 

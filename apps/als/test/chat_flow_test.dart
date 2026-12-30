@@ -266,7 +266,8 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField).first, '今天有点累');
-    await tester.tap(find.byIcon(Icons.send_outlined));
+    await tester.pump();
+    await tester.tap(find.byIcon(Icons.arrow_upward_rounded));
     await tester.pumpAndSettle();
 
     // 请求直接发送，不再携带验证码

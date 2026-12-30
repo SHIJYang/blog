@@ -10,7 +10,7 @@ import 'state/pin_state.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  // 纸金浅色主题 → 系统栏图标一律深色（Android 15 edge-to-edge 兜底）
+  // 纸金浅色主题 → 系统栏图标深色（Android 15 edge-to-edge 兜底）
   SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.dark.copyWith(
     statusBarColor: Colors.transparent,
     systemNavigationBarColor: Colors.white,

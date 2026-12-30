@@ -9,13 +9,11 @@
           <h1 class="resume-head__title">{{ contact.name }}</h1>
           <p class="resume-head__role">全栈开发 · AI 应用</p>
         </div>
-        <button type="button" class="btn btn--line btn--sm resume-print no-print" @click="printResume">
+        <UiButton class="resume-print no-print" @click="printResume">
           <Printer :size="14" />
           打印 / 保存 PDF
-        </button>
+        </UiButton>
       </div>
-
-      <p class="resume-head__lede">用大模型与工程化思维，构建真正可用的智能产品。</p>
 
       <div class="resume-contact">
         <a class="resume-contact__item" :href="`mailto:${contact.email}`">
@@ -49,26 +47,6 @@
       </div>
     </section>
 
-    <!-- 当前专注 -->
-    <section class="rs-section container">
-      <h2 class="rs-label">当前专注</h2>
-      <div class="rs-body">
-        <p class="rs-focus__title">全栈开发 · AI 应用</p>
-        <p class="rs-focus__desc">
-          全栈工程 · 链上交易 · 大模型 API 集成 · Prompt 工程 · RAG 检索增强 · AI Agent 编排，把技术能力落到真实产品里。
-        </p>
-        <p class="rs-focus__stack">
-          <span>链上交易</span>
-          <span>Agent</span>
-          <span>OpenAI / DeepSeek</span>
-          <span>LangChain</span>
-          <span>MCP</span>
-          <span>Function Calling</span>
-          <span>向量数据库</span>
-        </p>
-      </div>
-    </section>
-
     <!-- 工作经历 -->
     <section class="rs-band">
       <div class="rs-section container">
@@ -77,7 +55,6 @@
           <div v-for="exp in workExperiences" :key="exp.title" class="rs-exp">
             <div class="rs-exp__meta">
               <time class="rs-exp__date">{{ exp.date }}</time>
-              <span class="rs-exp__tag" :class="{ active: exp.active }">{{ exp.tag }}</span>
             </div>
             <div class="rs-exp__main">
               <h3 class="rs-exp__title">{{ exp.title }}</h3>
@@ -98,7 +75,6 @@
         <div class="rs-exp">
           <div class="rs-exp__meta">
             <time class="rs-exp__date">{{ education.date }}</time>
-            <span class="rs-exp__tag">{{ education.tag }}</span>
           </div>
           <div class="rs-exp__main">
             <h3 class="rs-exp__title">{{ education.title }}</h3>
@@ -113,7 +89,6 @@
       <h2 class="rs-label">项目经历</h2>
       <div class="rs-body rs-projects">
         <article v-for="p in projects" :key="p.title" class="rs-project">
-          <p class="rs-project__tag">{{ p.tag }}</p>
           <h3 class="rs-project__title">{{ p.title }}</h3>
           <p class="rs-project__desc">{{ p.desc }}</p>
           <p class="rs-project__stack">{{ p.stack }}</p>
@@ -137,17 +112,12 @@
       <div class="rs-section container">
         <h2 class="rs-label">核心优势</h2>
         <div class="rs-body">
-          <blockquote class="rs-quote">
-            “不只会调 API —— 理解模型能力边界，用工程化手段把 AI 变成可靠的产品。”
-          </blockquote>
           <ul class="rs-traits">
             <li v-for="t in traits" :key="t">{{ t }}</li>
           </ul>
         </div>
       </div>
     </section>
-
-    <p class="rs-sign container">保持对技术的专注与热爱。</p>
   </article>
 </template>
 

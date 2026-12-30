@@ -6,7 +6,6 @@
     <Transition name="lightbox-fade">
       <div v-if="lightboxSrc" class="img-lightbox" @click="lightboxSrc = null">
         <img :src="lightboxSrc" alt="" />
-        <span class="lightbox-hint">点击任意处关闭</span>
       </div>
     </Transition>
   </Teleport>

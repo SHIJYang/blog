@@ -4,13 +4,12 @@
     <section class="opening container">
       <div class="opening__intro">
         <h1 class="opening__name">{{ siteName }}</h1>
-        <p class="opening__bio">{{ bio }}</p>
         <div class="opening__actions">
-          <router-link v-if="latest" :to="articleLink(latest)" class="btn btn--ink">
+          <router-link v-if="latest" :to="articleLink(latest)" class="ui-btn ui-btn--primary ui-btn--large">
             读最新一篇
             <ArrowRight :size="16" />
           </router-link>
-          <router-link to="/blog" class="btn btn--line">全部文章</router-link>
+          <router-link to="/blog" class="ui-btn ui-btn--large">全部文章</router-link>
         </div>
       </div>
 
@@ -89,23 +88,19 @@
     <section class="index-band" aria-labelledby="index-title">
       <div class="container index-band__inner">
         <div class="index-band__head">
-          <h2 id="index-title" class="index-band__title">这里还有</h2>
-          <p class="index-band__desc">除了文章，这里还收着一些私人的东西。</p>
+          <h2 id="index-title" class="index-band__title">更多</h2>
         </div>
         <div class="index-list">
           <router-link to="/life" class="index-row">
             <span class="index-row__name">拾光碎念</span>
-            <span class="index-row__desc">上传一张照片，和拾光聊聊，把日子收进心里。</span>
             <ArrowUpRight :size="18" class="index-row__icon" />
           </router-link>
           <router-link to="/resume" class="index-row">
             <span class="index-row__name">简历</span>
-            <span class="index-row__desc">AI 应用开发、项目经历与技术栈。</span>
             <ArrowUpRight :size="18" class="index-row__icon" />
           </router-link>
           <router-link to="/blog" class="index-row">
             <span class="index-row__name">文章归档</span>
-            <span class="index-row__desc">{{ total ? `共 ${total} 篇，按时间排列。` : '按时间排列的全部文章。' }}</span>
             <ArrowUpRight :size="18" class="index-row__icon" />
           </router-link>
         </div>
@@ -133,10 +128,6 @@ const leadImgError = ref(false)
 const leadImgLoaded = ref(false)
 
 const siteName = computed(() => configStore.configData?.blogname || '蒜泡水')
-const bio = computed(() => {
-  const v = configStore.configData?.blogbio
-  return v && v !== 'null' && v !== 'undefined' ? v : '写作、记忆与简历，都收在这里。'
-})
 
 const latest = computed(() => recentAll.value[0] || null)
 // 最新一篇没有封面时，退回站点配置里的背景图（bgurl）
@@ -175,10 +166,10 @@ onMounted(async () => {
 .opening {
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  gap: 64px;
+  gap: 48px;
   align-items: start;
-  padding-top: 76px;
-  padding-bottom: 72px;
+  padding-top: 48px;
+  padding-bottom: 48px;
 }
 
 .opening__intro {
@@ -186,7 +177,7 @@ onMounted(async () => {
 }
 
 .opening__name {
-  margin: 0 0 26px;
+  margin: 0;
   font-family: var(--font-display);
   font-size: clamp(3.8rem, 8.6vw, 7.2rem);
   font-weight: 500;
@@ -196,22 +187,12 @@ onMounted(async () => {
   animation: rise-in 0.8s var(--ease-out) both;
 }
 
-.opening__bio {
-  max-width: 22em;
-  margin: 0;
-  font-family: var(--font-body);
-  font-size: 1.14rem;
-  line-height: 1.9;
-  color: var(--text-secondary);
-  animation: rise-in 0.8s 0.08s var(--ease-out) both;
-}
-
 .opening__actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 34px;
-  animation: rise-in 0.8s 0.16s var(--ease-out) both;
+  gap: 10px;
+  margin-top: 28px;
+  animation: rise-in 0.8s 0.1s var(--ease-out) both;
 }
 
 /* ---- 最新一篇 ---- */
@@ -456,19 +437,11 @@ onMounted(async () => {
 }
 
 .index-band__title {
-  margin: 0 0 12px;
+  margin: 0 0 8px;
   font-family: var(--font-display);
-  font-size: 2rem;
+  font-size: 1.8rem;
   font-weight: 500;
   letter-spacing: -0.03em;
-}
-
-.index-band__desc {
-  margin: 0;
-  font-family: var(--font-body);
-  font-size: 0.96rem;
-  line-height: 1.8;
-  color: var(--text-secondary);
 }
 
 .index-list {
@@ -478,10 +451,10 @@ onMounted(async () => {
 
 .index-row {
   display: grid;
-  grid-template-columns: 140px minmax(0, 1fr) auto;
-  gap: 20px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
   align-items: center;
-  padding: 18px 4px;
+  padding: 15px 4px;
   border-top: 1px solid var(--border);
   transition: padding 0.25s var(--ease-out);
 }
@@ -506,13 +479,6 @@ onMounted(async () => {
   color: var(--accent-strong);
 }
 
-.index-row__desc {
-  font-family: var(--font-body);
-  font-size: 0.9rem;
-  line-height: 1.65;
-  color: var(--text-secondary);
-}
-
 .index-row__icon {
   color: var(--text-muted);
   transition: color 0.2s, transform 0.25s var(--ease-out);
@@ -526,9 +492,9 @@ onMounted(async () => {
 @media (max-width: 960px) {
   .opening {
     grid-template-columns: 1fr;
-    gap: 40px;
-    padding-top: 44px;
-    padding-bottom: 48px;
+    gap: 32px;
+    padding-top: 28px;
+    padding-bottom: 32px;
   }
 
   .lead {
@@ -537,22 +503,18 @@ onMounted(async () => {
 
   .index-band__inner {
     grid-template-columns: 1fr;
-    gap: 28px;
-    padding-top: 44px;
-    padding-bottom: 44px;
+    gap: 20px;
+    padding-top: 32px;
+    padding-bottom: 32px;
   }
 }
 
 @media (max-width: 640px) {
-  .opening__name {
-    margin-bottom: 20px;
+  .opening__actions {
+    margin-top: 20px;
   }
 
-  .opening__bio {
-    font-size: 1.02rem;
-  }
-
-  .opening__actions .btn {
+  .opening__actions .ui-btn {
     flex: 1 1 auto;
   }
 
@@ -577,15 +539,10 @@ onMounted(async () => {
 
   .index-row {
     grid-template-columns: 1fr auto;
-    gap: 4px 12px;
-  }
-
-  .index-row__desc {
-    grid-column: 1 / 2;
+    gap: 12px;
   }
 
   .index-row__icon {
-    grid-row: 1 / 3;
     grid-column: 2 / 3;
   }
 }

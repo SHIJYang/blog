@@ -88,6 +88,7 @@ void main() {
       'emotion': '想念',
       'status': 2,
       'recalled': true,
+      'toolsUsed': ['search_memories', 'search_ideas'],
       'relatedMemories': [
         {
           'memoryId': 3,
@@ -100,6 +101,7 @@ void main() {
     });
     expect(reply.recalled, isTrue);
     expect(reply.relatedMemories.first.score, closeTo(0.82, 1e-9));
+    expect(reply.toolsUsed, ['search_memories', 'search_ideas']);
   });
 
   test('TimelineGroup / EmotionStat / PinStatus / SealToken 解析', () {

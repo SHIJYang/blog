@@ -2,7 +2,7 @@
   <header class="site-header" :class="{ 'is-scrolled': scrolled, 'is-open': menuOpen }">
     <div class="container header-inner">
       <router-link to="/" class="brand" @click="menuOpen = false">
-        {{ siteName }}
+        <UiverseTextHover :text="siteName" />
       </router-link>
 
       <nav class="nav" aria-label="主导航">
@@ -21,12 +21,13 @@
         <router-link v-if="authStore.canUseAdmin" to="/admin" class="header-link">后台</router-link>
         <template v-if="authStore.isLoggedIn">
           <span class="header-user" :title="authStore.displayName">{{ authStore.displayName || authStore.username }}</span>
-          <button type="button" class="header-link header-logout" @click="handleLogout">退出</button>
+          <UiverseLogoutButton label="退出" @click="handleLogout" />
         </template>
         <router-link v-else to="/login" class="header-link">登录</router-link>
 
-        <button
-          type="button"
+        <UiButton
+          text
+          circle
           class="menu-btn"
           :aria-expanded="menuOpen"
           aria-controls="mobile-menu"
@@ -35,7 +36,7 @@
         >
           <X v-if="menuOpen" :size="20" />
           <Menu v-else :size="20" />
-        </button>
+        </UiButton>
       </div>
     </div>
 
@@ -52,13 +53,13 @@
           {{ item.label }}
         </router-link>
         <div class="mobile-actions">
-          <router-link v-if="authStore.canUseAdmin" to="/admin" class="btn btn--line btn--sm" @click="menuOpen = false">
+          <router-link v-if="authStore.canUseAdmin" to="/admin" class="ui-btn ui-btn--small" @click="menuOpen = false">
             进入后台
           </router-link>
-          <router-link v-if="!authStore.isLoggedIn" to="/login" class="btn btn--ink btn--sm" @click="menuOpen = false">
+          <router-link v-if="!authStore.isLoggedIn" to="/login" class="ui-btn ui-btn--primary ui-btn--small" @click="menuOpen = false">
             登录
           </router-link>
-          <button v-else type="button" class="btn btn--quiet btn--sm" @click="handleLogout">退出登录</button>
+          <UiButton v-else size="small" @click="handleLogout">退出登录</UiButton>
         </div>
       </nav>
     </Transition>
@@ -71,6 +72,8 @@ import { useRoute, useRouter } from 'vue-router'
 import { Menu, X } from 'lucide-vue-next'
 import { useConfigStore } from '@/stores/config'
 import { useAuthStore } from '@/stores/auth'
+import UiverseTextHover from '@/components/uiverse/UiverseTextHover.vue'
+import UiverseLogoutButton from '@/components/uiverse/UiverseLogoutButton.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -153,7 +156,7 @@ function handleLogout() {
 }
 
 .brand:hover {
-  color: var(--accent-strong);
+  color: var(--text-primary);
 }
 
 .nav {

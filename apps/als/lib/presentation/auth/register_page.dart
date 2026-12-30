@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../core/network/api_exception.dart';
 import '../../core/theme/app_theme.dart';
 import '../../state/auth_state.dart';
+import '../widgets/uiverse/uiverse_widgets.dart';
 
 /// 注册页 —— 与登录页同一编辑部范式。
 /// username 4-20 位、password 6-20 位、nickname、email（后端校验为准）。
@@ -70,9 +71,10 @@ class _RegisterPageState extends State<RegisterPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  TextFormField(
+                  UiverseFloatingField(
                     controller: _username,
-                    decoration: const InputDecoration(hintText: '用户名（4-20 位）'),
+                    label: '用户名（4-20 位）',
+                    textInputAction: TextInputAction.next,
                     validator: (v) {
                       final s = v?.trim() ?? '';
                       if (s.length < 4 || s.length > 20) return '用户名需 4-20 位';
@@ -80,16 +82,18 @@ class _RegisterPageState extends State<RegisterPage> {
                     },
                   ),
                   const SizedBox(height: AppSpacing.lg),
-                  TextFormField(
+                  UiverseFloatingField(
                     controller: _nickname,
-                    decoration: const InputDecoration(hintText: '昵称'),
+                    label: '昵称',
+                    textInputAction: TextInputAction.next,
                     validator: (v) => (v == null || v.trim().isEmpty) ? '请输入昵称' : null,
                   ),
                   const SizedBox(height: AppSpacing.lg),
-                  TextFormField(
+                  UiverseFloatingField(
                     controller: _email,
+                    label: '邮箱',
                     keyboardType: TextInputType.emailAddress,
-                    decoration: const InputDecoration(hintText: '邮箱'),
+                    textInputAction: TextInputAction.next,
                     validator: (v) {
                       final s = v?.trim() ?? '';
                       if (s.isEmpty) return '请输入邮箱';
@@ -98,10 +102,11 @@ class _RegisterPageState extends State<RegisterPage> {
                     },
                   ),
                   const SizedBox(height: AppSpacing.lg),
-                  TextFormField(
+                  UiverseFloatingField(
                     controller: _password,
+                    label: '密码（8-20 位，含字母和数字）',
                     obscureText: true,
-                    decoration: const InputDecoration(hintText: '密码（8-20 位，含字母和数字）'),
+                    textInputAction: TextInputAction.done,
                     validator: (v) {
                       final s = v ?? '';
                       // 与后端 services/user.ts 的策略保持一致

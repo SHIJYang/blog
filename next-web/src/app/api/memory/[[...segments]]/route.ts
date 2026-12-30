@@ -77,6 +77,10 @@ function requireFile(form: FormData) {
   return file
 }
 
+function sseFrame(event: string, data: unknown) {
+  return `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`
+}
+
 /** 照片由端点自行鉴权：public 允许匿名；private 仅本人/管理员；sealed 还需 PIN 令牌 */
 async function servePhoto(request: Request, id: number) {  const db = getDb()
   const [photo] = await db
@@ -249,6 +253,7 @@ export async function GET(request: Request, { params }: RouteContext) {
 const chatSchema = z.object({
   memoryId: z.number().int().positive('记忆ID不能为空'),
   content: z.string().trim().min(1, '消息内容不能为空'),
+  stream: z.boolean().optional(),
 })
 
 const chatStartSchema = z.object({
@@ -313,6 +318,64 @@ export async function POST(request: Request, { params }: RouteContext) {
         if (segments[1] === 'send') {
           const body = await parseJsonBody(request, chatSchema)
           assertAiRateLimit(user.id)
+          if (body.stream) {
+            const encoder = new TextEncoder()
+            let closed = false
+            const stream = new ReadableStream<Uint8Array>({
+              start(controller) {
+                const send = (event: string, data: unknown) => {
+                  if (closed) return
+                  try {
+                    controller.enqueue(encoder.encode(sseFrame(event, data)))
+                  } catch {
+                    closed = true
+                  }
+                }
+                const finish = () => {
+                  if (closed) return
+                  closed = true
+                  try {
+                    controller.close()
+                  } catch {
+                    // 客户端已断开
+                  }
+                }
+                send('meta', { memoryId: body.memoryId })
+                void chatWithMemory(user, body.memoryId, body.content, request, {
+                  onDelta: (text) => send('delta', { text }),
+                  onTool: (trace) => send('tool', trace),
+                })
+                  .then((result) => {
+                    send('done', result)
+                    finish()
+                  })
+                  .catch((error: unknown) => {
+                    if (error instanceof AppError) {
+                      if (error.code !== 403 && error.code !== 400) {
+                        console.warn('[memory] chat stream failed:', error.message)
+                      }
+                      send('error', { code: error.code, message: error.message })
+                    } else {
+                      console.error('[memory] chat stream failed:', error)
+                      send('error', { code: 500, message: 'AI 服务暂时不可用，请稍后再试' })
+                    }
+                    finish()
+                  })
+              },
+              cancel() {
+                closed = true
+              },
+            })
+            return new Response(stream, {
+              status: 200,
+              headers: {
+                'Content-Type': 'text/event-stream; charset=utf-8',
+                'Cache-Control': 'no-cache, no-transform',
+                Connection: 'keep-alive',
+                'X-Accel-Buffering': 'no',
+              },
+            })
+          }
           return ok(await chatWithMemory(user, body.memoryId, body.content, request))
         }
         if (segments[1] === 'img') {

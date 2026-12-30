@@ -135,6 +135,118 @@ export function chatSendMemory(payload) {
 }
 
 /**
+ * 文字对话（SSE 流式）
+ * 后端返回 event: delta / tool / done / error；非 SSE 响应时兼容回退 JSON。
+ * @param {{ memoryId: number, content: string }} payload
+ * @param {{ onDelta?: (text: string) => void, onTool?: (trace: { name: string, ok: boolean }) => void, signal?: AbortSignal }} handlers
+ */
+export async function chatSendMemoryStream(payload, handlers = {}) {
+  const token = localStorage.getItem('token') || ''
+  const res = await fetch('/api/memory/chat/send', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {})
+    },
+    body: JSON.stringify({ ...payload, stream: true }),
+    signal: handlers.signal
+  })
+  if (!res.ok) throw new Error(`请求失败（HTTP ${res.status}）`)
+  const contentType = res.headers.get('content-type') || ''
+  if (!contentType.includes('text/event-stream')) {
+    const json = await res.json().catch(() => null)
+    if (json?.code === 200) {
+      const data = json.data || {}
+      if (data.reply) handlers.onDelta?.(data.reply)
+      return data
+    }
+    const err = new Error(json?.message || '发送失败')
+    err.code = json?.code
+    throw err
+  }
+  const reader = res.body?.getReader()
+  if (!reader) throw new Error('当前浏览器不支持流式响应')
+  const decoder = new TextDecoder()
+  let buffer = ''
+  let eventName = 'message'
+  let dataLines = []
+  let finalResult = null
+  let streamError = null
+
+  const dispatch = () => {
+    if (!dataLines.length) {
+      eventName = 'message'
+      return
+    }
+    const raw = dataLines.join('\n')
+    dataLines = []
+    const currentEvent = eventName
+    eventName = 'message'
+    if (!raw) return
+    let data
+    try {
+      data = JSON.parse(raw)
+    } catch {
+      data = raw
+    }
+    if (currentEvent === 'delta' && data?.text) {
+      handlers.onDelta?.(String(data.text))
+    } else if (currentEvent === 'tool' && data && typeof data === 'object') {
+      handlers.onTool?.(data)
+    } else if (currentEvent === 'done' && data && typeof data === 'object') {
+      finalResult = data
+    } else if (currentEvent === 'error') {
+      const err = new Error(data?.message || 'AI 服务暂时不可用')
+      err.code = data?.code
+      streamError = err
+    }
+  }
+  const processLine = (rawLine) => {
+    const line = rawLine.endsWith('\r') ? rawLine.slice(0, -1) : rawLine
+    if (line === '') {
+      dispatch()
+      return
+    }
+    if (line.startsWith(':')) return
+    if (line.startsWith('event:')) {
+      eventName = line.slice(6).trim() || 'message'
+      return
+    }
+    if (line.startsWith('data:')) {
+      dataLines.push(line.slice(5).replace(/^ /, ''))
+    }
+  }
+
+  try {
+    while (true) {
+      const { value, done } = await reader.read()
+      if (done) break
+      buffer += decoder.decode(value, { stream: true })
+      let newlineIndex = buffer.indexOf('\n')
+      while (newlineIndex >= 0) {
+        processLine(buffer.slice(0, newlineIndex))
+        buffer = buffer.slice(newlineIndex + 1)
+        newlineIndex = buffer.indexOf('\n')
+      }
+    }
+    buffer += decoder.decode()
+    if (buffer) {
+      for (const line of buffer.split('\n')) processLine(line)
+    }
+    dispatch()
+  } finally {
+    try {
+      reader.releaseLock()
+    } catch {
+      // ignore
+    }
+  }
+  if (streamError) throw streamError
+  if (!finalResult) throw new Error('AI 回复中断，请重试')
+  return finalResult
+}
+
+/**
  * 图片对话
  * @param {number} memoryId
  * @param {File} file 图片文件

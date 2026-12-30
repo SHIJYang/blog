@@ -1,116 +1,96 @@
 <template>
   <div class="agnes-image">
-    <h2 class="page-title">Agnes Image V2.0 图片生成</h2>
-
-    <!-- API Key 配置 -->
-    <el-card class="section-card" shadow="never">
-      <template #header><span>API Key 配置</span></template>
-      <div class="config-row">
-        <el-input v-model="apiKeyInput" type="password" show-password placeholder="请输入 Agnes AI API Key"
-          class="key-input" @keyup.enter="saveApiKey" />
-        <el-button type="primary" :loading="savingKey" @click="saveApiKey">保存 Key</el-button>
-        <el-tag :type="hasApiKey ? 'success' : 'warning'" size="large">
-          {{ hasApiKey ? 'Key 已配置' : '未配置' }}
-        </el-tag>
-        <el-button v-if="hasApiKey" type="danger" plain :loading="savingKey" @click="clearApiKey">清除 Key</el-button>
-      </div>
-      <p class="tip">纯前端直连 Agnes API，Key 仅保存在浏览器 localStorage。</p>
-    </el-card>
-
     <!-- 生成参数 -->
-    <el-card class="section-card" shadow="never">
+    <UiCard class="section-card" shadow="never">
       <template #header><span>生成参数</span></template>
-      <el-form label-width="110px" label-position="left">
-        <el-form-item label="生成模式">
-          <el-radio-group v-model="mode" @change="onModeChange">
-            <el-radio value="t2i">文生图</el-radio>
-            <el-radio value="i2i">图生图</el-radio>
-          </el-radio-group>
-        </el-form-item>
+      <UiForm label-width="110px" label-position="left">
+        <UiFormItem label="生成模式">
+          <UiRadioGroup v-model="mode" @change="onModeChange">
+            <UiRadio value="t2i">文生图</UiRadio>
+            <UiRadio value="i2i">图生图</UiRadio>
+          </UiRadioGroup>
+        </UiFormItem>
 
         <template v-if="mode === 't2i'">
-          <el-form-item label="提示词">
-            <el-input v-model="prompt" type="textarea" :rows="5"
-              placeholder="描述你要生成的图片，例如：A cinematic shot of a cat walking on the beach at sunset" />
-          </el-form-item>
+          <UiFormItem label="提示词">
+            <UiInput v-model="prompt" type="textarea" :rows="5" placeholder="描述画面" />
+          </UiFormItem>
         </template>
 
         <template v-else>
-          <el-form-item label="提示词">
-            <el-input v-model="prompt" type="textarea" :rows="3"
-              placeholder="描述图像编辑指令，例如：add sunglasses, change background to forest" />
-          </el-form-item>
-          <el-form-item label="输入图片">
+          <UiFormItem label="提示词">
+            <UiInput v-model="prompt" type="textarea" :rows="3" placeholder="编辑指令" />
+          </UiFormItem>
+          <UiFormItem label="输入图片">
             <div class="image-list">
               <div v-for="(img, i) in imageUrlsInput" :key="i" class="image-row">
-                <el-input v-model="imageUrlsInput[i]" placeholder="图片 URL 或 Base64" />
-                <el-button v-if="imageUrlsInput.length > 1" type="danger" circle @click="imageUrlsInput.splice(i, 1)">
-                  <el-icon><Delete /></el-icon>
-                </el-button>
+                <UiInput v-model="imageUrlsInput[i]" placeholder="图片 URL 或 Base64" />
+                <UiButton v-if="imageUrlsInput.length > 1" type="danger" circle @click="imageUrlsInput.splice(i, 1)">
+                  <UiIcon><Delete /></UiIcon>
+                </UiButton>
               </div>
-              <el-button type="primary" plain @click="imageUrlsInput.push('')">添加图片</el-button>
+              <UiButton type="primary" plain @click="imageUrlsInput.push('')">添加图片</UiButton>
             </div>
-          </el-form-item>
+          </UiFormItem>
         </template>
 
-        <el-form-item label="尺寸档位">
-          <el-select v-model="size" style="width: 120px" @change="onSizeChange">
-            <el-option label="1K (推荐)" value="1K" />
-            <el-option label="2K" value="2K" />
-            <el-option label="3K" value="3K" />
-            <el-option label="4K" value="4K" />
-            <el-option label="1024x1024" value="1024x1024" />
-            <el-option label="1024x1792" value="1024x1792" />
-            <el-option label="1792x1024" value="1792x1024" />
-          </el-select>
-        </el-form-item>
+        <UiFormItem label="尺寸档位">
+          <UiSelect v-model="size" style="width: 120px" @change="onSizeChange">
+            <UiOption label="1K (推荐)" value="1K" />
+            <UiOption label="2K" value="2K" />
+            <UiOption label="3K" value="3K" />
+            <UiOption label="4K" value="4K" />
+            <UiOption label="1024x1024" value="1024x1024" />
+            <UiOption label="1024x1792" value="1024x1792" />
+            <UiOption label="1792x1024" value="1792x1024" />
+          </UiSelect>
+        </UiFormItem>
 
-        <el-form-item label="宽高比" v-if="['1K', '2K', '3K', '4K'].includes(size)">
-          <el-select v-model="ratio" style="width: 120px">
-            <el-option label="1:1 方形" value="1:1" />
-            <el-option label="3:4 竖版" value="3:4" />
-            <el-option label="4:3 横版" value="4:3" />
-            <el-option label="9:16 竖版长" value="9:16" />
-            <el-option label="16:9 横版长" value="16:9" />
-            <el-option label="2:3" value="2:3" />
-            <el-option label="3:2" value="3:2" />
-            <el-option label="21:9 超宽" value="21:9" />
-          </el-select>
-        </el-form-item>
+        <UiFormItem label="宽高比" v-if="['1K', '2K', '3K', '4K'].includes(size)">
+          <UiSelect v-model="ratio" style="width: 120px">
+            <UiOption label="1:1 方形" value="1:1" />
+            <UiOption label="3:4 竖版" value="3:4" />
+            <UiOption label="4:3 横版" value="4:3" />
+            <UiOption label="9:16 竖版长" value="9:16" />
+            <UiOption label="16:9 横版长" value="16:9" />
+            <UiOption label="2:3" value="2:3" />
+            <UiOption label="3:2" value="3:2" />
+            <UiOption label="21:9 超宽" value="21:9" />
+          </UiSelect>
+        </UiFormItem>
 
-        <el-form-item label="返回格式">
-          <el-radio-group v-model="responseFormat">
-            <el-radio value="url">URL</el-radio>
-            <el-radio value="b64_json">Base64</el-radio>
-          </el-radio-group>
-        </el-form-item>
+        <UiFormItem label="返回格式">
+          <UiRadioGroup v-model="responseFormat">
+            <UiRadio value="url">URL</UiRadio>
+            <UiRadio value="b64_json">Base64</UiRadio>
+          </UiRadioGroup>
+        </UiFormItem>
 
-        <el-form-item label="负向提示词">
-          <el-input v-model="negativePrompt" type="textarea" :rows="2"
-            placeholder="需要避免的内容，如：blurry, low quality, distorted" />
-        </el-form-item>
-      </el-form>
+        <UiFormItem label="负向提示词">
+          <UiInput v-model="negativePrompt" type="textarea" :rows="2"
+            placeholder="可选" />
+        </UiFormItem>
+      </UiForm>
 
       <div class="action-row">
-        <el-button type="primary" size="large" :loading="creating" :disabled="!canCreate" @click="createTask">
+        <UiverseCtaButton :loading="creating" :disabled="!canCreate" @click="createTask">
           {{ creating ? '生成中…' : '🎨 创建生成任务' }}
-        </el-button>
-        <el-button size="large" @click="resetForm">重置</el-button>
+        </UiverseCtaButton>
+        <UiButton size="large" @click="resetForm">重置</UiButton>
       </div>
-    </el-card>
+    </UiCard>
 
     <!-- 任务与结果 -->
-    <el-card class="section-card" shadow="never">
+    <UiCard class="section-card" shadow="never">
       <template #header><span>任务与结果</span></template>
       <div v-if="task" class="task-info">
         <div class="task-status">
-          <el-tag :type="statusTagType" size="large">{{ task.status }}</el-tag>
+          <UiTag :type="statusTagType" size="large">{{ task.status }}</UiTag>
           <span class="task-id">request_id: {{ task.id }}</span>
         </div>
 
         <div v-if="task.status === 'pending' || task.status === 'in_progress'" class="progress-bar">
-          <span class="tip">图片生成中，完成后自动展示…</span>
-          <el-button type="primary" plain :loading="polling" @click="refreshCurrent">刷新状态</el-button>
+          <UiButton type="primary" plain :loading="polling" @click="refreshCurrent">刷新状态</UiButton>
         </div>
 
         <div v-if="task.status === 'completed' && imageUrls.length" class="image-result">
@@ -120,58 +100,57 @@
                 class="result-image" @click="previewImage(item)" />
               <div v-else class="image-placeholder">加载中...</div>
               <div class="image-actions">
-                <el-button size="small" @click="downloadImage(item, i)">下载</el-button>
-                <el-button size="small" @click="copyImageUrl(item)">复制链接</el-button>
+                <UiButton size="small" @click="downloadImage(item, i)">下载</UiButton>
+                <UiButton size="small" :disabled="!item.url" @click="copyImageUrl(item)">复制链接</UiButton>
               </div>
             </div>
           </div>
         </div>
 
-        <el-alert v-if="task.status === 'failed'" type="error"
+        <UiAlert v-if="task.status === 'failed'" type="error"
           :title="task.error?.message || '生成失败'" show-icon :closable="false" />
       </div>
-      <el-empty v-else description="还没有任务，填写上方参数开始生成" />
-    </el-card>
+      <UiEmpty v-else description="暂无任务" />
+    </UiCard>
 
     <!-- 历史任务 -->
-    <el-card v-if="history.length" class="section-card" shadow="never">
+    <UiCard v-if="history.length" class="section-card" shadow="never">
       <template #header><span>历史任务</span></template>
-      <el-table :data="history" size="small">
-        <el-table-column prop="created_at" label="创建时间" width="170">
+      <UiTable :data="history" size="small">
+        <UiTableColumn prop="created_at" label="创建时间" width="170">
           <template #default="{ row }">{{ formatTime(row.created_at) }}</template>
-        </el-table-column>
-        <el-table-column prop="mode" label="模式" width="80" />
-        <el-table-column prop="status" label="状态" width="100">
+        </UiTableColumn>
+        <UiTableColumn prop="mode" label="模式" width="80" />
+        <UiTableColumn prop="status" label="状态" width="100">
           <template #default="{ row }">
-            <el-tag :type="row.status === 'completed' ? 'success' : row.status === 'failed' ? 'danger' : 'info'">
+            <UiTag :type="row.status === 'completed' ? 'success' : row.status === 'failed' ? 'danger' : 'info'">
               {{ row.status }}
-            </el-tag>
+            </UiTag>
           </template>
-        </el-table-column>
-        <el-table-column prop="prompt" label="提示词" show-overflow-tooltip />
-        <el-table-column label="操作" width="140">
+        </UiTableColumn>
+        <UiTableColumn prop="prompt" label="提示词" show-overflow-tooltip />
+        <UiTableColumn label="操作" width="140">
           <template #default="{ row }">
-            <el-button v-if="row.status === 'completed' && row.imageUrls?.length" link type="primary" 
-              @click="playHistory(row)">查看</el-button>
-            <el-button v-else-if="['pending', 'in_progress'].includes(row.status)" link type="primary" 
-              @click="refreshHistory(row)">刷新</el-button>
+            <UiButton v-if="row.status === 'completed' && row.imageUrls?.length" link type="primary" 
+              @click="playHistory(row)">查看</UiButton>
+            <UiButton v-else-if="['pending', 'in_progress'].includes(row.status)" link type="primary" 
+              @click="refreshHistory(row)">刷新</UiButton>
           </template>
-        </el-table-column>
-      </el-table>
-    </el-card>
+        </UiTableColumn>
+      </UiTable>
+    </UiCard>
   </div>
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue';
-import { ElMessage } from 'element-plus';
-import { Delete } from '@element-plus/icons-vue';
+import { ref, computed, onUnmounted } from 'vue';
+import { UiMessage } from '@/components/ui/feedback';
+import { Delete } from '@/components/ui/icons';
+import UiverseCtaButton from '@/components/uiverse/UiverseCtaButton.vue';
+import { createAgnesImage, getAgnesImage, fetchAgnesMedia } from '@/api/agnes';
 
-const API_BASE = 'https://api.agnes-ai.cn';
-const API_KEY_STORAGE = 'agnes_api_key';
-const MODEL = 'agnes-image-2.1-flash';
-
-function getApiKey() { return localStorage.getItem(API_KEY_STORAGE) || ''; }
+// 清理旧版纯前端直连时遗留在浏览器里的 API Key
+localStorage.removeItem('agnes_api_key');
 
 const mode = ref('t2i');
 const prompt = ref('');
@@ -183,12 +162,9 @@ const negativePrompt = ref('');
 
 const creating = ref(false);
 const polling = ref(false);
-const savingKey = ref(false);
-const apiKeyInput = ref('');
 const task = ref(null);
 const imageUrls = ref([]);
 const history = ref([]);
-const hasApiKey = ref(false);
 
 const canCreate = computed(() => {
   if (!prompt.value.trim()) return false;
@@ -200,44 +176,6 @@ const statusTagType = computed(() => {
   const map = { completed: 'success', failed: 'danger', in_progress: 'warning', pending: 'info' };
   return map[task.value?.status] || 'info';
 });
-
-async function saveApiKey() {
-  const key = apiKeyInput.value.trim();
-  if (!key) { ElMessage.warning('请输入 API Key'); return; }
-  localStorage.setItem(API_KEY_STORAGE, key);
-  hasApiKey.value = true;
-  apiKeyInput.value = '';
-  ElMessage.success('API Key 已保存');
-}
-
-function clearApiKey() {
-  localStorage.removeItem(API_KEY_STORAGE);
-  hasApiKey.value = false;
-  apiKeyInput.value = '';
-  ElMessage.success('API Key 已清除');
-}
-
-async function agnesFetch(path, options = {}) {
-  const key = getApiKey();
-  if (!key) throw new Error('请先配置 Agnes API Key');
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 30000);
-  try {
-    const res = await fetch(`${API_BASE}${path}`, {
-      ...options,
-      signal: controller.signal,
-      headers: { 'Authorization': `Bearer ${key}`, 'Content-Type': 'application/json', ...(options.headers || {}) }
-    });
-    const text = await res.text();
-    let body;
-    try { body = text ? JSON.parse(text) : null; } catch { body = text; }
-    if (!res.ok) throw new Error(body?.message || `HTTP ${res.status}`);
-    return body;
-  } catch (error) {
-    if (error.name === 'AbortError') throw new Error('请求超时（30s）');
-    throw error;
-  } finally { clearTimeout(timer); }
-}
 
 function onModeChange() {
   if (mode.value === 'i2i' && imageUrlsInput.value.length < 1) {
@@ -263,7 +201,7 @@ function resetForm() {
 }
 
 function buildPayload() {
-  const payload = { model: MODEL, prompt: prompt.value.trim(), size: size.value };
+  const payload = { prompt: prompt.value.trim(), size: size.value };
   if (mode.value === 'i2i') {
     const images = imageUrlsInput.value.map(u => u.trim()).filter(Boolean);
     if (images.length > 0) payload.image = images;
@@ -293,23 +231,23 @@ function startPolling(target) {
 async function pollOnce(target) {
   polling.value = true;
   try {
-    const result = await agnesFetch(`/v1/images/generations/${encodeURIComponent(target.id)}`);
+    const result = await getAgnesImage(target.id);
     if (task.value?.id === target.id) {
       task.value = { ...result };
       imageUrls.value = extractImageUrls(result);
+      hydrateImages();
     }
     const existingIdx = history.value.findIndex(h => h.id === target.id);
     const record = { ...result, created_at: result.created_at || Date.now() / 1000, mode: target.mode || mode.value, 
       prompt: result.prompt || target.prompt || prompt.value, imageUrls: extractImageUrls(result) };
     if (existingIdx >= 0) history.value[existingIdx] = record;
     else history.value.unshift(record);
-    if (result.status === 'completed') { ElMessage.success('图片生成完成！'); stopPolling(); }
-    else if (result.status === 'failed') { ElMessage.error(result.error?.message || '生成失败'); stopPolling(); }
-    else if (Date.now() - pollStartTime > POLL_MAX_MS) { ElMessage.warning('任务超时（5分钟）'); stopPolling(); }
+    if (result.status === 'completed') { UiMessage.success('图片生成完成！'); stopPolling(); }
+    else if (result.status === 'failed') { UiMessage.error(result.error?.message || '生成失败'); stopPolling(); }
+    else if (Date.now() - pollStartTime > POLL_MAX_MS) { UiMessage.warning('任务超时（5分钟）'); stopPolling(); }
     else pollTimer = setTimeout(() => pollOnce(target), 3000);
   } catch (error) {
     console.error(error);
-    ElMessage.error('查询失败：' + (error?.message || '请检查 API Key'));
     stopPolling();
   } finally { polling.value = false; }
 }
@@ -320,7 +258,7 @@ function extractImageUrls(data) {
     .filter(item => item.url || item.base64);
 }
 
-// 获取图片源（自动转换 blob URL）
+// 获取图片源（优先使用后端代取后的 blob URL）
 function getImageSrc(item) {
   if (item.blobUrl) return item.blobUrl;
   if (item.base64) return `data:image/png;base64,${item.base64}`;
@@ -335,27 +273,25 @@ async function loadImageBlob(item) {
   }
   if (item.url) {
     try {
-      const key = getApiKey();
-      if (!key) {
-        ElMessage.warning('请先配置 Agnes API Key');
-        return item.url;
-      }
-      const res = await fetch(item.url, { headers: { 'Authorization': `Bearer ${key}` } });
-      if (res.ok) {
-        const blob = await res.blob();
-        item.blobUrl = URL.createObjectURL(blob);
-        return item.blobUrl;
-      }
-      // 认证失败，返回原始 URL（可能需要在浏览器中手动登录）
-      console.error('Failed to load image, HTTP', res.status);
-      ElMessage.error('图片加载失败，请检查 API Key 是否有效');
-      return item.url;
+      const blob = await fetchAgnesMedia(item.url);
+      item.blobUrl = URL.createObjectURL(blob);
+      return item.blobUrl;
     } catch (e) {
       console.error('Failed to load image:', e);
+      UiMessage.error(e?.message || '图片加载失败，请检查服务端 Agnes API Key 配置');
       return item.url;
     }
   }
   return '';
+}
+
+// 结果里只有 URL 时，通过后端代取渲染图片
+function hydrateImages() {
+  imageUrls.value.forEach((item) => {
+    if (item.url && !item.blobUrl && !item.base64) {
+      loadImageBlob(item);
+    }
+  });
 }
 
 function refreshCurrent() { if (task.value?.id) startPolling(task.value); }
@@ -365,30 +301,30 @@ async function createTask() {
   if (creating.value) return;
   creating.value = true;
   try {
-    const data = await agnesFetch('/v1/images/generations', { method: 'POST', body: JSON.stringify(buildPayload()) });
+    const data = await createAgnesImage(buildPayload());
     task.value = { ...data, mode: mode.value, prompt: prompt.value.trim() };
     const urls = extractImageUrls(data);
     if (urls.length > 0) {
       imageUrls.value = urls;
       task.value.status = 'completed';
       history.value.unshift({ ...data, created_at: Date.now() / 1000, mode: mode.value, prompt: prompt.value.trim(), imageUrls: urls });
-      ElMessage.success('图片生成完成！');
+      hydrateImages();
+      UiMessage.success('图片生成完成！');
     } else {
       imageUrls.value = [];
-      ElMessage.success('任务已创建，正在生成…');
+      UiMessage.success('任务已创建，正在生成…');
       startPolling(task.value);
     }
   } catch (error) {
     console.error(error);
-    ElMessage.error('创建失败：' + (error?.message || '请检查 API Key'));
   } finally { creating.value = false; }
 }
 
-function playHistory(row) { task.value = row; imageUrls.value = row.imageUrls || []; }
+function playHistory(row) { task.value = row; imageUrls.value = row.imageUrls || []; hydrateImages(); }
 
 async function downloadImage(item, index) {
   const src = await loadImageBlob(item);
-  if (!src) { ElMessage.warning('图片加载失败'); return; }
+  if (!src) { UiMessage.warning('图片加载失败'); return; }
   const a = document.createElement('a');
   a.href = src;
   a.download = `image_${index + 1}.png`;
@@ -398,11 +334,12 @@ async function downloadImage(item, index) {
 }
 
 async function copyImageUrl(item) {
+  if (!item.url) return;
   try {
     await navigator.clipboard.writeText(item.url);
-    ElMessage.success('链接已复制');
+    UiMessage.success('链接已复制');
   } catch {
-    ElMessage.warning('复制失败，请手动复制');
+    UiMessage.warning('复制失败，请手动复制');
   }
 }
 
@@ -418,14 +355,18 @@ function formatTime(ts) {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
-onMounted(() => { hasApiKey.value = !!getApiKey(); });
-onUnmounted(() => { stopPolling(); });
+onUnmounted(() => {
+  stopPolling();
+  imageUrls.value.forEach((item) => {
+    if (item.blobUrl?.startsWith('blob:')) URL.revokeObjectURL(item.blobUrl);
+  });
+});
 </script>
 
 <style scoped lang="scss">
-.agnes-image { max-width: 900px; margin: 0 auto; padding: 20px;
-  .page-title { margin-bottom: 20px; font-size: 22px; font-weight: 600; }
-  .section-card { margin-bottom: 20px; border-radius: 8px; }
+.agnes-image { max-width: 900px; margin: 0 auto; padding: 4px 0;
+  .page-title { margin: 0 0 14px; font-size: 20px; font-weight: 600; }
+  .section-card { margin-bottom: 14px; border-radius: 8px; }
   .config-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; .key-input { max-width: 420px; } }
   .tip { font-size: 12px; color: var(--text-muted); margin-left: 6px; }
   .action-row { margin-top: 8px; display: flex; gap: 12px; flex-wrap: wrap; }

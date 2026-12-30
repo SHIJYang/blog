@@ -1,71 +1,74 @@
 <template>
   <div class="category-management">
     <!-- 头部搜索与操作区 -->
-    <div class="table-header">
-      <div class="search-box">
-        <el-input v-model="queryParams.keyword" placeholder="搜索分类名称" clearable style="width: 260px;"
+    <div class="admin-filter-bar">
+      <div class="admin-filter-controls">
+        <UiInput v-model="queryParams.keyword" placeholder="搜索分类名称" clearable style="width: 260px;"
           @clear="handleSearch" @keyup.enter="handleSearch">
           <template #append>
-            <el-button :icon="Search" @click="handleSearch" />
+            <UiButton :icon="Search" aria-label="搜索分类" @click="handleSearch" />
           </template>
-        </el-input>
+        </UiInput>
       </div>
-      <el-button type="primary" :icon="Plus" @click="openDialog()">新增分类</el-button>
+      <div class="admin-filter-actions">
+        <UiverseCtaButton @click="openDialog()">新增分类</UiverseCtaButton>
+      </div>
     </div>
 
     <!-- 数据表格 -->
-    <el-table :data="tableData" v-loading="loading" border style="width: 100%; margin-top: 16px;">
-      <el-table-column prop="id" label="ID" width="100" align="center" />
-      <el-table-column prop="name" label="分类名称" min-width="150" />
-      <el-table-column prop="description" label="分类描述" min-width="250" show-overflow-tooltip />
-      <el-table-column prop="createTime" label="创建时间" width="180" align="center" :formatter="timeCell" />
+    <UiTable :data="tableData" v-loading="loading" border style="width: 100%; margin-top: 16px;">
+      <UiTableColumn prop="id" label="ID" width="100" align="center" />
+      <UiTableColumn prop="name" label="分类名称" min-width="150" />
+      <UiTableColumn prop="description" label="分类描述" min-width="250" show-overflow-tooltip />
+      <UiTableColumn prop="createTime" label="创建时间" width="180" align="center" :formatter="timeCell" />
 
-      <el-table-column label="操作" width="180" align="center" fixed="right">
+      <UiTableColumn label="操作" width="180" align="center" fixed="right">
         <template #default="scope">
-          <el-button size="small" :icon="Edit" @click="openDialog(scope.row)">
+          <UiButton size="small" text :icon="Edit" @click="openDialog(scope.row)">
             编辑
-          </el-button>
-          <el-button size="small" type="danger" :icon="Delete" @click="handleDelete(scope.row)">
+          </UiButton>
+          <UiButton size="small" text type="danger" :icon="Delete" @click="handleDelete(scope.row)">
             删除
-          </el-button>
+          </UiButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </UiTableColumn>
+    </UiTable>
 
     <!-- 分页器 -->
     <div class="pagination-container">
-      <el-pagination v-model:current-page="queryParams.current" v-model:page-size="queryParams.size"
+      <UiPagination v-model:current-page="queryParams.current" v-model:page-size="queryParams.size"
         :page-sizes="[10, 20, 50]" layout="total, sizes, prev, pager, next, jumper" :total="total"
         @size-change="handleSizeChange" @current-change="handleCurrentChange" />
     </div>
 
     <!-- 新增 / 编辑弹窗 -->
-    <el-dialog v-model="dialogVisible" :title="form.id ? '编辑分类' : '新增分类'" width="500px" @closed="resetForm">
-      <el-form ref="formRef" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="名称" prop="name">
-          <el-input v-model="form.name" placeholder="请输入分类名称" maxlength="50" show-word-limit />
-        </el-form-item>
-        <el-form-item label="描述" prop="description">
-          <el-input v-model="form.description" type="textarea" rows="3" placeholder="请输入分类描述" maxlength="200"
+    <UiDialog v-model="dialogVisible" :title="form.id ? '编辑分类' : '新增分类'" width="500px" @closed="resetForm">
+      <UiForm ref="formRef" :model="form" :rules="rules" label-width="80px">
+        <UiFormItem label="名称" prop="name">
+          <UiInput v-model="form.name" placeholder="名称" maxlength="50" show-word-limit />
+        </UiFormItem>
+        <UiFormItem label="描述" prop="description">
+          <UiInput v-model="form.description" type="textarea" rows="3" placeholder="描述" maxlength="200"
             show-word-limit />
-        </el-form-item>
-      </el-form>
+        </UiFormItem>
+      </UiForm>
       <template #footer>
         <span class="dialog-footer">
-          <el-button @click="dialogVisible = false">取消</el-button>
-          <el-button type="primary" :loading="submitLoading" @click="handleSubmit">
+          <UiButton @click="dialogVisible = false">取消</UiButton>
+          <UiverseCtaButton :loading="submitLoading" @click="handleSubmit">
             确定
-          </el-button>
+          </UiverseCtaButton>
         </span>
       </template>
-    </el-dialog>
+    </UiDialog>
   </div>
 </template>
 
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { Plus, Edit, Delete, Search } from '@element-plus/icons-vue'
+import { UiMessage, UiMessageBox } from '@/components/ui/feedback'
+import { Plus, Edit, Delete, Search } from '@/components/ui/icons'
+import UiverseCtaButton from '@/components/uiverse/UiverseCtaButton.vue'
 import { formatDateTime } from '@/utils/format'
 
 // 表格时间列：后端可能给带 Z 的 UTC 串，统一按北京时间展示
@@ -156,10 +159,10 @@ const handleSubmit = () => {
     try {
       if (form.id) {
         await updateCategory(form)
-        ElMessage.success('修改成功')
+        UiMessage.success('修改成功')
       } else {
         await createCategory(form)
-        ElMessage.success('创建成功')
+        UiMessage.success('创建成功')
       }
       dialogVisible.value = false
       getList()
@@ -171,14 +174,14 @@ const handleSubmit = () => {
 }
 
 const handleDelete = (row) => {
-  ElMessageBox.confirm(`确定要删除分类 "${row.name}" 吗？此操作不可逆。`, '警告', {
+  UiMessageBox.confirm(`确定要删除分类 "${row.name}" 吗？此操作不可逆。`, '警告', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
     type: 'warning'
   }).then(async () => {
     try {
       await deleteCategory(row.id)
-      ElMessage.success('删除成功')
+      UiMessage.success('删除成功')
       getList()
     } catch (error) { }
   }).catch(() => { })
@@ -192,17 +195,11 @@ onMounted(() => {
 <style lang="scss" scoped>
 .category-management {
   background-color: #fff;
-  padding: 24px;
-  border-radius: 8px;
-
-  .table-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
+  padding: 18px;
+  border-radius: 12px;
 
   .pagination-container {
-    margin-top: 20px;
+    margin-top: 14px;
     display: flex;
     justify-content: flex-end;
   }

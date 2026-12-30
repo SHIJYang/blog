@@ -17,9 +17,10 @@
         </div>
         <p class="ci-text">{{ comment.content }}</p>
         <div class="ci-actions">
-          <button
-            type="button"
-            :class="['ci-btn', { liked }]"
+          <UiButton
+            size="small"
+            text
+            :type="liked ? 'danger' : ''"
             :disabled="liking"
             :aria-pressed="liked"
             aria-label="点赞"
@@ -27,11 +28,11 @@
           >
             <Heart :size="12" :fill="liked ? 'currentColor' : 'none'" />
             {{ likeCount }}
-          </button>
-          <button type="button" class="ci-btn" @click="showReply = !showReply">
+          </UiButton>
+          <UiButton size="small" text @click="showReply = !showReply">
             <ReplyIcon :size="12" />
             回复
-          </button>
+          </UiButton>
         </div>
 
         <!-- 内联回复表单 -->

@@ -1,6 +1,8 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import '../../core/network/api_client.dart';
+import '../../core/network/api_exception.dart';
 import '../models/json.dart';
 import '../models/memory_models.dart';
 
@@ -133,7 +135,7 @@ class MemoryService {
     return (m['opening'] ?? '').toString();
   }
 
-  /// POST /api/memory/chat/send。
+  /// POST /api/memory/chat/send（非流式，保留给兼容/回退场景）。
   Future<ChatReply> chatSend(int memoryId, String content,
       {bool sealed = false}) async {
     final data = await _client.post('/api/memory/chat/send', body: {
@@ -141,6 +143,111 @@ class MemoryService {
       'content': content,
     }, sealed: sealed);
     return ChatReply.fromJson(data as Map<String, dynamic>);
+  }
+
+  /// POST /api/memory/chat/send（SSE 流式）：
+  /// - delta：实时回调 AI 文本增量
+  /// - tool：实时回调 Agent 工具调用结果
+  /// - done：返回最终 ChatReply（用于落库后的最终文本/召回/工具统计）
+  /// - 非 SSE 响应（旧后端/测试 mock）自动按 JSON 回退。
+  Future<ChatReply> chatSendStream(
+    int memoryId,
+    String content, {
+    bool sealed = false,
+    void Function(String delta)? onDelta,
+    void Function(String name, bool ok)? onTool,
+  }) async {
+    final response = await _client.postStreaming(
+      '/api/memory/chat/send',
+      body: {'memoryId': memoryId, 'content': content, 'stream': true},
+      sealed: sealed,
+    );
+    final contentType = (response.headers['content-type'] ?? '').toLowerCase();
+    if (!contentType.contains('text/event-stream')) {
+      final data = await _client.decodeStreamedJson(response);
+      final reply = ChatReply.fromJson(
+        Map<String, dynamic>.from(data as Map),
+      );
+      final text = reply.reply ?? '';
+      if (text.isNotEmpty) onDelta?.call(text);
+      return reply;
+    }
+
+    ChatReply? finalReply;
+    ApiException? streamError;
+    var eventName = 'message';
+    var dataLines = <String>[];
+
+    void dispatch() {
+      if (dataLines.isEmpty) {
+        eventName = 'message';
+        return;
+      }
+      final raw = dataLines.join('\n');
+      dataLines = <String>[];
+      final currentEvent = eventName;
+      eventName = 'message';
+      if (raw.isEmpty) return;
+      dynamic data;
+      try {
+        data = jsonDecode(raw);
+      } catch (_) {
+        data = raw;
+      }
+      if (currentEvent == 'delta' && data is Map) {
+        final text = data['text'];
+        if (text is String && text.isNotEmpty) onDelta?.call(text);
+      } else if (currentEvent == 'tool' && data is Map) {
+        final name = (data['name'] ?? '').toString();
+        if (name.isNotEmpty) onTool?.call(name, data['ok'] == true);
+      } else if (currentEvent == 'done' && data is Map) {
+        finalReply = ChatReply.fromJson(Map<String, dynamic>.from(data));
+      } else if (currentEvent == 'error') {
+        final code = data is Map ? (data['code'] as num?)?.toInt() ?? 500 : 500;
+        final message = data is Map ? (data['message'] ?? '').toString() : '';
+        streamError = ApiException(
+          code,
+          message.isEmpty ? 'AI 服务暂时不可用' : message,
+        );
+      }
+    }
+
+    try {
+      final lines = response.stream
+          .transform(utf8.decoder)
+          .transform(const LineSplitter());
+      await for (final rawLine in lines) {
+        final line = rawLine.endsWith('\r')
+            ? rawLine.substring(0, rawLine.length - 1)
+            : rawLine;
+        if (line.isEmpty) {
+          dispatch();
+          continue;
+        }
+        if (line.startsWith(':')) continue;
+        if (line.startsWith('event:')) {
+          final name = line.substring(6).trim();
+          eventName = name.isEmpty ? 'message' : name;
+        } else if (line.startsWith('data:')) {
+          var payload = line.substring(5);
+          if (payload.startsWith(' ')) payload = payload.substring(1);
+          dataLines.add(payload);
+        }
+      }
+      dispatch();
+    } on ApiException {
+      rethrow;
+    } catch (e) {
+      throw ApiException(ApiException.networkError, '流式响应中断：$e');
+    }
+
+    final error = streamError;
+    if (error != null) throw error;
+    final reply = finalReply;
+    if (reply == null) {
+      throw ApiException(ApiException.networkError, 'AI 回复中断，请重试');
+    }
+    return reply;
   }
 
   /// POST /api/memory/chat/img：对话里只发照片（AI 安静存档）。

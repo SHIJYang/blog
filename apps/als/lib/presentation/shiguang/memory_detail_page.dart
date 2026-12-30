@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -17,9 +15,11 @@ import '../../state/auth_state.dart';
 import '../../state/pin_state.dart';
 import 'widgets/authed_image.dart';
 import 'widgets/chat_widgets.dart';
+import 'widgets/persona_picker_sheet.dart';
 import 'widgets/privacy_menu.dart';
 import 'widgets/sediment_badge.dart';
 import 'public_article_detail_page.dart';
+import '../widgets/dawn/dawn_widgets.dart';
 import '../widgets/states.dart';
 
 /// 本地乐观消息（服务端落库前的过渡展示；刷新详情后以服务端历史为准）。
@@ -75,12 +75,11 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
   bool _autoSent = false; // 首页带来的第一句只自动发一次
   String? _opening;
   List<RecallItem>? _lastRecalls;
+  List<String> _lastTools = const [];
   final List<_Extra> _extras = [];
 
-  // 打字机（AI 回复逐字显现）
-  Timer? _typeTimer;
-  String? _typingFull; // 正在打字的完整回复
-  String _typed = '';
+  // SSE 流式回复：非空表示正在接收/展示 AI 文本增量
+  String? _streamingReply;
 
   @override
   void initState() {
@@ -92,7 +91,6 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
 
   @override
   void dispose() {
-    _typeTimer?.cancel();
     _chatController.dispose();
     _chatScroll.dispose();
     super.dispose();
@@ -108,14 +106,12 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
       _error = null;
     });
     try {
-      final detail = await _memoryService.detail(
-        widget.memoryId,
-        sealed: _sealed,
-      );
-      final insights = await _memoryService.insights(
-        widget.memoryId,
-        sealed: _sealed,
-      );
+      final results = await Future.wait<Object>([
+        _memoryService.detail(widget.memoryId, sealed: _sealed),
+        _memoryService.insights(widget.memoryId, sealed: _sealed),
+      ]);
+      final detail = results[0] as MemoryDetail;
+      final insights = results[1] as List<MemoryInsight>;
       // 公开记忆已投影为博客文章：拿到 articleId 以提供直达阅读入口
       int? articleId;
       if (detail.note.privacy == 0) {
@@ -165,72 +161,69 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
   // 发送文字
   // ---------------------------------------------------------------------------
 
-  Future<void> _sendChat() async {
-    final content = _chatController.text.trim();
-    if (content.isEmpty || _sending || _typingFull != null) return;
-    _chatController.clear();
-    _sendText(content);
-  }
-
   Future<void> _sendText(String content) async {
-    if (_sending || _typingFull != null) return;
+    if (_sending) return;
     setState(() {
       _sending = true;
+      _streamingReply = null;
+      _lastTools = const [];
+      _lastRecalls = null;
       _extras.add(_Extra.userText(content));
     });
     _scrollChatToBottom();
     try {
-      final reply = await _memoryService.chatSend(
+      final reply = await _memoryService.chatSendStream(
         widget.memoryId,
         content,
         sealed: _sealed,
+        onDelta: (delta) {
+          if (!mounted || delta.isEmpty) return;
+          setState(() {
+            _streamingReply = (_streamingReply ?? '') + delta;
+          });
+          _scrollChatToBottom();
+        },
+        onTool: (name, ok) {
+          if (!mounted || !ok || name.isEmpty) return;
+          setState(() {
+            if (!_lastTools.contains(name)) {
+              _lastTools = [..._lastTools, name];
+            }
+          });
+        },
       );
+      if (!mounted) return;
+      final full = reply.reply ?? '';
       setState(() {
         _sending = false;
+        _streamingReply = null;
         _lastRecalls = reply.relatedMemories;
+        _lastTools = reply.toolsUsed;
+        if (full.isNotEmpty) {
+          _extras.add(_Extra.aiReply(full));
+        }
       });
-      _startTypewriter(reply.reply ?? '');
+      _scrollChatToBottom();
+      if (full.isEmpty) await _reloadMessages();
     } on ApiException catch (e) {
+      if (!mounted) return;
       setState(() {
         _sending = false;
+        _streamingReply = null;
         if (_extras.isNotEmpty && _extras.last.isUser) _extras.removeLast();
         _chatController.text = content; // 还回输入框
       });
-      if (mounted) showAppMessage(context, '${e.message}（内容已放回输入框）');
+      showAppMessage(context, '${e.message}（内容已放回输入框）');
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _sending = false;
+        _streamingReply = null;
+        if (_extras.isNotEmpty && _extras.last.isUser) _extras.removeLast();
+        _chatController.text = content;
+      });
+      showAppMessage(context, '发送失败，请稍后重试（内容已放回输入框）');
     }
-  }
-
-  /// 打字机：逐字显现 AI 回复（30ms/1-2 字，对齐 Android），完成后落入消息列表。
-  void _startTypewriter(String full) {
-    if (full.isEmpty) {
-      _reloadMessages();
-      return;
-    }
-    var i = 0;
-    setState(() {
-      _typingFull = full;
-      _typed = '';
-    });
-    _scrollChatToBottom();
-    _typeTimer?.cancel();
-    _typeTimer = Timer.periodic(const Duration(milliseconds: 24), (timer) {
-      i = (i + (i % 3 == 0 ? 2 : 1)).clamp(0, full.length);
-      if (!mounted) {
-        timer.cancel();
-        return;
-      }
-      setState(() => _typed = full.substring(0, i));
-      _scrollChatToBottom();
-      if (i >= full.length) {
-        timer.cancel();
-        _typeTimer = null;
-        setState(() {
-          _extras.add(_Extra.aiReply(full));
-          _typingFull = null;
-          _typed = '';
-        });
-      }
-    });
   }
 
   // ---------------------------------------------------------------------------
@@ -238,7 +231,7 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
   // ---------------------------------------------------------------------------
 
   Future<void> _sendImage() async {
-    if (_sending || _typingFull != null) return;
+    if (_sending) return;
     final picked = await pickUploadImage(context);
     if (picked == null || !mounted) return;
     setState(() => _sending = true);
@@ -278,6 +271,26 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
     } on ApiException {
       // 静默：消息刷新失败不打断
     }
+  }
+
+  String _toolLabel(String name) {
+    switch (name) {
+      case 'search_memories':
+        return '记忆';
+      case 'list_recent_memories':
+        return '近期记忆';
+      case 'search_ideas':
+        return '想法';
+      default:
+        return name;
+    }
+  }
+
+  /// 快捷切换 AI 性格人设（与「我的 → 拾光性格」同一份用户设置）
+  Future<void> _pickPersona() async {
+    final next = await showPersonaPickerSheet(context);
+    if (next == null || !mounted) return;
+    showAppMessage(context, '已切换为「${next.active?.name ?? next.activeCode}」');
   }
 
   /// 点开 AI 召回的旧记忆；返回后刷新当前对话（期间可能又产生了消息）。
@@ -659,6 +672,11 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
         title: const Text('记忆'),
         actions: [
           IconButton(
+            tooltip: 'AI 性格',
+            icon: const Icon(Icons.auto_awesome_outlined, size: 20),
+            onPressed: _loading || _error != null ? null : _pickPersona,
+          ),
+          IconButton(
             tooltip: '编辑',
             icon: const Icon(Icons.edit_outlined, size: 20),
             onPressed: _loading || _error != null ? null : _edit,
@@ -968,7 +986,7 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
     final showOpening =
         messages.isEmpty &&
         _extras.isEmpty &&
-        _typingFull == null &&
+        _streamingReply == null &&
         _opening != null;
 
     return Column(
@@ -1005,92 +1023,74 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
               jwt: jwt,
               sealedToken: sealedToken,
             ),
-        // 打字中的 AI 气泡
-        if (_typingFull != null)
+        // 流式回复中的 AI 气泡（首字到达前先显示 DawnUI Newton Dots）
+        if (_streamingReply != null)
           ChatBubble(
-            message: MemoryMessage(id: -1, msgType: 2, content: _typed),
+            message: MemoryMessage(
+              id: -1,
+              msgType: 2,
+              content: '${_streamingReply ?? ''}▍',
+            ),
             jwt: jwt,
             sealedToken: sealedToken,
           )
         else if (_sending)
           const TypingBubble(),
+        if (_lastTools.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(
+              top: AppSpacing.sm,
+              bottom: AppSpacing.xs,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final tool in _lastTools)
+                  DawnToolCallTile(
+                    name: tool,
+                    detail: _toolLabel(tool),
+                    label: _toolLabel(tool),
+                  ),
+              ],
+            ),
+          ),
         if (_lastRecalls?.isNotEmpty == true)
           Padding(
             padding: const EdgeInsets.only(
               top: AppSpacing.sm,
               bottom: AppSpacing.sm,
             ),
-            child: Wrap(
-              spacing: AppSpacing.xs,
-              runSpacing: AppSpacing.xs,
-              children: [
-                const MiniBadge(text: '想起来了', color: AppColors.primaryStrong),
-                for (final r in _lastRecalls!.take(3))
-                  Tooltip(
-                    message: r.snippet ?? '',
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(AppRadius.code),
-                      onTap: () => _openRecalled(r),
-                      child: MiniBadge(
-                        text: r.title ?? '记忆#${r.memoryId}',
-                        color: AppColors.info,
-                      ),
+            child: DawnMemoryChips(
+              label: '想起',
+              items: _lastRecalls!
+                  .take(3)
+                  .map(
+                    (r) => DawnMemoryChipData(
+                      title: r.title ?? '记忆#${r.memoryId}',
+                      snippet: r.snippet ?? '',
                     ),
-                  ),
-              ],
+                  )
+                  .toList(),
+              onTap: (i) => _openRecalled(_lastRecalls![i]),
             ),
           ),
         const SizedBox(height: AppSpacing.md),
-        Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.xs,
-          ),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppRadius.card),
-            color: AppColors.elevated,
-            border: Border.all(color: AppColors.border),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _chatController,
-                  minLines: 1,
-                  maxLines: 4,
-                  autofocus: widget.freshPhoto,
-                  textInputAction: TextInputAction.send,
-                  onSubmitted: (_) => _sendChat(),
-                  decoration: const InputDecoration(
-                    hintText: '说点什么，或者只发一张照片…',
-                    border: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
-                  ),
-                ),
-              ),
-              IconButton(
-                tooltip: '只发照片',
-                onPressed: _sending || _typingFull != null ? null : _sendImage,
-                icon: const Icon(Icons.image_outlined, size: 20),
-              ),
-              IconButton(
-                tooltip: '发送',
-                onPressed: _sending || _typingFull != null ? null : _sendChat,
-                icon: _sending
-                    ? const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(
-                        Icons.send_outlined,
-                        size: 20,
-                        color: AppColors.primaryStrong,
-                      ),
-              ),
-            ],
-          ),
+        DawnPromptComposer(
+          controller: _chatController,
+          busy: _sending,
+          enabled: !_sending,
+          modelLabel: '拾光 · AI',
+          hint: 'Enter 发送 · Shift+Enter 换行',
+          placeholder: '说点什么，或者只发一张照片…',
+          showAttach: true,
+          autofocus: widget.freshPhoto,
+          onAttach: _sending ? null : _sendImage,
+          onSend: (text) {
+            final content = text.trim();
+            if (content.isEmpty || _sending) return;
+            _chatController.clear();
+            _sendText(content);
+          },
         ),
       ],
     );

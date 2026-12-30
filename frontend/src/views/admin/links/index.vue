@@ -1,102 +1,107 @@
 <template>
   <div class="link-management">
     <!-- 头部搜索与操作 -->
-    <div class="table-header">
-      <el-input v-model="queryParams.keyword" placeholder="搜索友链名称" clearable style="width: 260px;" @clear="handleSearch"
-        @keyup.enter="handleSearch">
-        <template #append>
-          <el-button :icon="Search" @click="handleSearch" />
-        </template>
-      </el-input>
-      <el-button type="primary" :icon="Plus" @click="openDialog()">新增友链</el-button>
+    <div class="admin-filter-bar">
+      <div class="admin-filter-controls">
+        <UiInput v-model="queryParams.keyword" placeholder="搜索友链名称" clearable style="width: 260px;" @clear="handleSearch"
+          @keyup.enter="handleSearch">
+          <template #append>
+            <UiButton :icon="Search" aria-label="搜索友链" @click="handleSearch" />
+          </template>
+        </UiInput>
+      </div>
+      <div class="admin-filter-actions">
+        <UiverseCtaButton @click="openDialog()">新增友链</UiverseCtaButton>
+      </div>
     </div>
 
     <!-- 表格展示 -->
-    <el-table :data="tableData" v-loading="loading" border style="width: 100%; margin-top: 16px;">
-      <el-table-column prop="id" label="ID" width="80" align="center" />
-      <el-table-column prop="name" label="网站名称" width="150" />
+    <UiTable :data="tableData" v-loading="loading" border style="width: 100%; margin-top: 16px;">
+      <UiTableColumn prop="id" label="ID" width="80" align="center" />
+      <UiTableColumn prop="name" label="网站名称" width="150" />
 
-      <el-table-column label="Logo" width="100" align="center">
+      <UiTableColumn label="Logo" width="100" align="center">
         <template #default="scope">
-          <el-image v-if="scope.row.logo" style="width: 40px; height: 40px; border-radius: 50%;" :src="scope.row.logo"
+          <UiImage v-if="scope.row.logo" style="width: 40px; height: 40px; border-radius: 50%;" :src="scope.row.logo"
             fit="cover" />
           <span v-else>-</span>
         </template>
-      </el-table-column>
+      </UiTableColumn>
 
-      <el-table-column prop="url" label="链接网址" min-width="180" show-overflow-tooltip />
-      <el-table-column prop="description" label="网站简介" min-width="200" show-overflow-tooltip />
-      <el-table-column prop="sort" label="排序" width="80" align="center" />
+      <UiTableColumn prop="url" label="链接网址" min-width="180" show-overflow-tooltip />
+      <UiTableColumn prop="description" label="网站简介" min-width="200" show-overflow-tooltip />
+      <UiTableColumn prop="sort" label="排序" width="80" align="center" />
 
-      <el-table-column label="状态" width="100" align="center">
+      <UiTableColumn label="状态" width="100" align="center">
         <template #default="scope">
-          <el-tag :type="scope.row.status === 1 ? 'success' : 'info'">
+          <UiTag :type="scope.row.status === 1 ? 'success' : 'info'">
             {{ scope.row.status === 1 ? '显示' : '隐藏' }}
-          </el-tag>
+          </UiTag>
         </template>
-      </el-table-column>
+      </UiTableColumn>
 
-      <el-table-column label="操作" width="180" align="center" fixed="right">
+      <UiTableColumn label="操作" width="180" align="center" fixed="right">
         <template #default="scope">
-          <el-button size="small" :icon="Edit" @click="openDialog(scope.row)">编辑</el-button>
-          <el-button size="small" type="danger" :icon="Delete" @click="handleDelete(scope.row)">
+          <UiButton size="small" text :icon="Edit" @click="openDialog(scope.row)">编辑</UiButton>
+          <UiButton size="small" text type="danger" :icon="Delete" @click="handleDelete(scope.row)">
             删除
-          </el-button>
+          </UiButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </UiTableColumn>
+    </UiTable>
 
     <!-- 分页 -->
     <div class="pagination-container">
-      <el-pagination v-model:current-page="queryParams.current" v-model:page-size="queryParams.size"
+      <UiPagination v-model:current-page="queryParams.current" v-model:page-size="queryParams.size"
         :page-sizes="[10, 20, 50]" layout="total, sizes, prev, pager, next, jumper" :total="total"
         @size-change="handleSizeChange" @current-change="handleCurrentChange" />
     </div>
 
     <!-- 弹窗 -->
-    <el-dialog v-model="dialogVisible" :title="form.id ? '编辑友情链接' : '新增友情链接'" width="500px" @closed="resetForm">
-      <el-form ref="formRef" :model="form" :rules="rules" label-width="100px">
-        <el-form-item label="网站名称" prop="name">
-          <el-input v-model="form.name" placeholder="例如：GitHub" />
-        </el-form-item>
+    <UiDialog v-model="dialogVisible" :title="form.id ? '编辑友情链接' : '新增友情链接'" width="500px" @closed="resetForm">
+      <UiForm ref="formRef" :model="form" :rules="rules" label-width="100px">
+        <UiFormItem label="网站名称" prop="name">
+          <UiInput v-model="form.name" placeholder="网站名称" />
+        </UiFormItem>
 
-        <el-form-item label="链接网址" prop="url">
-          <el-input v-model="form.url" placeholder="例如：https://github.com" />
-        </el-form-item>
+        <UiFormItem label="链接网址" prop="url">
+          <UiInput v-model="form.url" placeholder="https://" />
+        </UiFormItem>
 
-        <el-form-item label="Logo 图标" prop="logo">
-          <el-input v-model="form.logo" placeholder="请输入 Logo 图片 URL" />
-        </el-form-item>
+        <UiFormItem label="Logo 图标" prop="logo">
+          <UiInput v-model="form.logo" placeholder="Logo URL" />
+        </UiFormItem>
 
-        <el-form-item label="简介描述" prop="description">
-          <el-input v-model="form.description" type="textarea" rows="2" placeholder="请输入简介" />
-        </el-form-item>
+        <UiFormItem label="简介描述" prop="description">
+          <UiInput v-model="form.description" type="textarea" rows="2" placeholder="简介" />
+        </UiFormItem>
 
-        <el-form-item label="排列序号" prop="sort">
-          <el-input-number v-model="form.sort" :min="1" />
-        </el-form-item>
+        <UiFormItem label="排列序号" prop="sort">
+          <UiInputNumber v-model="form.sort" :min="1" />
+        </UiFormItem>
 
-        <el-form-item label="发布状态" prop="status">
-          <el-radio-group v-model="form.status">
-            <el-radio :value="1">显示</el-radio>
-            <el-radio :value="0">隐藏</el-radio>
-          </el-radio-group>
-        </el-form-item>
-      </el-form>
+        <UiFormItem label="发布状态" prop="status">
+          <UiRadioGroup v-model="form.status">
+            <UiRadio :value="1">显示</UiRadio>
+            <UiRadio :value="0">隐藏</UiRadio>
+          </UiRadioGroup>
+        </UiFormItem>
+      </UiForm>
       <template #footer>
         <span class="dialog-footer">
-          <el-button @click="dialogVisible = false">取消</el-button>
-          <el-button type="primary" :loading="submitLoading" @click="handleSubmit">确认</el-button>
+          <UiButton @click="dialogVisible = false">取消</UiButton>
+          <UiverseCtaButton :loading="submitLoading" @click="handleSubmit">确认</UiverseCtaButton>
         </span>
       </template>
-    </el-dialog>
+    </UiDialog>
   </div>
 </template>
 
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { Plus, Edit, Delete, Search } from '@element-plus/icons-vue'
+import { UiMessage, UiMessageBox } from '@/components/ui/feedback'
+import { Plus, Edit, Delete, Search } from '@/components/ui/icons'
+import UiverseCtaButton from '@/components/uiverse/UiverseCtaButton.vue'
 import { getLinkPage, createLink, updateLink, deleteLink } from '@/api/link'
 
 const loading = ref(false)
@@ -191,10 +196,10 @@ const handleSubmit = () => {
     try {
       if (form.id) {
         await updateLink(form)
-        ElMessage.success('友链更新成功')
+        UiMessage.success('友链更新成功')
       } else {
         await createLink(form)
-        ElMessage.success('友链添加成功')
+        UiMessage.success('友链添加成功')
       }
       dialogVisible.value = false
       getList()
@@ -206,14 +211,14 @@ const handleSubmit = () => {
 }
 
 const handleDelete = (row) => {
-  ElMessageBox.confirm(`确定要移除友链 "${row.name}" 吗？`, '移除确认', {
+  UiMessageBox.confirm(`确定要移除友链 "${row.name}" 吗？`, '移除确认', {
     confirmButtonText: '移除',
     cancelButtonText: '取消',
     type: 'warning'
   }).then(async () => {
     try {
       await deleteLink(row.id)
-      ElMessage.success('友链已成功下线')
+      UiMessage.success('友链已成功下线')
       getList()
     } catch (error) { }
   }).catch(() => { })
@@ -227,17 +232,11 @@ onMounted(() => {
 <style lang="scss" scoped>
 .link-management {
   background-color: #fff;
-  padding: 24px;
-  border-radius: 8px;
-
-  .table-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
+  padding: 18px;
+  border-radius: 12px;
 
   .pagination-container {
-    margin-top: 20px;
+    margin-top: 14px;
     display: flex;
     justify-content: flex-end;
   }

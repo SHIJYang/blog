@@ -3,13 +3,18 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/config/app_config.dart';
+import '../../core/network/api_client.dart';
 import '../../core/network/api_exception.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/feedback.dart';
+import '../../data/models/persona_models.dart';
+import '../../data/services/ai_persona_service.dart';
 import '../../state/auth_state.dart';
 import '../../state/pin_state.dart';
 import '../shiguang/emotions_page.dart';
 import '../shiguang/public_square_page.dart';
+import '../shiguang/widgets/persona_picker_sheet.dart';
+import '../widgets/uiverse/uiverse_widgets.dart';
 import 'annual_report_page.dart';
 import 'profile_edit_page.dart';
 
@@ -22,6 +27,9 @@ class ProfilePage extends StatefulWidget {
 }
 
 class _ProfilePageState extends State<ProfilePage> {
+  AiPersonaState? _personaState;
+  bool _personaLoading = false;
+
   @override
   void initState() {
     super.initState();
@@ -30,8 +38,38 @@ class _ProfilePageState extends State<ProfilePage> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         context.read<PinState>().refresh().then((_) {}, onError: (_) {});
+        _loadPersona();
       }
     });
+  }
+
+  Future<void> _loadPersona() async {
+    if (_personaLoading) return;
+    setState(() => _personaLoading = true);
+    try {
+      final state = await AiPersonaService(context.read<ApiClient>()).list();
+      if (!mounted) return;
+      setState(() => _personaState = state);
+    } catch (_) {
+      // 人设加载失败不阻塞「我的」页面
+    } finally {
+      if (mounted) setState(() => _personaLoading = false);
+    }
+  }
+
+  Future<void> _pickPersona() async {
+    final next = await showPersonaPickerSheet(context);
+    if (next == null || !mounted) return;
+    setState(() => _personaState = next);
+    final active = next.active;
+    showAppMessage(context, '已切换为「${active?.name ?? next.activeCode}」');
+  }
+
+  String get _personaSubtitle {
+    if (_personaLoading && _personaState == null) return '加载中…';
+    final active = _personaState?.active;
+    if (active == null) return '选择陪你聊天的 AI 性格';
+    return active.tagline.isEmpty ? active.name : '${active.name} · ${active.tagline}';
   }
 
   @override
@@ -145,6 +183,28 @@ class _ProfilePageState extends State<ProfilePage> {
                       ),
                     ),
                   ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+
+              // ---- AI 性格 ----
+              _SectionTitle('AI 性格'),
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.auto_awesome_outlined, size: 20),
+                  title: const Text('拾光性格'),
+                  subtitle: Text(
+                    _personaSubtitle,
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                  trailing: _personaLoading
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.chevron_right, size: 18),
+                  onTap: _pickPersona,
                 ),
               ),
               const SizedBox(height: AppSpacing.md),
@@ -267,16 +327,10 @@ class _ProfilePageState extends State<ProfilePage> {
                 ),
               ),
               const SizedBox(height: AppSpacing.xl),
-              OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.error,
-                  side: BorderSide(
-                    color: AppColors.error.withValues(alpha: 0.4),
-                  ),
+              Center(
+                child: UiverseLogoutButton(
+                  onPressed: () => context.read<AuthState>().logout(),
                 ),
-                onPressed: () => context.read<AuthState>().logout(),
-                icon: const Icon(Icons.logout, size: 18),
-                label: const Text('退出登录'),
               ),
               const SizedBox(height: AppSpacing.xxxl),
             ],

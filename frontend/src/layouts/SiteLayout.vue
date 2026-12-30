@@ -58,8 +58,8 @@ watchEffect(() => {
   left: 16px;
   z-index: 200;
   padding: 10px 16px;
-  background: var(--ink);
-  color: #fbf8f1;
+  background: var(--accent-strong);
+  color: #fffaf0;
   font-size: 13px;
   border-radius: 2px;
   transition: top 0.2s;

@@ -2,58 +2,55 @@
   <div class="blog-page">
     <header class="page-head container">
       <h1 class="page-head__title">文章</h1>
-      <p class="page-head__desc">按时间排列的技术笔记、故事与随想。</p>
-      <p class="page-head__meta">
-        <template v-if="state.q">搜索「{{ state.q }}」 · </template>
-        共 {{ total }} 篇<span v-if="categoryOptions.length"> · {{ categoryOptions.length }} 个分类</span>
-      </p>
     </header>
 
     <!-- 筛选栏：吸顶 -->
     <div class="filter-bar">
       <div class="container filter-inner">
         <div class="filter-cats" role="group" aria-label="按分类筛选">
-          <button
-            type="button"
-            class="filter-cat"
-            :class="{ active: !state.category }"
+          <UiButton
+            size="small"
+            :type="!state.category ? 'primary' : ''"
             :aria-pressed="!state.category"
             @click="setCategory('')"
           >
             全部
-          </button>
-          <button
+          </UiButton>
+          <UiButton
             v-for="cat in categoryOptions"
             :key="cat.id"
-            type="button"
-            class="filter-cat"
-            :class="{ active: state.category === String(cat.id) }"
+            size="small"
+            :type="state.category === String(cat.id) ? 'primary' : ''"
             :aria-pressed="state.category === String(cat.id)"
             @click="setCategory(String(cat.id))"
           >
             {{ cat.name }}
-          </button>
+          </UiButton>
         </div>
 
         <div class="filter-right">
           <form class="filter-search" role="search" @submit.prevent="setKeyword(searchInput)">
-            <input
+            <UiInput
               v-model="searchInput"
-              class="filter-search__input"
               type="search"
               placeholder="搜索标题或正文"
               aria-label="搜索文章"
+              class="filter-search__input"
             />
-            <button type="submit" class="filter-search__btn">搜索</button>
+            <UiButton native-type="submit" type="primary" size="small">搜索</UiButton>
           </form>
 
-          <label v-if="tagOptions.length" class="filter-tag">
-            <span class="filter-tag__label">标签</span>
-            <select :value="state.tag" class="filter-select" @change="setTag($event.target.value)">
-              <option value="">全部标签</option>
-              <option v-for="t in tagOptions" :key="t.id" :value="String(t.id)">{{ t.name }}</option>
-            </select>
-          </label>
+          <div v-if="tagOptions.length" class="filter-tag">
+            <UiSelect
+              :model-value="state.tag"
+              class="filter-select"
+              placeholder="全部标签"
+              @change="setTag"
+            >
+              <UiOption label="全部标签" value="" />
+              <UiOption v-for="t in tagOptions" :key="t.id" :label="t.name" :value="String(t.id)" />
+            </UiSelect>
+          </div>
         </div>
       </div>
     </div>
@@ -75,7 +72,7 @@
       <div v-else-if="error" class="blog-state">
         <p class="blog-state__title">文章列表没有加载出来。</p>
         <p class="blog-state__desc">{{ error }}</p>
-        <button type="button" class="btn btn--line btn--sm" @click="load">重新加载</button>
+        <UiButton @click="load">重新加载</UiButton>
       </div>
 
       <!-- 空状态 -->
@@ -83,8 +80,7 @@
         <p class="blog-state__title">
           {{ state.q ? `没有找到与「${state.q}」相关的文章。` : '没有找到符合条件的文章。' }}
         </p>
-        <button v-if="hasFilter" type="button" class="btn btn--line btn--sm" @click="clearFilters">清除筛选</button>
-        <p v-else class="blog-state__desc">这里还没有文章。</p>
+        <UiButton v-if="hasFilter" @click="clearFilters">清除筛选</UiButton>
       </div>
 
       <template v-else>
@@ -142,37 +138,26 @@
 
         <!-- 分页 -->
         <nav v-if="totalPages > 1" class="pager" aria-label="文章分页">
-          <button
-            type="button"
-            class="pager__btn"
-            :disabled="state.page <= 1"
-            @click="setPage(state.page - 1)"
-          >
-            <ArrowLeft :size="15" /> 上一页
-          </button>
+          <UiButton size="small" :disabled="state.page <= 1" @click="setPage(state.page - 1)">
+            <ArrowLeft :size="14" /> 上一页
+          </UiButton>
           <div class="pager__pages">
             <template v-for="(p, i) in pageItems" :key="i">
               <span v-if="p === null" class="pager__gap" aria-hidden="true">…</span>
-              <button
+              <UiButton
                 v-else
-                type="button"
-                class="pager__num"
-                :class="{ active: p === state.page }"
+                size="small"
+                :type="p === state.page ? 'primary' : ''"
                 :aria-current="p === state.page ? 'page' : undefined"
                 @click="setPage(p)"
               >
                 {{ p }}
-              </button>
+              </UiButton>
             </template>
           </div>
-          <button
-            type="button"
-            class="pager__btn"
-            :disabled="state.page >= totalPages"
-            @click="setPage(state.page + 1)"
-          >
-            下一页 <ArrowRight :size="15" />
-          </button>
+          <UiButton size="small" :disabled="state.page >= totalPages" @click="setPage(state.page + 1)">
+            下一页 <ArrowRight :size="14" />
+          </UiButton>
         </nav>
       </template>
     </div>
@@ -357,40 +342,8 @@ onMounted(() => {
 .filter-cats {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 8px;
   flex-wrap: wrap;
-}
-
-.filter-cat {
-  position: relative;
-  padding: 8px 0;
-  background: none;
-  border: none;
-  font-family: var(--font-ui);
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--text-secondary);
-  cursor: pointer;
-  transition: color 0.2s;
-}
-
-.filter-cat:hover {
-  color: var(--text-primary);
-}
-
-.filter-cat.active {
-  color: var(--text-primary);
-  font-weight: 600;
-}
-
-.filter-cat.active::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 2px;
-  height: 2px;
-  background: var(--accent);
 }
 
 .filter-right {
@@ -403,54 +356,11 @@ onMounted(() => {
 .filter-search {
   display: flex;
   align-items: center;
-  border: 1px solid var(--border);
-  border-radius: 2px;
-  background: var(--bg-elevated);
-  overflow: hidden;
-  transition: border-color 0.2s;
-}
-
-.filter-search:focus-within {
-  border-color: var(--accent);
+  gap: 6px;
 }
 
 .filter-search__input {
-  width: 168px;
-  height: 32px;
-  padding: 0 10px;
-  font-family: var(--font-ui);
-  font-size: 13px;
-  color: var(--text-primary);
-  background: transparent;
-  border: none;
-  outline: none;
-}
-
-.filter-search__input::placeholder {
-  color: var(--text-muted);
-}
-
-.filter-search__input::-webkit-search-cancel-button {
-  display: none;
-}
-
-.filter-search__btn {
-  height: 32px;
-  padding: 0 12px;
-  font-family: var(--font-ui);
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-secondary);
-  background: var(--surface);
-  border: none;
-  border-left: 1px solid var(--border);
-  cursor: pointer;
-  transition: color 0.2s, background 0.2s;
-}
-
-.filter-search__btn:hover {
-  color: var(--accent-strong);
-  background: var(--accent-soft);
+  width: 190px;
 }
 
 .filter-tag {
@@ -464,24 +374,7 @@ onMounted(() => {
 }
 
 .filter-select {
-  appearance: none;
-  -webkit-appearance: none;
-  padding: 6px 28px 6px 12px;
-  font-size: 13px;
-  color: var(--text-primary);
-  background-color: transparent;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235e594f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 9px center;
-  border: 1px solid var(--border);
-  border-radius: 2px;
-  cursor: pointer;
-  transition: border-color 0.2s;
-}
-
-.filter-select:hover,
-.filter-select:focus {
-  border-color: var(--text-secondary);
+  width: 142px;
 }
 
 /* ---- 推荐首篇 ---- */
@@ -751,59 +644,10 @@ onMounted(() => {
   border-top: 1px solid var(--border);
 }
 
-.pager__btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 0;
-  background: none;
-  border: none;
-  font-family: var(--font-ui);
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--text-secondary);
-  cursor: pointer;
-  transition: color 0.2s;
-}
-
-.pager__btn:hover:not(:disabled) {
-  color: var(--accent-strong);
-}
-
-.pager__btn:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
-}
-
 .pager__pages {
   display: flex;
   align-items: center;
-  gap: 4px;
-}
-
-.pager__num {
-  min-width: 34px;
-  height: 34px;
-  padding: 0 6px;
-  background: none;
-  border: 1px solid transparent;
-  border-radius: 2px;
-  font-family: var(--font-mono);
-  font-size: 13px;
-  color: var(--text-secondary);
-  cursor: pointer;
-  transition: color 0.2s, border-color 0.2s, background 0.2s;
-}
-
-.pager__num:hover {
-  color: var(--text-primary);
-  border-color: var(--border);
-}
-
-.pager__num.active {
-  color: #fbf8f1;
-  background: var(--ink);
-  border-color: var(--ink);
+  gap: 6px;
 }
 
 .pager__gap {
@@ -846,7 +690,7 @@ onMounted(() => {
   }
 
   .filter-cats {
-    gap: 18px;
+    gap: 8px;
   }
 
   .filter-right {
@@ -898,10 +742,5 @@ onMounted(() => {
     display: none;
   }
 
-  .pager__btn {
-    padding: 10px 14px;
-    border: 1px solid var(--border);
-    border-radius: 2px;
-  }
 }
 </style>

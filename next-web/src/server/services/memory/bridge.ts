@@ -4,6 +4,8 @@ import { blogArticle, memoryNote, type ArticleRow, type MemoryNoteRow } from '..
 import { AppError } from '../../http/result'
 import type { AuthUser } from '../../http/auth'
 import { chat } from '../ai/client'
+import { isAgentSkillEnabled } from '../ai/settings'
+import { resolveSkillPrompt } from '../ai/skills'
 import { cleanHtml, cleanToPlainText } from '../sanitize'
 import {
   NOTE_KIND,
@@ -68,15 +70,23 @@ async function getOwnedNote(user: AuthUser, memoryId: number) {
 }
 
 /** AI 把私密日记改写成可公开发表的稿子；失败时降级为原标题 + 原文 */
-async function generatePublicDraft(note: MemoryNoteRow) {
+async function generatePublicDraft(note: MemoryNoteRow, userId: number) {
   const title = note.autoTitle?.trim() || '一段时光'
   const diary = (note.finalDiary ?? '').trim()
   try {
-    const reply = await chat(
+    if (!(await isAgentSkillEnabled('shiguang.private_to_public'))) {
+      throw new Error('私念转公文已在后台停用')
+    }
+    const systemPrompt = await resolveSkillPrompt(
+      'shiguang.private_to_public',
       '你是博客编辑，擅长把私人日记改写成适合公开发表的短文。' +
         '保留真实细节与情绪，去掉过于私密的人名、地址与隐私信息；不升华、不鸡汤、不加结尾总结。' +
         '严格按下面的格式输出，不要输出别的解释：\n' +
         '【标题】一句话标题（不超过 24 字）\n【摘要】一句话摘要（不超过 60 字）\n【正文】300~800 字正文',
+      { userId },
+    )
+    const reply = await chat(
+      systemPrompt,
       [`日记标题：${title}\n日记正文：\n${diary}`],
       1200,
       0.8,
@@ -109,7 +119,7 @@ export async function memoryToArticle(user: AuthUser, memoryId: number) {
     throw new AppError(400, '记忆已公开，无需再转草稿')
   }
 
-  const draft = await generatePublicDraft(note)
+  const draft = await generatePublicDraft(note, user.id)
   const content = cleanHtml(diaryToHtml(draft.body))
   const db = getDb()
 
@@ -201,14 +211,22 @@ async function getOwnedArticle(user: AuthUser, articleId: number) {
 }
 
 /** AI 从公开文章提炼创作心境；失败时降级为原文截断 */
-async function generateMoodFromArticle(article: ArticleRow) {
+async function generateMoodFromArticle(article: ArticleRow, userId: number) {
   const plain = cleanToPlainText(article.content ?? '').slice(0, 4000)
   try {
-    const reply = await chat(
+    if (!(await isAgentSkillEnabled('shiguang.public_to_memory'))) {
+      throw new Error('公文映私念已在后台停用')
+    }
+    const systemPrompt = await resolveSkillPrompt(
+      'shiguang.public_to_memory',
       '你是「拾光」，用户专属的私人时光收纳者。用户刚写完一篇公开文章，请体会他写下这篇文字时的心境。' +
         '用第一人称、安静朴素的语气，写一段 150~300 字的私密记录，记录当时的情绪与状态；不升华、不说教、不引用全文。' +
         '严格按下面格式输出，不要输出别的解释：\n' +
         '【标题】不超过 20 字\n【情绪】2~3 个情绪词，用、分隔\n【正文】150~300 字',
+      { userId },
+    )
+    const reply = await chat(
+      systemPrompt,
       [`文章标题：${article.title}\n文章正文：\n${plain}`],
       800,
       0.8,
@@ -253,7 +271,7 @@ export async function articleToMemory(user: AuthUser, articleId: number) {
     .limit(1)
   if (duplicate) return { memoryId: duplicate.id, duplicated: true }
 
-  const mood = await generateMoodFromArticle(article)
+  const mood = await generateMoodFromArticle(article, user.id)
   const now = new Date()
   const [note] = await db
     .insert(memoryNote)

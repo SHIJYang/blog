@@ -3,56 +3,53 @@
     <div class="cf-fields" v-if="!compact">
       <div class="cf-field">
         <label class="cf-label" for="cf-nickname">昵称</label>
-        <input
+        <UiInput
           id="cf-nickname"
           v-model="form.nickname"
-          class="cf-input"
           type="text"
-          maxlength="24"
+          :maxlength="24"
           autocomplete="nickname"
-          placeholder="你的昵称（选填）"
+          placeholder="昵称（选填）"
         />
       </div>
       <div class="cf-field">
         <label class="cf-label" for="cf-email">邮箱</label>
-        <input
+        <UiInput
           id="cf-email"
           v-model="form.email"
-          class="cf-input"
           :class="{ 'has-error': emailError }"
           type="email"
-          maxlength="64"
+          :maxlength="64"
           autocomplete="email"
-          placeholder="选填，不会公开"
+          placeholder="邮箱（选填，不公开）"
         />
         <span v-if="emailError" class="cf-error">{{ emailError }}</span>
       </div>
     </div>
 
     <div class="cf-field cf-textarea-field">
-      <textarea
+      <UiInput
         v-model="form.content"
-        class="cf-textarea"
+        type="textarea"
         :rows="compact ? 2 : 4"
-        maxlength="2000"
+        :maxlength="2000"
         :placeholder="placeholder"
         :aria-label="compact ? '回复内容' : '评论内容'"
         @focus="focused = true"
         @blur="focused = false"
         @keydown.ctrl.enter.prevent="submit"
         @keydown.meta.enter.prevent="submit"
-      ></textarea>
+      />
       <span class="cf-count" v-if="focused || form.content.length">{{ form.content.length }} / 2000</span>
     </div>
 
     <Transition name="bar">
       <div class="cf-bar" v-if="focused || compact || form.content.length">
-        <span class="cf-hint">Ctrl / ⌘ + Enter 快速发表</span>
-        <button v-if="compact" type="button" class="cf-btn cancel" @click="cancel">取消</button>
-        <button type="button" class="cf-btn submit" :disabled="!canSubmit" @click="submit">
-          <Send :size="12" />
+        <UiButton v-if="compact" size="small" @click="cancel">取消</UiButton>
+        <UiButton type="primary" size="small" :loading="loading" :disabled="!canSubmit" @click="submit">
+          <Send v-if="!loading" :size="12" />
           {{ loading ? '发送中…' : '发表' }}
-        </button>
+        </UiButton>
       </div>
     </Transition>
   </div>
@@ -99,7 +96,7 @@ function clear() {
   focused.value = false
   // 输入框仍聚焦时 Vue 会跳过一次 value 同步（保护光标），这里主动失焦
   const el = document.activeElement
-  if (el && el.classList && el.classList.contains('cf-textarea')) el.blur()
+  if (el && el.tagName === 'TEXTAREA') el.blur()
 }
 
 function cancel() {
@@ -259,13 +256,13 @@ defineExpose({ clear })
 }
 
 .cf-btn.submit {
-  color: #fbf8f1;
-  background: var(--ink);
-  border: 1px solid var(--ink);
+  color: var(--ui-primary-text);
+  background: var(--ui-primary-bg);
+  border: 1px solid var(--ui-primary-border);
 
   &:hover:not(:disabled) {
-    background: var(--ink-hover);
-    border-color: var(--ink-hover);
+    background: var(--ui-primary-hover);
+    border-color: var(--ui-primary-border);
   }
 
   &:disabled {

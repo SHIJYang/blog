@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -824,9 +826,10 @@ class ShiguangState extends ChangeNotifier {
   }
 
   /// 文字开启对话（kind=2，status=1 未开始，标题由 AI 写），随后进对话页发第一句。
+  /// 首页概览刷新不阻塞进入对话页，后台异步刷新即可。
   Future<MemoryNote> createText(String content) async {
     final note = await _service.createText(content);
-    await refreshAll();
+    unawaited(refreshAll());
     return note;
   }
 

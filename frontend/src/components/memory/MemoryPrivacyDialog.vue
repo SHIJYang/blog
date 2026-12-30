@@ -4,27 +4,27 @@
   - 保存后 emit('saved')
 -->
 <template>
-  <el-dialog v-model="visible" title="设置记忆隐私" width="480px" class="memory-dialog memory-dialog--privacy" append-to-body>
-    <el-radio-group v-model="privacy" class="privacy-group">
-      <el-radio v-for="opt in options" :key="opt.value" :value="opt.value" class="privacy-option">
+  <UiDialog v-model="visible" title="设置记忆隐私" width="480px" class="memory-dialog memory-dialog--privacy" append-to-body>
+    <UiRadioGroup v-model="privacy" class="privacy-group">
+      <UiRadio v-for="opt in options" :key="opt.value" :value="opt.value" class="privacy-option">
         <span class="privacy-option__body">
           <span class="privacy-option__title">{{ opt.label }}</span>
           <span class="privacy-option__desc">{{ opt.desc }}</span>
         </span>
-      </el-radio>
-    </el-radio-group>
+      </UiRadio>
+    </UiRadioGroup>
     <template #footer>
       <span class="dialog-footer">
-        <el-button @click="visible = false">取消</el-button>
-        <el-button type="primary" :loading="saving" @click="save">保存</el-button>
+        <UiButton @click="visible = false">取消</UiButton>
+        <UiButton type="primary" :loading="saving" @click="save">保存</UiButton>
       </span>
     </template>
-  </el-dialog>
+  </UiDialog>
 </template>
 
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import { ElMessage } from 'element-plus'
+import { UiMessage } from '@/components/ui/feedback'
 import { setMemoryPrivacy } from '@/api/memory'
 
 const props = defineProps<{ modelValue: boolean; memoryId: number | null; current?: number }>()
@@ -38,9 +38,9 @@ const privacy = ref(1)
 const saving = ref(false)
 
 const options = [
-  { value: 0, label: '公开', desc: '可联动博客，可随意召回。' },
-  { value: 1, label: '私密', desc: '仅本人可见，AI 温和关联。' },
-  { value: 2, label: '封存', desc: 'AI 永不主动提及，仅作存档。' }
+  { value: 0, label: '公开', desc: '同步为博客文章' },
+  { value: 1, label: '私密', desc: '仅本人可见' },
+  { value: 2, label: '封存', desc: '需 PIN 解锁' }
 ]
 
 watch(() => props.modelValue, (v) => {
@@ -53,11 +53,11 @@ async function save() {
   saving.value = true
   try {
     await setMemoryPrivacy(props.memoryId, privacy.value)
-    ElMessage.success('隐私已更新')
+    UiMessage.success('隐私已更新')
     visible.value = false
     emit('saved')
   } catch (e: any) {
-    ElMessage.error(e?.message || '保存失败')
+    UiMessage.error(e?.message || '保存失败')
   } finally {
     saving.value = false
   }
@@ -65,7 +65,7 @@ async function save() {
 </script>
 
 <style lang="scss">
-.memory-dialog--privacy .el-dialog__body {
+.memory-dialog--privacy .ui-dialog__body {
   padding-top: 10px;
 }
 
@@ -99,11 +99,11 @@ async function save() {
   background: var(--accent-soft);
 }
 
-.memory-dialog--privacy .privacy-option .el-radio__input {
+.memory-dialog--privacy .privacy-option .ui-radio__dot {
   margin-top: 2px;
 }
 
-.memory-dialog--privacy .privacy-option .el-radio__label {
+.memory-dialog--privacy .privacy-option .ui-radio__label {
   flex: 1;
   padding-left: 10px;
   white-space: normal;

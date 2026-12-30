@@ -16,6 +16,8 @@ import type { AuthUser } from '../http/auth'
 import { chat, embed, normalizeVector } from './ai/client'
 import { resolveActiveProvider } from './ai/provider'
 import { SCENE_ANALYZE, SCENE_CHALLENGE, resolvePrompt } from './ai/prompt'
+import { isAgentSkillEnabled } from './ai/settings'
+import { resolveSkillPrompt } from './ai/skills'
 
 /**
  * 念生：想法工作台（对应旧后端 IdeaService / IdeaStateMachineService）。
@@ -539,13 +541,17 @@ export async function analyzeIdea(
   const row = await getOwnedIdea(user, ideaId, targetUserId)
   const challenge = kind === IDEA_KIND.CHALLENGE
   const scene = challenge ? SCENE_CHALLENGE : SCENE_ANALYZE
-  const prompt = await resolvePrompt(scene)
+  const basePrompt = await resolvePrompt(scene)
+  const prompt = await resolveSkillPrompt(scene, basePrompt, { userId: user.id })
 
   let raw: string | null = null
   let parsed: Record<string, unknown> | null = null
   let degraded = 0
 
   try {
+    if (!(await isAgentSkillEnabled(scene))) {
+      throw new Error('该 AI 能力已在后台停用')
+    }
     raw = await chat(prompt, [buildUserMessage(row)], 900, 0.6)
     parsed = parseJson(raw)
     if (!parsed) degraded = 1

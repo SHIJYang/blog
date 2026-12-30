@@ -3,18 +3,18 @@
     <!-- 工具栏 -->
     <div class="section-card toolbar">
       <div class="toolbar-left">
-        <el-select v-if="isAdmin" v-model="viewUserId" placeholder="用户筛选" clearable filterable style="width: 200px"
+        <UiSelect v-if="isAdmin" v-model="viewUserId" placeholder="用户筛选" clearable filterable style="width: 200px"
           @change="loadBoard">
-          <el-option v-for="u in userOptions" :key="u.id" :label="(u.nickname || u.username) + ' (#' + u.id + ')'" :value="u.id" />
-        </el-select>
-        <el-input v-model="keyword" placeholder="搜索想法内容 / 标签" clearable style="width: 240px" />
-        <el-tag v-for="s in states" :key="s.code" size="small" effect="plain">
-          {{ s.name }} {{ countOf(s.code) }}
-        </el-tag>
+          <UiOption v-for="u in userOptions" :key="u.id" :label="(u.nickname || u.username) + ' (#' + u.id + ')'" :value="u.id" />
+        </UiSelect>
+        <UiInput v-model="keyword" placeholder="搜索想法" clearable style="width: 240px" />
       </div>
       <div class="toolbar-right">
-        <el-button :icon="MagicStick" @click="openPromptDialog">念生提示词</el-button>
-        <el-button type="primary" :icon="Plus" @click="openCreate">新建想法</el-button>
+        <UiButton
+          :icon="MagicStick"
+          @click="$router.push({ path: '/admin/ai', query: { tab: 'capabilities' } })"
+        >AI 配置</UiButton>
+        <UiverseCtaButton @click="openCreate">新建想法</UiverseCtaButton>
       </div>
     </div>
 
@@ -29,7 +29,6 @@
           <span class="dot" :style="{ background: state.color || 'var(--text-muted)' }"></span>
           <span class="column-name">{{ state.name }}</span>
           <span class="column-count">{{ filteredIdeas(state.code).length }}</span>
-          <el-tag v-if="state.isTerminal === 1" size="small" type="info">终态</el-tag>
         </div>
         <div class="column-body">
           <div v-for="idea in filteredIdeas(state.code)" :key="idea.id" class="idea-card"
@@ -38,108 +37,105 @@
             @dragend="onDragEnd">
             <div class="card-top">
               <span class="card-id">#{{ idea.id }}</span>
-              <el-tag v-if="idea.source === 2" size="small" type="success">来自闪光点</el-tag>
               <span v-if="isAdmin" class="card-user">{{ idea.username || ('#' + idea.userId) }}</span>
             </div>
             <div class="card-content">{{ idea.content }}</div>
             <div class="card-tags" v-if="idea.tags">
-              <el-tag v-for="t in String(idea.tags).split(',').filter(Boolean)" :key="t" size="small" effect="plain">
+              <UiTag v-for="t in String(idea.tags).split(',').filter(Boolean)" :key="t" size="small" effect="plain">
                 {{ t }}
-              </el-tag>
+              </UiTag>
             </div>
             <div class="card-foot">
               <span class="priority">P{{ idea.priority ?? 0 }}</span>
               <span class="time">{{ formatDateTime(idea.createTime) }}</span>
-              <el-dropdown trigger="click" @command="(cmd) => handleCardCommand(cmd, idea)">
-                <el-button size="small" link type="primary">操作</el-button>
+              <UiDropdown trigger="click" @command="(cmd) => handleCardCommand(cmd, idea)">
+                <UiButton size="small" link type="primary">操作</UiButton>
                 <template #dropdown>
-                  <el-dropdown-menu>
-                    <el-dropdown-item command="edit">编辑</el-dropdown-item>
-                    <el-dropdown-item command="move" :disabled="!idea.allowedTargets?.length">状态迁移</el-dropdown-item>
-                    <el-dropdown-item command="history">迁移历史</el-dropdown-item>
-                    <el-dropdown-item command="analyze" divided>AI 分析</el-dropdown-item>
-                    <el-dropdown-item command="challenge">AI 质疑</el-dropdown-item>
-                    <el-dropdown-item command="delete" divided>删除</el-dropdown-item>
-                  </el-dropdown-menu>
+                  <UiDropdownMenu>
+                    <UiDropdownItem command="edit">编辑</UiDropdownItem>
+                    <UiDropdownItem command="move" :disabled="!idea.allowedTargets?.length">状态迁移</UiDropdownItem>
+                    <UiDropdownItem command="history">迁移历史</UiDropdownItem>
+                    <UiDropdownItem command="analyze" divided>AI 分析</UiDropdownItem>
+                    <UiDropdownItem command="challenge">AI 质疑</UiDropdownItem>
+                    <UiDropdownItem command="delete" divided>删除</UiDropdownItem>
+                  </UiDropdownMenu>
                 </template>
-              </el-dropdown>
+              </UiDropdown>
             </div>
           </div>
-          <el-empty v-if="!filteredIdeas(state.code).length" description="暂无想法" :image-size="50" />
+          <UiEmpty v-if="!filteredIdeas(state.code).length" description="暂无想法" :image-size="50" />
         </div>
       </div>
     </div>
 
     <!-- 新建 / 编辑 -->
-    <el-dialog v-model="editVisible" :title="editForm.id ? '编辑想法' : '新建想法'" width="560px">
-      <el-form label-width="80px">
-        <el-form-item label="内容">
-          <el-input v-model="editForm.content" type="textarea" :rows="6" maxlength="4000" show-word-limit
-            placeholder="把脑子里的那个念头原样写下来" />
-        </el-form-item>
-        <el-form-item label="标签">
-          <el-select v-model="editForm.tags" multiple filterable allow-create default-first-option
-            placeholder="回车创建标签（最多 8 个）" style="width: 100%">
-            <el-option v-for="t in tagOptions" :key="t" :label="t" :value="t" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="优先级">
-          <el-select v-model="editForm.priority" style="width: 120px">
-            <el-option v-for="p in 10" :key="p - 1" :label="'P' + (p - 1)" :value="p - 1" />
-          </el-select>
-        </el-form-item>
-      </el-form>
+    <UiDialog v-model="editVisible" :title="editForm.id ? '编辑想法' : '新建想法'" width="560px">
+      <UiForm label-width="80px">
+        <UiFormItem label="内容">
+          <UiInput v-model="editForm.content" type="textarea" :rows="6" maxlength="4000" show-word-limit
+            placeholder="想法内容" />
+        </UiFormItem>
+        <UiFormItem label="标签">
+          <UiSelect v-model="editForm.tags" multiple filterable allow-create default-first-option
+            placeholder="选择或添加标签" style="width: 100%">
+            <UiOption v-for="t in tagOptions" :key="t" :label="t" :value="t" />
+          </UiSelect>
+        </UiFormItem>
+        <UiFormItem label="优先级">
+          <UiSelect v-model="editForm.priority" style="width: 120px">
+            <UiOption v-for="p in 10" :key="p - 1" :label="'P' + (p - 1)" :value="p - 1" />
+          </UiSelect>
+        </UiFormItem>
+      </UiForm>
       <template #footer>
         <span class="dialog-footer">
-          <el-button @click="editVisible = false">取消</el-button>
-          <el-button type="primary" :loading="saving" @click="handleSave">保存</el-button>
+          <UiButton @click="editVisible = false">取消</UiButton>
+          <UiverseCtaButton :loading="saving" @click="handleSave">保存</UiverseCtaButton>
         </span>
       </template>
-    </el-dialog>
+    </UiDialog>
 
     <!-- 状态迁移 -->
-    <el-dialog v-model="moveVisible" title="状态迁移" width="420px">
-      <p class="tip">允许的目标由 idea_transition_rule 表决定，非法迁移会被后端拒绝（409）。</p>
-      <el-form label-width="90px" style="margin-top:12px;">
-        <el-form-item label="目标状态">
-          <el-select v-model="moveForm.toState" style="width: 100%">
-            <el-option v-for="code in moveTargets" :key="code" :label="stateLabel(code)" :value="code" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="迁移理由">
-          <el-input v-model="moveForm.reason" type="textarea" :rows="3" maxlength="255" placeholder="可选：为什么迁移" />
-        </el-form-item>
-      </el-form>
+    <UiDialog v-model="moveVisible" title="状态迁移" width="420px">
+      <UiForm label-width="80px">
+        <UiFormItem label="目标状态">
+          <UiSelect v-model="moveForm.toState" style="width: 100%">
+            <UiOption v-for="code in moveTargets" :key="code" :label="stateLabel(code)" :value="code" />
+          </UiSelect>
+        </UiFormItem>
+        <UiFormItem label="理由">
+          <UiInput v-model="moveForm.reason" type="textarea" :rows="3" maxlength="255" placeholder="可选" />
+        </UiFormItem>
+      </UiForm>
       <template #footer>
         <span class="dialog-footer">
-          <el-button @click="moveVisible = false">取消</el-button>
-          <el-button type="primary" :loading="moving" @click="handleMove">迁移</el-button>
+          <UiButton @click="moveVisible = false">取消</UiButton>
+          <UiverseCtaButton :loading="moving" @click="handleMove">迁移</UiverseCtaButton>
         </span>
       </template>
-    </el-dialog>
+    </UiDialog>
 
     <!-- 迁移历史 -->
-    <el-drawer v-model="historyVisible" title="迁移历史" size="420px">
+    <UiDrawer v-model="historyVisible" title="迁移历史" size="420px">
       <div v-loading="historyLoading">
-        <el-timeline v-if="historyList.length">
-          <el-timeline-item v-for="h in historyList" :key="h.id" :timestamp="formatDateTime(h.createTime)">
+        <UiTimeline v-if="historyList.length">
+          <UiTimelineItem v-for="h in historyList" :key="h.id" :timestamp="formatDateTime(h.createTime)">
             <div class="history-line">
               <b>{{ h.fromState ? stateLabel(h.fromState) : '起点' }}</b>
               <span class="arrow">→</span>
               <b>{{ stateLabel(h.toState) }}</b>
-              <el-tag size="small" type="info">{{ h.trigger }}</el-tag>
             </div>
             <div v-if="h.reason" class="history-reason">{{ h.reason }}</div>
-          </el-timeline-item>
-        </el-timeline>
-        <el-empty v-else description="暂无迁移记录" :image-size="60" />
+          </UiTimelineItem>
+        </UiTimeline>
+        <UiEmpty v-else description="暂无迁移记录" :image-size="60" />
       </div>
-    </el-drawer>
+    </UiDrawer>
 
     <!-- AI 分析 / 质疑 -->
-    <el-drawer v-model="analysisVisible" :title="analysisTitle" size="520px">
+    <UiDrawer v-model="analysisVisible" :title="analysisTitle" size="520px">
       <div v-loading="analysisLoading">
-        <el-alert v-if="analysis?.degraded === 1" type="warning" :closable="false" show-icon
+        <UiAlert v-if="analysis?.degraded === 1" type="warning" :closable="false" show-icon
           :title="analysis?.result?.message || '模型输出无法解析，已降级为纯文本'" style="margin-bottom:12px;" />
         <template v-if="analysisSections.length">
           <div v-for="sec in analysisSections" :key="sec.key" class="analysis-section">
@@ -150,77 +146,25 @@
           </div>
         </template>
         <pre v-else-if="analysis?.result?.raw" class="raw-text">{{ analysis.result.raw }}</pre>
-        <div class="analysis-meta" v-if="analysis">
-          模型：{{ analysis.model || '-' }} · 场景：{{ analysis.promptScene || '-' }}
-        </div>
 
         <h4 class="prev-title">历史分析</h4>
-        <el-collapse v-if="analysisHistory.length">
-          <el-collapse-item v-for="a in analysisHistory" :key="a.id"
+        <UiCollapse v-if="analysisHistory.length">
+          <UiCollapseItem v-for="a in analysisHistory" :key="a.id"
             :title="(a.kind === 'challenge' ? '质疑' : '分析') + ' · ' + formatDateTime(a.createTime)">
             <pre class="raw-text">{{ JSON.stringify(a.result, null, 2) }}</pre>
-          </el-collapse-item>
-        </el-collapse>
-        <el-empty v-else description="还没有历史分析" :image-size="50" />
+          </UiCollapseItem>
+        </UiCollapse>
+        <UiEmpty v-else description="暂无历史分析" :image-size="50" />
       </div>
-    </el-drawer>
-
-    <!-- Prompt 治理 -->
-    <el-dialog v-model="promptVisible" title="念生提示词（Prompt 治理）" width="760px">
-      <el-table :data="prompts" v-loading="promptLoading" border max-height="320">
-        <el-table-column prop="scene" label="场景" width="180" />
-        <el-table-column prop="version" label="版本" width="70" align="center" />
-        <el-table-column label="状态" width="90" align="center">
-          <template #default="scope">
-            <el-tag :type="scope.row.isActive === 1 ? 'success' : 'info'" size="small">
-              {{ scope.row.isActive === 1 ? '生效中' : '备用' }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="内容" min-width="220" show-overflow-tooltip>
-          <template #default="scope">{{ scope.row.content }}</template>
-        </el-table-column>
-        <el-table-column label="操作" width="90" align="center">
-          <template #default="scope">
-            <el-button v-if="scope.row.isActive !== 1" size="small" link type="primary"
-              @click="handleActivatePrompt(scope.row)">启用</el-button>
-            <span v-else class="text-secondary">-</span>
-          </template>
-        </el-table-column>
-      </el-table>
-
-      <el-divider content-position="left">新增版本</el-divider>
-      <el-form label-width="80px">
-        <el-form-item label="场景">
-          <el-select v-model="promptForm.scene" style="width: 260px">
-            <el-option label="分析（analyze）" value="niansheng.analyze" />
-            <el-option label="质疑（challenge）" value="niansheng.challenge" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="内容">
-          <el-input v-model="promptForm.content" type="textarea" :rows="6" placeholder="必须要求模型输出严格 JSON" />
-        </el-form-item>
-        <el-form-item label="备注">
-          <el-input v-model="promptForm.remark" maxlength="255" placeholder="可选" />
-        </el-form-item>
-        <el-form-item label="立即启用">
-          <el-switch v-model="promptForm.activate" />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <span class="dialog-footer">
-          <el-button @click="promptVisible = false">关闭</el-button>
-          <el-button type="primary" :loading="promptSaving" @click="handleCreatePrompt">保存新版本</el-button>
-        </span>
-      </template>
-    </el-dialog>
+    </UiDrawer>
   </div>
 </template>
 
 <script setup>
 import { ref, reactive, computed, onMounted } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { Plus, MagicStick } from '@element-plus/icons-vue'
+import { UiMessage, UiMessageBox } from '@/components/ui/feedback'
+import { Plus, MagicStick } from '@/components/ui/icons'
+import UiverseCtaButton from '@/components/uiverse/UiverseCtaButton.vue'
 import {
   getIdeaBoard,
   createIdea,
@@ -230,10 +174,7 @@ import {
   getIdeaHistory,
   analyzeIdea,
   challengeIdea,
-  getIdeaAnalyses,
-  getAiPrompts,
-  createAiPrompt,
-  activateAiPrompt
+  getIdeaAnalyses
 } from '@/api/idea'
 import { getUserPage } from '@/api/user'
 import { formatDateTime as formatDateTimeFromApi } from '@/utils/format'
@@ -266,12 +207,6 @@ const analysis = ref(null)
 const analysisHistory = ref([])
 const analysisTitle = ref('AI 分析')
 
-const promptVisible = ref(false)
-const promptLoading = ref(false)
-const promptSaving = ref(false)
-const prompts = ref([])
-const promptForm = reactive({ scene: 'niansheng.analyze', content: '', remark: '', activate: false })
-
 const draggedIdea = ref(null)
 const dragOverState = ref('')
 
@@ -296,10 +231,6 @@ const analysisSections = computed(() => {
 function stateLabel(code) {
   const s = states.value.find((x) => x.code === code)
   return s ? s.name : code
-}
-
-function countOf(code) {
-  return filteredIdeas(code).length
 }
 
 function filteredIdeas(code) {
@@ -329,7 +260,7 @@ async function loadBoard() {
       isTerminal: c.isTerminal
     }))
   } catch (e) {
-    ElMessage.error(e?.message || '加载看板失败')
+    UiMessage.error(e?.message || '加载看板失败')
   } finally {
     loading.value = false
   }
@@ -364,7 +295,7 @@ function openEdit(idea) {
 
 async function handleSave() {
   if (!editForm.content.trim()) {
-    ElMessage.warning('想法内容不能为空')
+    UiMessage.warning('想法内容不能为空')
     return
   }
   saving.value = true
@@ -379,11 +310,11 @@ async function handleSave() {
     } else {
       await createIdea(payload)
     }
-    ElMessage.success('已保存')
+    UiMessage.success('已保存')
     editVisible.value = false
     loadBoard()
   } catch (e) {
-    ElMessage.error(e?.message || '保存失败')
+    UiMessage.error(e?.message || '保存失败')
   } finally {
     saving.value = false
   }
@@ -401,17 +332,17 @@ function openMove(idea) {
 
 async function handleMove() {
   if (!moveForm.toState) {
-    ElMessage.warning('请选择目标状态')
+    UiMessage.warning('请选择目标状态')
     return
   }
   moving.value = true
   try {
     await moveIdea(moveForm.id, moveForm.toState, moveForm.reason, viewUserId.value || undefined)
-    ElMessage.success('状态已迁移')
+    UiMessage.success('状态已迁移')
     moveVisible.value = false
     loadBoard()
   } catch (e) {
-    ElMessage.error(e?.message || '迁移失败')
+    UiMessage.error(e?.message || '迁移失败')
   } finally {
     moving.value = false
   }
@@ -446,10 +377,10 @@ async function onDrop(code) {
   if (!idea || idea.state === code) return
   try {
     await moveIdea(idea.id, code, '看板拖拽', viewUserId.value || undefined)
-    ElMessage.success('已移动到「' + stateLabel(code) + '」')
+    UiMessage.success('已移动到「' + stateLabel(code) + '」')
     loadBoard()
   } catch (e) {
-    ElMessage.error(e?.message || '不允许的迁移')
+    UiMessage.error(e?.message || '不允许的迁移')
   }
 }
 
@@ -461,7 +392,7 @@ async function openHistory(idea) {
   try {
     historyList.value = await getIdeaHistory(idea.id, viewUserId.value || undefined) || []
   } catch (e) {
-    ElMessage.error(e?.message || '加载历史失败')
+    UiMessage.error(e?.message || '加载历史失败')
   } finally {
     historyLoading.value = false
   }
@@ -480,7 +411,7 @@ async function runAnalysis(idea, kind) {
       : await analyzeIdea(idea.id, viewUserId.value || undefined)
     analysisHistory.value = await getIdeaAnalyses(idea.id, undefined, viewUserId.value || undefined) || []
   } catch (e) {
-    ElMessage.error(e?.message || 'AI 调用失败')
+    UiMessage.error(e?.message || 'AI 调用失败')
   } finally {
     analysisLoading.value = false
   }
@@ -495,67 +426,15 @@ async function handleCardCommand(cmd, idea) {
   if (cmd === 'challenge') return runAnalysis(idea, 'challenge')
   if (cmd === 'delete') {
     try {
-      await ElMessageBox.confirm(`确定删除想法 #${idea.id}？删除后不进回收站。`, '删除确认', {
+      await UiMessageBox.confirm(`确定删除想法 #${idea.id}？删除后不进回收站。`, '删除确认', {
         confirmButtonText: '删除',
         cancelButtonText: '取消',
         type: 'warning'
       })
       await deleteIdea(idea.id, viewUserId.value || undefined)
-      ElMessage.success('已删除')
+      UiMessage.success('已删除')
       loadBoard()
     } catch (e) { /* 用户取消 */ }
-  }
-}
-
-// ==================== Prompt 治理 ====================
-async function openPromptDialog() {
-  promptVisible.value = true
-  await loadPrompts()
-}
-
-async function loadPrompts() {
-  promptLoading.value = true
-  try {
-    prompts.value = await getAiPrompts() || []
-  } catch (e) {
-    ElMessage.error(e?.message || '加载提示词失败')
-  } finally {
-    promptLoading.value = false
-  }
-}
-
-async function handleActivatePrompt(row) {
-  try {
-    await activateAiPrompt(row.id)
-    ElMessage.success('已启用 v' + row.version)
-    loadPrompts()
-  } catch (e) {
-    ElMessage.error(e?.message || '启用失败')
-  }
-}
-
-async function handleCreatePrompt() {
-  if (!promptForm.content.trim()) {
-    ElMessage.warning('提示词内容不能为空')
-    return
-  }
-  promptSaving.value = true
-  try {
-    await createAiPrompt({
-      scene: promptForm.scene,
-      content: promptForm.content.trim(),
-      remark: promptForm.remark,
-      activate: promptForm.activate
-    })
-    ElMessage.success('新版本已保存')
-    promptForm.content = ''
-    promptForm.remark = ''
-    promptForm.activate = false
-    loadPrompts()
-  } catch (e) {
-    ElMessage.error(e?.message || '保存失败')
-  } finally {
-    promptSaving.value = false
   }
 }
 
@@ -774,6 +653,31 @@ onMounted(() => {
 @media (max-width: 1200px) {
   .board {
     grid-template-columns: repeat(6, 240px);
+  }
+}
+
+@media (max-width: 760px) {
+  .board {
+    grid-template-columns: repeat(6, 200px);
+  }
+
+  .toolbar {
+    padding: 10px;
+    gap: 8px;
+  }
+
+  .toolbar-left,
+  .toolbar-right {
+    width: 100%;
+  }
+
+  .toolbar-left > .ui-select,
+  .toolbar-left > .ui-input {
+    width: 100% !important;
+  }
+
+  .toolbar-right .ui-btn {
+    flex: 1;
   }
 }
 </style>

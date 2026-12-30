@@ -1,31 +1,15 @@
 /**
- * 轻量全局提示：只用于请求层错误反馈，不依赖 Element Plus，
- * 这样公开页面首屏不需要加载整套组件库。
+ * 轻量全局提示兼容层：统一委托给 UiMessage（自定义 UI 组件系统），
+ * 让请求层和公开组件与后台页共享同一套 toast 视觉。
  */
-let container = null
+import { UiMessage } from '@/components/ui/feedback'
 
-function ensureContainer() {
-  if (container && document.body.contains(container)) return container
-  container = document.createElement('div')
-  container.className = 'app-toast-stack'
-  document.body.appendChild(container)
-  return container
-}
-
-export function toast(message, type = 'info', duration = 3000) {
-  if (!message || typeof document === 'undefined') return
-  const el = document.createElement('div')
-  el.className = `app-toast app-toast--${type}`
-  el.setAttribute('role', type === 'error' ? 'alert' : 'status')
-  el.textContent = String(message)
-  ensureContainer().appendChild(el)
-  requestAnimationFrame(() => el.classList.add('is-in'))
-  window.setTimeout(() => {
-    el.classList.remove('is-in')
-    window.setTimeout(() => el.remove(), 260)
-  }, duration)
+export function toast(message, type = 'info', duration) {
+  if (!message) return
+  const show = UiMessage[type] || UiMessage.info
+  show(message, duration)
 }
 
 export function toastError(message) {
-  toast(message, 'error')
+  UiMessage.error(message)
 }

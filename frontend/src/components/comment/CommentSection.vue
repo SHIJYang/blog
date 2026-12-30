@@ -15,7 +15,7 @@
     <!-- 加载出错 -->
     <div class="cs-error" v-else-if="store.error">
       <p>{{ store.error }}</p>
-      <button class="retry-btn" type="button" @click="retry">重试</button>
+      <UiButton @click="retry">重试</UiButton>
     </div>
 
     <!-- 正常状态 -->
@@ -23,7 +23,7 @@
       <CommentForm
         ref="formRef"
         :loading="submitting"
-        placeholder="写下你的想法…"
+        placeholder="评论"
         @submit="onAdd"
       />
 
@@ -33,9 +33,9 @@
         </TransitionGroup>
 
         <div class="cs-more-wrap" v-if="store.hasMore">
-          <button class="cs-more" type="button" :disabled="store.loadingMore" @click="store.fetchMore()">
+          <UiButton :loading="store.loadingMore" :disabled="store.loadingMore" @click="store.fetchMore()">
             {{ store.loadingMore ? '加载中…' : '加载更多评论' }}
-          </button>
+          </UiButton>
         </div>
       </div>
 

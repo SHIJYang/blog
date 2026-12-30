@@ -240,6 +240,7 @@ class ChatReply {
     this.status,
     this.recalled,
     required this.relatedMemories,
+    this.toolsUsed = const [],
   });
 
   final String? reply;
@@ -248,13 +249,22 @@ class ChatReply {
   final bool? recalled;
   final List<RecallItem> relatedMemories;
 
-  static ChatReply fromJson(Map<String, dynamic> j) => ChatReply(
-        reply: asStr(j['reply']),
-        emotion: asStr(j['emotion']),
-        status: asInt(j['status']),
-        recalled: asBool(j['recalled']),
-        relatedMemories: asMapList(j['relatedMemories']).map(RecallItem.fromJson).toList(),
-      );
+  /// Agent 本轮调用过的只读工具名（search_memories / list_recent_memories / search_ideas）。
+  final List<String> toolsUsed;
+
+  static ChatReply fromJson(Map<String, dynamic> j) {
+    final rawTools = j['toolsUsed'];
+    return ChatReply(
+      reply: asStr(j['reply']),
+      emotion: asStr(j['emotion']),
+      status: asInt(j['status']),
+      recalled: asBool(j['recalled']),
+      relatedMemories: asMapList(j['relatedMemories']).map(RecallItem.fromJson).toList(),
+      toolsUsed: rawTools is List
+          ? rawTools.map((item) => item.toString()).where((item) => item.isNotEmpty).toList()
+          : const [],
+    );
+  }
 }
 
 /// 闪光点（后端 MemoryInsight）。source：1 AI / 2 用户。

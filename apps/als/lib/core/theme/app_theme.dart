@@ -1,19 +1,19 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
-/// 颜色 token —— 对齐 docs/design/theme.md（纸金 · 浅色唯一模式）。
+/// 颜色 token —— 对齐 docs/design/theme.md（纸金 · 浅色唯一模式）
 ///
 /// 色板提取自 frontend 实际渲染样式（home/blog/index.vue 浅色变量块、
-/// bloglistcard.vue、login/index.vue）；`frontend/src/styles/global.scss`
-/// 是未被引入的死代码，不代表真实风格。
+/// bloglistcard.vue、login/index.vue）；DawnUI 只用于动效与交互组件结构，
+/// 颜色保持黄白奶油纸金主题。
 class AppColors {
   AppColors._();
 
   // 背景 / 表面（纸感三层：bg 米白 → surface 米黄 → elevated 纯白）
-  static const Color background = Color(0xFFF8F6F1); // 米白页面底
-  static const Color elevated = Color(0xFFFFFFFF); // 卡片 / 弹层
-  static const Color surface = Color(0xFFF4F0E7); // 浅米黄面
-  static const Color surfaceHover = Color(0xFFEFEADE); // surface 悬停
+  static const Color background = Color(0xFFF8F6F1);
+  static const Color elevated = Color(0xFFFFFFFF);
+  static const Color surface = Color(0xFFF4F0E7);
+  static const Color surfaceHover = Color(0xFFEFEADE);
 
   // 文字（暖黑系）
   static const Color textPrimary = Color(0xFF232019);
@@ -24,18 +24,18 @@ class AppColors {
   // 边框
   static const Color border = Color(0xFFE9E6E0);
   static const Color borderSubtle = Color(0xFFF1EEE8);
-  static const Color borderStrong = Color(0xFFD8D2C4); // 加重描边（输入下划线等）
-  static const Color borderHover = Color(0xFFB8860B); // 可交互聚焦 = 金
+  static const Color borderStrong = Color(0xFFD8D2C4);
+  static const Color borderHover = Color(0xFFB8860B);
 
   // 品牌金
-  static const Color primary = Color(0xFFB8860B); // 暗金：选中 / 标签 / 链接
-  static const Color primaryStrong = Color(0xFF8A6109); // 深金：软金底上的文字
-  static const Color primarySoft = Color(0xFFF5EFE0); // 软金底（chip / 选中内衬）
-  static const Color primaryMedium = Color(0x3DB8860B); // 金 24%
-  static const Color primaryDeep = Color(0xFF6E4E07); // 禁用底
-  static const Color navActiveBg = Color(0x1AB8860B); // 金 10%（导航指示 / 选中底）
+  static const Color primary = Color(0xFFB8860B);
+  static const Color primaryStrong = Color(0xFF8A6109);
+  static const Color primarySoft = Color(0xFFF5EFE0);
+  static const Color primaryMedium = Color(0x3DB8860B);
+  static const Color primaryDeep = Color(0xFF6E4E07);
+  static const Color navActiveBg = Color(0x1AB8860B);
 
-  // 墨色（主动作 CTA：黑方角按钮，见登录页范式）
+  // 墨色（主动作 CTA）
   static const Color ink = Color(0xFF111111);
   static const Color inkHover = Color(0xFF333333);
 
@@ -43,10 +43,9 @@ class AppColors {
   static const Color success = Color(0xFF16A34A);
   static const Color warning = Color(0xFFD97706);
   static const Color error = Color(0xFFE53E3E);
-  static const Color info = Color(0xFF64748B); // 纸金体系下用灰蓝
+  static const Color info = Color(0xFF64748B);
 
-  // 品牌渐变（金 → 深金，135°；用于进度条 / 月份标记等点缀）
-  static const Color gradientPink = Color(0xFFD9A93F); // 兼容旧名：浅金
+  static const Color gradientPink = Color(0xFFD9A93F);
   static const LinearGradient brandText = LinearGradient(
     begin: Alignment.bottomRight,
     end: Alignment.topLeft,
@@ -58,22 +57,16 @@ class AppColors {
     colors: [primaryMedium, primary],
   );
 
-  // 玻璃拟态（浮动元素）：白 78% + blur
-  static const Color glass = Color(0xC7FFFFFF); // 白 78%
+  static const Color glass = Color(0xC7FFFFFF);
 }
 
-/// 字体族（frontend 同款三分法：衬线标题 / 衬线正文 / 等宽元数据）。
+/// 字体族（frontend 同款三分法：衬线标题 / 衬线正文 / 等宽元数据）
 class AppFonts {
   AppFonts._();
 
-  /// display / 标题：Georgia 优先（Win/Web 自带），中文回退思源宋体。
   static const String display = 'Georgia';
   static const List<String> displayFallback = ['Noto Serif SC', 'Source Serif 4', 'serif'];
-
-  /// 阅读正文（日记 / 文章）。
   static const List<String> readingFallback = ['Source Serif 4', 'Noto Serif SC', 'Georgia'];
-
-  /// 元数据（时间戳 / 编号 / 目录）。
   static const List<String> monoFallback = ['JetBrains Mono', 'Fira Code', 'Consolas'];
 
   static TextStyle serif(double size, {FontWeight? weight, double? letterSpacing, Color? color, double? height}) {
@@ -99,7 +92,7 @@ class AppFonts {
   }
 }
 
-/// 间距 token：4px 基准，禁止任意值。
+/// 间距 token（4px 基准）
 class AppSpacing {
   AppSpacing._();
 
@@ -112,7 +105,7 @@ class AppSpacing {
   static const double xxxl = 64;
 }
 
-/// 圆角 token：4 / 6 / 10 / 14 四档。
+/// 圆角 token：4 / 6 / 10 / 14 四档
 class AppRadius {
   AppRadius._();
 
@@ -122,7 +115,7 @@ class AppRadius {
   static const double dialog = 14;
 }
 
-/// 应用主题（纸金 · 浅色唯一模式，对齐 docs/design/theme.md）。
+/// 应用主题（纸金 · 浅色唯一模式；动效由 DawnUI 组件提供）
 class AppTheme {
   AppTheme._();
 
@@ -147,29 +140,22 @@ class AppTheme {
       scaffoldBackgroundColor: AppColors.background,
     );
 
-    final textTheme = base.textTheme.apply(
-      bodyColor: AppColors.textPrimary,
-      displayColor: AppColors.textPrimary,
-    ).copyWith(
-      // 每一级都必须显式给 color：无 color 的样式在 Material 之外（Scaffold 直下）
-      // 会落到默认白色（2026-11-01 golden 截图实测：月份标题/日记白色）。
-      // 标题一律衬线（编辑部风）
-      headlineLarge: AppFonts.serif(40, weight: FontWeight.w400, color: AppColors.textPrimary),
-      headlineMedium: AppFonts.serif(28, weight: FontWeight.w600, color: AppColors.textPrimary),
-      headlineSmall: AppFonts.serif(22, weight: FontWeight.w600, color: AppColors.textPrimary),
-      // UI 标题用无衬线
-      titleLarge: const TextStyle(fontSize: 18, height: 1.4, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
-      titleMedium: const TextStyle(fontSize: 15, height: 1.45, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
-      titleSmall: const TextStyle(fontSize: 13, height: 1.45, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
-      // 阅读正文衬线（日记 / 文章），行高放宽
-      bodyLarge: const TextStyle(fontSize: 16, height: 1.75, color: AppColors.textPrimary)
-          .copyWith(fontFamilyFallback: AppFonts.readingFallback),
-      bodyMedium: const TextStyle(fontSize: 14, height: 1.6, color: AppColors.textPrimary),
-      bodySmall: const TextStyle(fontSize: 13, height: 1.5, color: AppColors.textSecondary),
-      // 元数据等宽（时间戳 / 编号）
-      labelSmall: AppFonts.mono(size: 11, color: AppColors.textMuted),
-      labelLarge: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: AppColors.textPrimary),
-    );
+    final textTheme = base.textTheme
+        .apply(bodyColor: AppColors.textPrimary, displayColor: AppColors.textPrimary)
+        .copyWith(
+          headlineLarge: AppFonts.serif(40, weight: FontWeight.w400, color: AppColors.textPrimary),
+          headlineMedium: AppFonts.serif(28, weight: FontWeight.w600, color: AppColors.textPrimary),
+          headlineSmall: AppFonts.serif(22, weight: FontWeight.w600, color: AppColors.textPrimary),
+          titleLarge: const TextStyle(fontSize: 18, height: 1.4, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+          titleMedium: const TextStyle(fontSize: 15, height: 1.45, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+          titleSmall: const TextStyle(fontSize: 13, height: 1.45, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
+          bodyLarge: const TextStyle(fontSize: 16, height: 1.75, color: AppColors.textPrimary)
+              .copyWith(fontFamilyFallback: AppFonts.readingFallback),
+          bodyMedium: const TextStyle(fontSize: 14, height: 1.6, color: AppColors.textPrimary),
+          bodySmall: const TextStyle(fontSize: 13, height: 1.5, color: AppColors.textSecondary),
+          labelSmall: AppFonts.mono(size: 11, color: AppColors.textMuted),
+          labelLarge: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: AppColors.textPrimary),
+        );
 
     return base.copyWith(
       textTheme: textTheme,
@@ -186,8 +172,6 @@ class AppTheme {
         centerTitle: false,
         titleTextStyle: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
         iconTheme: IconThemeData(color: AppColors.textSecondary),
-        // Android 15 (targetSdk 36) 强制 edge-to-edge：状态栏图标必须显式给深色，
-        // 否则默认白色图标压在米白纸底上看不见（2026-11-01 手机实测）
         systemOverlayStyle: SystemUiOverlayStyle(
           statusBarColor: Colors.transparent,
           statusBarIconBrightness: Brightness.dark,
@@ -206,7 +190,6 @@ class AppTheme {
           side: const BorderSide(color: AppColors.border),
         ),
       ),
-      // 编辑部风输入框：下划线式（对齐 frontend 登录页）
       inputDecorationTheme: InputDecorationTheme(
         filled: false,
         hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 14),
@@ -217,7 +200,6 @@ class AppTheme {
         errorBorder: _underline(AppColors.error),
         focusedErrorBorder: _underline(AppColors.error, width: 1.4),
       ),
-      // 主动作按钮：墨色方角（frontend 登录 CTA）
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.ink,
@@ -230,7 +212,6 @@ class AppTheme {
           textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, letterSpacing: 2.4),
         ),
       ),
-      // 次级按钮：描边 + 暖灰字
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.textSecondary,
@@ -264,7 +245,6 @@ class AppTheme {
         foregroundColor: Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.card)),
       ),
-      // chip：软金底 + 深金字（frontend 标签 chip）
       chipTheme: base.chipTheme.copyWith(
         backgroundColor: AppColors.primarySoft,
         side: const BorderSide(color: Colors.transparent),

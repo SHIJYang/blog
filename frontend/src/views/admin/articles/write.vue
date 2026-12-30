@@ -3,71 +3,72 @@
     <!-- 顶部状态与操作栏 -->
     <header class="write-header">
       <div class="header-left">
-        <el-button link :icon="ArrowLeft" @click="goBack">返回列表</el-button>
-        <el-divider direction="vertical" />
-        <span class="editor-status-text">
-          {{ form.id ? '编辑模式' : '新创作' }}
-        </span>
+        <UiButton link :icon="ArrowLeft" @click="goBack">返回列表</UiButton>
       </div>
       <div class="header-right">
-        <el-button :loading="submitLoading" @click="handleSave(0)">保存草稿</el-button>
-        <el-button type="primary" :loading="submitLoading" @click="handleSave(1)">发布文章</el-button>
+        <UiButton :loading="submitLoading" @click="handleSave(0)">保存草稿</UiButton>
+        <UiverseCtaButton :loading="submitLoading" @click="handleSave(1)">发布文章</UiverseCtaButton>
       </div>
     </header>
 
     <!-- 沉浸式编辑主体区 -->
     <div class="write-body">
-      <el-form ref="formRef" :model="form" :rules="rules" label-position="top" class="write-form">
-        <el-row :gutter="24" style="height: 100%;">
+      <UiForm ref="formRef" :model="form" :rules="rules" label-position="top" class="write-form">
+        <UiRow :gutter="24">
           <!-- 左侧：文章核心内容 -->
-          <el-col :span="17" :xs="24" :sm="17" class="editor-main-col">
+          <UiCol :span="17" :xs="24" :sm="17" class="editor-main-col">
             <!-- 沉浸式无边框标题输入 -->
-            <el-form-item prop="title" class="title-form-item">
-              <input v-model="form.title" placeholder="请输入文章标题..." class="immersive-title-input" maxlength="100" />
-            </el-form-item>
+            <UiFormItem prop="title" class="title-form-item">
+              <UiInput
+                v-model="form.title"
+                class="immersive-title-input"
+                placeholder="标题"
+                :maxlength="100"
+              />
+            </UiFormItem>
 
             <!-- AiEditor 富文本编辑器 -->
             <div class="editor-wrapper">
-              <AiEditor ref="aiEditorRef" v-model="form.content" placeholder="开始你的创作..." />
+              <AiEditor ref="aiEditorRef" v-model="form.content" placeholder="正文" />
             </div>
-          </el-col>
+          </UiCol>
 
           <!-- 右侧：文章属性设置面板 -->
-          <el-col :span="7" :xs="24" :sm="7" class="editor-sidebar-col">
+          <UiCol :span="7" :xs="24" :sm="7" class="editor-sidebar-col">
             <div class="sidebar-inner-card">
               <h3 class="panel-title">文章配置</h3>
 
-              <el-form-item label="文章摘要" prop="summary">
-                <el-input v-model="form.summary" type="textarea" :rows="4" placeholder="不填写将自动从正文截取..." maxlength="200"
+              <UiFormItem label="文章摘要" prop="summary">
+                <UiInput v-model="form.summary" type="textarea" :rows="4" placeholder="可选，默认截取正文" maxlength="200"
                   show-word-limit />
-              </el-form-item>
+              </UiFormItem>
 
-              <el-form-item label="封面图片 URL" prop="coverImage">
-                <el-input v-model="form.coverImage" placeholder="请输入图片 URL 地址..." clearable />
-              </el-form-item>
+              <UiFormItem label="封面图片 URL" prop="coverImage">
+                <UiInput v-model="form.coverImage" placeholder="封面图片 URL" clearable />
+              </UiFormItem>
 
-              <el-form-item label="所属分类" prop="categoryIds">
-                <el-select v-model="form.categoryIds" multiple placeholder="请选择分类(多选)" style="width: 100%;">
-                  <el-option v-for="item in categoryOptions" :key="item.id" :label="item.name" :value="item.id" />
-                </el-select>
-              </el-form-item>
+              <UiFormItem label="所属分类" prop="categoryIds">
+                <UiSelect v-model="form.categoryIds" multiple placeholder="分类" style="width: 100%;">
+                  <UiOption v-for="item in categoryOptions" :key="item.id" :label="item.name" :value="item.id" />
+                </UiSelect>
+              </UiFormItem>
 
-              <el-form-item label="文章标签" prop="tagIds">
-                <el-select v-model="form.tagIds" multiple placeholder="请选择标签(多选)" style="width: 100%;">
-                  <el-option v-for="item in tagOptions" :key="item.id" :label="item.name" :value="item.id" />
-                </el-select>
-              </el-form-item>
+              <UiFormItem label="文章标签" prop="tagIds">
+                <UiSelect v-model="form.tagIds" multiple placeholder="标签" style="width: 100%;">
+                  <UiOption v-for="item in tagOptions" :key="item.id" :label="item.name" :value="item.id" />
+                </UiSelect>
+              </UiFormItem>
 
-              <el-form-item label="是否允许评论" prop="allowComment">
-                <el-radio-group v-model="form.allowComment">
-                  <el-radio :value="1">允许评论</el-radio>
-                  <el-radio :value="0">禁止评论</el-radio>
-                </el-radio-group>
-              </el-form-item>
+              <UiFormItem label="是否允许评论" prop="allowComment">
+                <UiRadioGroup v-model="form.allowComment">
+                  <UiRadio :value="1">允许评论</UiRadio>
+                  <UiRadio :value="0">禁止评论</UiRadio>
+                </UiRadioGroup>
+              </UiFormItem>
             </div>
-          </el-col>
-        </el-row>
-      </el-form>
+          </UiCol>
+        </UiRow>
+      </UiForm>
     </div>
   </div>
 </template>
@@ -75,9 +76,9 @@
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import 'element-plus/dist/index.css'
-import { ArrowLeft } from '@element-plus/icons-vue'
+import { UiMessage, UiMessageBox } from '@/components/ui/feedback'
+import { ArrowLeft } from '@/components/ui/icons'
+import UiverseCtaButton from '@/components/uiverse/UiverseCtaButton.vue'
 
 import AiEditor from '@/components/AiEditor.vue'
 import { useArticleStore } from '@/stores/article'
@@ -129,7 +130,7 @@ const initArticleData = async () => {
       form.tagIds = (detail.tags || []).map(t => t.id)
     }
   } catch (error) {
-    ElMessage.error('文章数据加载失败')
+    UiMessage.error('文章数据加载失败')
   } finally {
     pageLoading.value = false
   }
@@ -137,14 +138,14 @@ const initArticleData = async () => {
 
 const handleSave = (status) => {
   if (!form.title.trim()) {
-    ElMessage.warning('请输入文章标题')
+    UiMessage.warning('请输入文章标题')
     return
   }
 
   // 优先从 AiEditor 实例取最新 HTML
   const editorHtml = aiEditorRef.value?.getHtml() || ''
   if (editorHtml.trim() === '' || editorHtml.trim() === '<p></p>') {
-    ElMessage.warning('文章内容不能为空')
+    UiMessage.warning('文章内容不能为空')
     return
   }
   form.content = editorHtml
@@ -170,10 +171,10 @@ const handleSave = (status) => {
     try {
       if (form.id) {
         await articleStore.editArticle(payload)
-        ElMessage.success(status === 1 ? '文章更新并发布成功' : '草稿保存成功')
+        UiMessage.success(status === 1 ? '文章更新并发布成功' : '草稿保存成功')
       } else {
         await articleStore.addArticle(payload)
-        ElMessage.success(status === 1 ? '文章发表成功' : '草稿保存成功')
+        UiMessage.success(status === 1 ? '文章发表成功' : '草稿保存成功')
       }
 
       router.push({ name: 'AdminArticles' })
@@ -187,7 +188,7 @@ const handleSave = (status) => {
 
 const goBack = () => {
   if (form.title.trim() || form.content.trim()) {
-    ElMessageBox.confirm('未保存的数据将会丢失，确定要返回吗？', '提示', {
+    UiMessageBox.confirm('未保存的数据将会丢失，确定要返回吗？', '提示', {
       confirmButtonText: '确定',
       cancelButtonText: '取消',
       type: 'warning'
@@ -246,6 +247,10 @@ onMounted(async () => {
   height: 100%;
 }
 
+.write-form :deep(.ui-row) {
+  height: 100%;
+}
+
 .editor-main-col {
   height: 100%;
   display: flex;
@@ -260,22 +265,29 @@ onMounted(async () => {
 
   .immersive-title-input {
     width: 100%;
-    border: none;
-    outline: none;
-    font-size: 1.8rem;
-    font-weight: 800;
-    color: var(--text-primary);
-    background: transparent;
     padding: 8px 0;
+    border: none;
     border-bottom: 2px solid transparent;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
     transition: border-color 0.3s;
 
-    &::placeholder {
-      color: var(--border);
+    &.is-focus {
+      border-color: var(--border-subtle);
+      box-shadow: none;
     }
 
-    &:focus {
-      border-color: var(--border-subtle);
+    :deep(.ui-input__inner) {
+      height: auto;
+      font-size: 1.8rem;
+      font-weight: 800;
+      line-height: 1.35;
+      color: var(--text-primary);
+
+      &::placeholder {
+        color: var(--border);
+      }
     }
   }
 }
@@ -295,6 +307,66 @@ onMounted(async () => {
   overflow-y: auto;
 }
 
+.write-header .header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-width: 960px) {
+  .write-page-container {
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
+  }
+
+  .write-header {
+    height: auto;
+    min-height: 56px;
+    padding: 10px 14px;
+    flex-wrap: wrap;
+    gap: 8px;
+    position: sticky;
+    top: 0;
+  }
+
+  .write-body {
+    overflow: visible;
+    padding: 14px 12px 24px;
+  }
+
+  .write-form,
+  .write-form :deep(.ui-row) {
+    height: auto;
+  }
+
+  .editor-main-col,
+  .editor-sidebar-col {
+    height: auto;
+    overflow: visible;
+    padding-right: 0;
+  }
+
+  .editor-wrapper {
+    min-height: 380px;
+  }
+
+  .sidebar-inner-card {
+    padding: 14px;
+  }
+}
+
+@media (max-width: 520px) {
+  .write-header .header-right {
+    width: 100%;
+  }
+
+  .write-header .header-right .ui-btn {
+    flex: 1;
+    padding: 0 10px;
+  }
+}
+
 .sidebar-inner-card {
   background-color: #ffffff;
   border-radius: 12px;
@@ -306,9 +378,15 @@ onMounted(async () => {
     font-weight: 700;
     color: var(--text-primary);
     margin-top: 0;
-    margin-bottom: 20px;
-    padding-bottom: 10px;
+    margin-bottom: 16px;
+    padding-bottom: 8px;
     border-bottom: 1px solid var(--bg);
+  }
+}
+
+@media (max-width: 960px) {
+  .sidebar-inner-card {
+    padding: 14px;
   }
 }
 </style>

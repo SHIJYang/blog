@@ -8,7 +8,6 @@ import Icons from 'unplugin-icons/vite'
 import IconsResolver from 'unplugin-icons/resolver'
 import AutoImport from 'unplugin-auto-import/vite'
 import Components from 'unplugin-vue-components/vite'
-import { ElementPlusResolver } from 'unplugin-vue-components/resolvers'
 import { compression } from 'vite-plugin-compression2'
 
 const pathSrc = path.resolve(__dirname, 'src')
@@ -29,7 +28,6 @@ export default defineConfig(({ command, mode }) => {
       AutoImport({
         imports: ['vue'],
         resolvers: [
-          ElementPlusResolver({ importStyle: false }),
           IconsResolver({
             prefix: 'Icon',
           }),
@@ -41,8 +39,6 @@ export default defineConfig(({ command, mode }) => {
           IconsResolver({
             enabledCollections: ['ep'],
           }),
-          // 样式由管理台 / 拾光页整包引入，这里不再逐组件注入，避免重复 CSS
-          ElementPlusResolver({ importStyle: false }),
         ],
         dts: path.resolve(pathSrc, 'components.d.ts'),
       }),
@@ -102,18 +98,12 @@ export default defineConfig(({ command, mode }) => {
       chunkSizeWarningLimit: 2000,
       rollupOptions: {
         output: {
-          // 显式分组：vue 运行时 / element-plus / aieditor 各自独立 chunk。
-          // 注意 vue 组必须排在前面，避免 @vue/* 被 element-plus 的依赖递归卷进同一个包。
+          // 显式分组：vue 运行时 / aieditor 各自独立 chunk。
           codeSplitting: {
             groups: [
               {
                 name: 'vue-vendor',
                 test: /node_modules[\\/](vue|vue-router|pinia|@vue)[\\/]/
-              },
-              {
-                name: 'element-plus',
-                // 只收 JS 模块；dist/index.css 若被分进该组，入口会多出一条无意义的 JS 预加载
-                test: /node_modules[\\/](element-plus|@element-plus|@popperjs|async-validator)[\\/].*\.m?js$/
               },
               {
                 name: 'aieditor',

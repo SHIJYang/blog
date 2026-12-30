@@ -5,164 +5,166 @@
       <div class="section-header">
         <h3>记忆总览</h3>
         <div class="header-actions">
-          <el-upload :show-file-list="false" :auto-upload="false" :before-upload="beforeUpload"
+          <UiUpload :show-file-list="false" :auto-upload="false" :before-upload="beforeUpload"
             accept="image/*">
-            <el-button type="primary" :icon="Upload" :loading="uploading">上传照片创建记忆</el-button>
-          </el-upload>
+            <UiverseCtaButton :loading="uploading">上传照片创建记忆</UiverseCtaButton>
+          </UiUpload>
         </div>
       </div>
       <div v-if="stat" class="stat-grid">
         <div class="stat-item">
           <div class="stat-value">{{ stat.continueDays ?? 0 }}</div>
-          <div class="stat-label">连续记录天数</div>
+          <div class="stat-label">连续记录</div>
         </div>
         <div class="stat-item">
           <div class="stat-value">{{ stat.totalMemory ?? 0 }}</div>
-          <div class="stat-label">累计记忆（已成念）</div>
+          <div class="stat-label">累计记忆</div>
         </div>
         <div class="stat-item">
           <div class="stat-value">{{ stat.chattingCount ?? 0 }}</div>
-          <div class="stat-label">进行中记忆</div>
+          <div class="stat-label">进行中</div>
         </div>
         <div class="stat-item">
           <div class="stat-value stat-date">{{ formatDateTime(stat.lastRecordTime) }}</div>
-          <div class="stat-label">最后记录时间</div>
+          <div class="stat-label">最后记录</div>
         </div>
       </div>
-      <el-empty v-else description="暂无统计数据" :image-size="60" />
+      <UiEmpty v-else description="暂无统计数据" :image-size="60" />
 
       <!-- 情绪锚点分布 -->
       <div v-if="emotionStats.length" class="emotion-block">
         <div class="emotion-header">
-          <span class="emotion-title">情绪锚点分布</span>
-          <el-button size="small" :loading="mergingEmotion" link type="primary" @click="handleMergeEmotions">归并情绪标签</el-button>
+          <span class="emotion-title">情绪分布</span>
+          <UiButton size="small" :loading="mergingEmotion" link type="primary" @click="handleMergeEmotions">归并情绪标签</UiButton>
         </div>
         <div class="emotion-tags">
-          <el-tag v-for="item in emotionStats" :key="item.emotion" size="large" round class="emotion-tag">
+          <UiTag v-for="item in emotionStats" :key="item.emotion" size="large" round class="emotion-tag">
             {{ item.emotion }}
             <span class="emotion-count">×{{ item.count }}</span>
-          </el-tag>
+          </UiTag>
         </div>
       </div>
-      <el-empty v-else description="还没有情绪标签，先上传照片和拾光聊聊天吧" :image-size="60" />
+      <UiEmpty v-else description="暂无情绪标签" :image-size="60" />
     </div>
 
     <!-- 列表筛选 -->
     <div class="section-card">
       <div class="filter-bar">
-        <el-select v-if="isAdmin" v-model="queryParams.userId" placeholder="用户筛选" clearable filterable style="width: 180px"
+        <UiSelect v-if="isAdmin" v-model="queryParams.userId" placeholder="全部用户" clearable filterable style="width: 160px"
           @change="handleSearch">
-          <el-option v-for="u in userOptions" :key="u.id" :label="(u.nickname || u.username) + ' (#' + u.id + ')'" :value="u.id" />
-        </el-select>
-        <el-input v-model="queryParams.keyword" placeholder="搜索标题 / 对话 / 日记" clearable style="width: 220px"
-          @clear="handleSearch" @keyup.enter="handleSearch" />
-        <el-select v-model="queryParams.status" placeholder="状态筛选" clearable style="width: 150px"
-          @change="handleSearch">
-          <el-option label="未开始" :value="1" />
-          <el-option label="对话中" :value="2" />
-          <el-option label="已成念" :value="3" />
-          <el-option label="已废弃" :value="4" />
-        </el-select>
-        <el-button type="primary" :icon="Search" @click="handleSearch">搜索</el-button>
-        <div class="pin-bar">
-          <el-tag v-if="!pinStatus.hasPin" type="info" size="small">未设置封存 PIN</el-tag>
-          <template v-else>
-            <el-tag :type="pinStatus.unlocked ? 'success' : 'warning'" size="small">
-              {{ pinStatus.unlocked ? '封存已解锁' : '封存已锁定' }}
-            </el-tag>
-            <el-button v-if="!pinStatus.unlocked" size="small" link type="primary" @click="openPinVerify">输入 PIN</el-button>
+          <UiOption v-for="u in userOptions" :key="u.id" :label="(u.nickname || u.username) + ' (#' + u.id + ')'" :value="u.id" />
+        </UiSelect>
+        <UiInput v-model="queryParams.keyword" placeholder="搜索标题 / 对话 / 日记" clearable style="width: 230px"
+          @clear="handleSearch" @keyup.enter="handleSearch">
+          <template #append>
+            <UiButton :icon="Search" aria-label="搜索记忆" @click="handleSearch" />
           </template>
-          <el-button size="small" link @click="openPinSet">{{ pinStatus.hasPin ? '重置 PIN' : '设置 PIN' }}</el-button>
+        </UiInput>
+        <UiSelect v-model="queryParams.status" placeholder="全部状态" clearable style="width: 130px"
+          @change="handleSearch">
+          <UiOption label="未开始" :value="1" />
+          <UiOption label="对话中" :value="2" />
+          <UiOption label="已成念" :value="3" />
+          <UiOption label="已废弃" :value="4" />
+        </UiSelect>
+        <div class="pin-bar">
+          <span v-if="!pinStatus.hasPin" class="pin-state">未设置 PIN</span>
+          <template v-else>
+            <span class="pin-state" :class="{ 'is-unlocked': pinStatus.unlocked }">
+              {{ pinStatus.unlocked ? '封存已解锁' : '封存已锁定' }}
+            </span>
+            <UiButton v-if="!pinStatus.unlocked" size="small" link type="primary" @click="openPinVerify">输入 PIN</UiButton>
+          </template>
+          <UiButton size="small" link @click="openPinSet">{{ pinStatus.hasPin ? '重置 PIN' : '设置 PIN' }}</UiButton>
         </div>
       </div>
     </div>
 
     <!-- 数据表格 -->
     <div class="section-card">
-      <el-table :data="tableData" v-loading="loading" border style="width: 100%">
-        <el-table-column prop="id" label="ID" width="70" align="center" />
-        <el-table-column v-if="isAdmin" width="120" align="center">
+      <UiTable :data="tableData" v-loading="loading" border style="width: 100%">
+        <UiTableColumn prop="id" label="ID" width="70" align="center" />
+        <UiTableColumn v-if="isAdmin" width="120" align="center">
           <template #header><span>用户</span></template>
           <template #default="scope">
             <span>{{ scope.row.username || ('#' + scope.row.userId) }}</span>
           </template>
-        </el-table-column>
-        <el-table-column label="封面" width="90" align="center">
+        </UiTableColumn>
+        <UiTableColumn label="封面" width="90" align="center">
           <template #default="scope">
-            <el-image v-if="scope.row.coverThumb || scope.row.coverPhoto" :src="photoUrl(scope.row.coverThumb || scope.row.coverPhoto)" style="width: 60px; height: 60px; border-radius: 6px;"
+            <UiImage v-if="scope.row.coverThumb || scope.row.coverPhoto" :src="photoUrl(scope.row.coverThumb || scope.row.coverPhoto)" style="width: 60px; height: 60px; border-radius: 6px;"
               fit="cover" />
             <span v-else class="text-secondary">无</span>
           </template>
-        </el-table-column>
-        <el-table-column label="标题" min-width="160" show-overflow-tooltip>
+        </UiTableColumn>
+        <UiTableColumn label="标题" min-width="160" show-overflow-tooltip>
           <template #default="scope">
-            <el-tag v-if="scope.row.kind === 2" size="small" type="info" style="margin-right:4px;">碎念</el-tag>
             {{ scope.row.autoTitle || '(未命名)' }}
           </template>
-        </el-table-column>
-        <el-table-column label="日记摘要" min-width="220" show-overflow-tooltip>
+        </UiTableColumn>
+        <UiTableColumn label="日记摘要" min-width="220" show-overflow-tooltip>
           <template #default="scope">{{ scope.row.diaryPreview || '-' }}</template>
-        </el-table-column>
-        <el-table-column label="消息数" width="80" align="center">
+        </UiTableColumn>
+        <UiTableColumn label="消息数" width="80" align="center">
           <template #default="scope">{{ scope.row.messageCount ?? 0 }}</template>
-        </el-table-column>
-        <el-table-column label="情绪" width="140" align="center">
+        </UiTableColumn>
+        <UiTableColumn label="情绪" width="140" align="center">
           <template #default="scope">
             <template v-if="scope.row.emotions">
-              <el-tag v-for="e in scope.row.emotions.split(',').slice(0,3)" :key="e" size="small" type="warning" style="margin:1px;">
+              <UiTag v-for="e in scope.row.emotions.split(',').slice(0,3)" :key="e" size="small" type="warning" style="margin:1px;">
                 {{ e }}
-              </el-tag>
+              </UiTag>
             </template>
             <span v-else class="text-secondary">-</span>
           </template>
-        </el-table-column>
-        <el-table-column label="隐私" width="90" align="center">
+        </UiTableColumn>
+        <UiTableColumn label="隐私" width="90" align="center">
           <template #default="scope">
-            <el-tag :type="getPrivacyType(scope.row.privacy)">{{ getPrivacyLabel(scope.row.privacy) }}</el-tag>
+            <UiTag :type="getPrivacyType(scope.row.privacy)">{{ getPrivacyLabel(scope.row.privacy) }}</UiTag>
           </template>
-        </el-table-column>
-        <el-table-column label="状态" width="100" align="center">
+        </UiTableColumn>
+        <UiTableColumn label="状态" width="100" align="center">
           <template #default="scope">
-            <el-tag :type="getStatusType(scope.row.status)">{{ getStatusLabel(scope.row.status) }}</el-tag>
+            <UiTag :type="getStatusType(scope.row.status)">{{ getStatusLabel(scope.row.status) }}</UiTag>
           </template>
-        </el-table-column>
-        <el-table-column prop="createTime" label="创建时间" width="160" align="center" :formatter="timeCell" />
+        </UiTableColumn>
+        <UiTableColumn prop="createTime" label="创建时间" width="160" align="center" :formatter="timeCell" />
         <!-- 发布状态 -->
-        <el-table-column label="文章" width="110" align="center">
+        <UiTableColumn label="文章" width="110" align="center">
           <template #default="scope">
-            <el-link v-if="scope.row.publishedArticleId" type="success" underline="never"
+            <UiLink v-if="scope.row.publishedArticleId" type="success" underline="never"
               @click="openArticle(scope.row.publishedArticleId)">
               已发布
-            </el-link>
+            </UiLink>
             <span v-else class="text-secondary">未发布</span>
           </template>
-        </el-table-column>
+        </UiTableColumn>
 
-        <el-table-column label="操作" width="360" align="center" fixed="right">
+        <UiTableColumn label="操作" width="360" align="center" fixed="right">
           <template #default="scope">
-            <el-button size="small" link type="primary" @click="openDetail(scope.row)">详情</el-button>
+            <UiButton size="small" link type="primary" @click="openDetail(scope.row)">详情</UiButton>
             <template v-if="!isAdmin || scope.row.mine">
-              <el-button size="small" link @click="openEditDialog(scope.row)">编辑</el-button>
-              <el-button v-if="scope.row.status === 3 && !scope.row.publishedArticleId" size="small" link type="success"
-                @click="handlePublish(scope.row)">转文章</el-button>
-              <el-button size="small" link @click="openCondense(scope.row)">浓缩</el-button>
-              <el-button size="small" link type="warning" @click="openChat(scope.row)">对话</el-button>
-              <el-button size="small" link type="info" @click="openPrivacy(scope.row)">隐私</el-button>
-              <el-button v-if="scope.row.status !== 4" size="small" link type="danger" @click="handleAbandon(scope.row)">废弃</el-button>
+              <UiButton size="small" link @click="openEditDialog(scope.row)">编辑</UiButton>
+              <UiButton v-if="scope.row.status === 3 && !scope.row.publishedArticleId" size="small" link type="success"
+                @click="handlePublish(scope.row)">转文章</UiButton>
+              <UiButton size="small" link @click="openCondense(scope.row)">浓缩</UiButton>
+              <UiButton size="small" link type="warning" @click="openChat(scope.row)">对话</UiButton>
+              <UiButton size="small" link type="info" @click="openPrivacy(scope.row)">隐私</UiButton>
+              <UiButton v-if="scope.row.status !== 4" size="small" link type="danger" @click="handleAbandon(scope.row)">废弃</UiButton>
             </template>
           </template>
-        </el-table-column>
-      </el-table>
+        </UiTableColumn>
+      </UiTable>
 
       <div class="pagination-container">
-        <el-pagination v-model:current-page="queryParams.current" v-model:page-size="queryParams.size"
+        <UiPagination v-model:current-page="queryParams.current" v-model:page-size="queryParams.size"
           :page-sizes="[10, 20, 50]" layout="total, sizes, prev, pager, next, jumper" :total="total"
           @size-change="handleSizeChange" @current-change="handleCurrentChange" />
       </div>
     </div>
 
     <!-- 详情弹窗 -->
-    <el-dialog v-model="detailVisible" title="记忆详情" width="680px">
+    <UiDialog v-model="detailVisible" title="记忆详情" width="680px">
       <div v-loading="detailLoading" class="detail-body">
         <template v-if="currentDetail">
           <div class="detail-note">
@@ -173,7 +175,7 @@
             <p v-if="currentDetail.note?.emotions"><b>情绪：</b>{{ currentDetail.note.emotions }}</p>
             <p><b>创建时间：</b>{{ formatDateTime(currentDetail.note?.createTime) }}</p>
             <p><b>封面：</b>
-              <el-image v-if="currentDetail.note?.coverPhoto" :src="photoUrl(currentDetail.note.coverPhoto)" style="width:120px; border-radius:6px;"
+              <UiImage v-if="currentDetail.note?.coverPhoto" :src="photoUrl(currentDetail.note.coverPhoto)" style="width:120px; border-radius:6px;"
                 fit="cover" />
               <span v-else>-</span>
             </p>
@@ -187,7 +189,7 @@
           <div v-if="currentDetail.messages?.length" class="detail-section">
             <h4>对话记录（{{ currentDetail.messages.length }}）</h4>
             <div v-for="m in currentDetail.messages" :key="m.id" class="msg-item" :class="'type-' + (m.msgType || 1)">
-              <span v-if="m.imgUrl" class="msg-img"><el-image :src="photoUrl(m.imgUrl)" style="max-width:180px; border-radius:6px;" fit="cover" /></span>
+              <span v-if="m.imgUrl" class="msg-img"><UiImage :src="photoUrl(m.imgUrl)" style="max-width:180px; border-radius:6px;" fit="cover" /></span>
               <span v-if="m.content" class="msg-text">{{ m.content }}</span>
               <span class="msg-time">{{ formatDateTime(m.createTime) }}</span>
             </div>
@@ -202,133 +204,168 @@
           <div v-if="!currentDetail.note && !currentDetail.messages?.length" class="text-secondary">（无更多数据）</div>
         </template>
       </div>
-    </el-dialog>
+    </UiDialog>
 
     <!-- 浓缩弹窗 -->
-    <el-dialog v-model="condenseVisible" title="凝聚记忆 / 自定义标题" width="480px">
-      <p class="tip">凝聚后将 AI 对话生成为日记，可自定义标题（留空由 AI 命名）。</p>
-      <el-form label-width="100px" style="margin-top: 12px;">
-        <el-form-item label="记忆标题">
-          <el-input v-model="condenseForm.customTitle" placeholder="输入自定义标题（可选）" clearable />
-        </el-form-item>
-      </el-form>
+    <UiDialog v-model="condenseVisible" title="凝聚记忆" width="480px">
+      <UiForm label-width="80px">
+        <UiFormItem label="标题">
+          <UiInput v-model="condenseForm.customTitle" placeholder="可选，留空由 AI 命名" clearable />
+        </UiFormItem>
+      </UiForm>
       <template #footer>
         <span class="dialog-footer">
-          <el-button @click="condenseVisible = false">取消</el-button>
-          <el-button type="primary" :loading="condenseLoading" @click="handleCondense">凝聚</el-button>
+          <UiButton @click="condenseVisible = false">取消</UiButton>
+          <UiverseCtaButton :loading="condenseLoading" @click="handleCondense">凝聚</UiverseCtaButton>
         </span>
       </template>
-    </el-dialog>
+    </UiDialog>
 
     <!-- 隐私设置弹窗 -->
-    <el-dialog v-model="privacyVisible" title="设置记忆隐私" width="480px">
-      <el-form label-width="100px">
-        <el-form-item label="隐私等级">
-          <el-radio-group v-model="privacyForm.privacy">
-            <el-radio :value="0">公开</el-radio>
-            <el-radio :value="1">私密</el-radio>
-            <el-radio :value="2">封存</el-radio>
-          </el-radio-group>
-        </el-form-item>
-        <el-form-item label="说明">
-          <div class="privacy-tip">
-            <p><b>公开</b>：<span class="danger-text">立即投影为博客公开文章</span>，所有人可见；改回私密/封存会立即下架。</p>
-            <p><b>私密</b>：仅本人可见，AI 正常温柔关联（默认）。</p>
-            <p><b>封存</b>：<span class="danger-text">本人也需 PIN 解锁</span>才能查看，AI 永不召回，不参与统计。</p>
-          </div>
-        </el-form-item>
-      </el-form>
+    <UiDialog v-model="privacyVisible" title="设置记忆隐私" width="480px">
+      <UiForm label-width="80px">
+        <UiFormItem label="隐私等级">
+          <UiRadioGroup v-model="privacyForm.privacy" class="privacy-group">
+            <UiRadio :value="0">公开 · 同步为博客文章</UiRadio>
+            <UiRadio :value="1">私密 · 仅本人可见</UiRadio>
+            <UiRadio :value="2">封存 · 需 PIN 解锁</UiRadio>
+          </UiRadioGroup>
+        </UiFormItem>
+      </UiForm>
       <template #footer>
         <span class="dialog-footer">
-          <el-button @click="privacyVisible = false">取消</el-button>
-          <el-button type="primary" :loading="privacyLoading" @click="handleSetPrivacy">保存</el-button>
+          <UiButton @click="privacyVisible = false">取消</UiButton>
+          <UiverseCtaButton :loading="privacyLoading" @click="handleSetPrivacy">保存</UiverseCtaButton>
         </span>
       </template>
-    </el-dialog>
+    </UiDialog>
 
     <!-- 编辑记忆弹窗 -->
-    <el-dialog v-model="editVisible" title="编辑记忆" width="560px">
-      <el-form label-width="80px">
-        <el-form-item label="标题">
-          <el-input v-model="editForm.autoTitle" placeholder="记忆标题" maxlength="100" />
-        </el-form-item>
-        <el-form-item label="情绪标签">
-          <el-select v-model="editForm.emotions" multiple filterable allow-create default-first-option
-            placeholder="选择或输入情绪标签" style="width: 100%">
-            <el-option v-for="e in emotionOptions" :key="e" :label="e" :value="e" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="正文">
-          <el-input v-model="editForm.finalDiary" type="textarea" :rows="6" placeholder="这段记忆的正文（日记）" />
-        </el-form-item>
-      </el-form>
+    <UiDialog v-model="editVisible" title="编辑记忆" width="560px">
+      <UiForm label-width="80px">
+        <UiFormItem label="标题">
+          <UiInput v-model="editForm.autoTitle" placeholder="标题" maxlength="100" />
+        </UiFormItem>
+        <UiFormItem label="情绪标签">
+          <UiSelect v-model="editForm.emotions" multiple filterable allow-create default-first-option
+            placeholder="情绪标签" style="width: 100%">
+            <UiOption v-for="e in emotionOptions" :key="e" :label="e" :value="e" />
+          </UiSelect>
+        </UiFormItem>
+        <UiFormItem label="正文">
+          <UiInput v-model="editForm.finalDiary" type="textarea" :rows="6" placeholder="正文" />
+        </UiFormItem>
+      </UiForm>
       <template #footer>
         <span class="dialog-footer">
-          <el-button @click="editVisible = false">取消</el-button>
-          <el-button type="primary" :loading="editSaving" @click="handleEditSave">保存</el-button>
+          <UiButton @click="editVisible = false">取消</UiButton>
+          <UiverseCtaButton :loading="editSaving" @click="handleEditSave">保存</UiverseCtaButton>
         </span>
       </template>
-    </el-dialog>
+    </UiDialog>
 
     <!-- 对话弹窗 -->
-    <el-dialog v-model="chatVisible" title="与记忆对话" width="560px">
+    <UiDialog v-model="chatVisible" title="与记忆对话" width="560px">
       <div class="chat-box" v-loading="chatLoading">
+        <div class="chat-persona-row">
+          <span class="chat-persona-label">AI 性格</span>
+          <UiSelect
+            :model-value="activePersona"
+            size="small"
+            style="width: 210px"
+            :loading="personaSaving"
+            placeholder="选择人设"
+            @change="handlePersonaChange"
+          >
+            <UiOption
+              v-for="persona in personaOptions"
+              :key="persona.code"
+              :label="persona.name"
+              :value="persona.code"
+            />
+          </UiSelect>
+        </div>
         <div v-if="chatHistory.length" class="chat-history">
-          <div v-for="(item, i) in chatHistory" :key="i" class="chat-msg" :class="item.role">
+          <div
+            v-for="(item, i) in chatHistory"
+            :key="i"
+            class="chat-msg"
+            :class="[item.role, { 'is-streaming': item.streaming }]"
+          >
             <div class="chat-role">{{ item.role === 'me' ? '我' : 'AI' }}</div>
-            <div class="chat-content">{{ item.content }}</div>
+            <div v-if="item.role === 'ai' && item.streaming" class="chat-content chat-content--streaming">
+              <UiverseBouncingDots v-if="!item.content" />
+              <DawnStreamingAnswer v-else :content="item.content" :streaming="true" />
+            </div>
+            <div v-else class="chat-content">{{ item.content }}</div>
+            <ul v-if="item.toolsUsed?.length" class="chat-tool-list">
+              <DawnToolCall
+                v-for="tool in item.toolsUsed"
+                :key="tool"
+                :name="tool"
+                :detail="tool"
+                status="done"
+              />
+            </ul>
+            <div v-if="item.relatedMemories?.length" class="chat-recalls">
+              <DawnMemoryChips :items="item.relatedMemories" />
+            </div>
           </div>
         </div>
-        <el-empty v-else description="开始和念念对话吧" :image-size="60" />
+        <UiEmpty v-else description="暂无消息" :image-size="60" />
 
         <div class="chat-input-bar">
-          <el-input v-model="chatForm.content" placeholder="输入消息，Enter 发送" @keyup.enter="handleChatSend" />
-          <el-button type="primary" :loading="chatSending" @click="handleChatSend">发送</el-button>
+          <DawnPromptComposer
+            v-model="chatForm.content"
+            :busy="chatSending"
+            placeholder="输入消息"
+            @send="handleChatSend"
+            @stop="stopChatSend"
+          />
         </div>
       </div>
-    </el-dialog>
+    </UiDialog>
     <!-- 设置封存 PIN -->
-    <el-dialog v-model="pinSetVisible" title="设置封存 PIN" width="400px">
-      <p class="tip">4~6 位数字。封存记忆的列表、详情、对话都需要先输入 PIN 解锁。</p>
-      <el-form label-width="90px" style="margin-top:12px;">
-        <el-form-item label="新 PIN">
-          <el-input v-model="pinForm.pin" type="password" maxlength="6" show-password placeholder="4~6 位数字" />
-        </el-form-item>
-        <el-form-item label="确认 PIN">
-          <el-input v-model="pinForm.confirm" type="password" maxlength="6" show-password placeholder="再输入一次" />
-        </el-form-item>
-      </el-form>
+    <UiDialog v-model="pinSetVisible" title="设置封存 PIN" width="400px">
+      <UiForm label-width="80px">
+        <UiFormItem label="新 PIN">
+          <UiInput v-model="pinForm.pin" type="password" maxlength="6" show-password placeholder="4~6 位数字" />
+        </UiFormItem>
+        <UiFormItem label="确认 PIN">
+          <UiInput v-model="pinForm.confirm" type="password" maxlength="6" show-password placeholder="再次输入" />
+        </UiFormItem>
+      </UiForm>
       <template #footer>
         <span class="dialog-footer">
-          <el-button @click="pinSetVisible = false">取消</el-button>
-          <el-button type="primary" :loading="pinSaving" @click="handlePinSet">保存</el-button>
+          <UiButton @click="pinSetVisible = false">取消</UiButton>
+          <UiverseCtaButton :loading="pinSaving" @click="handlePinSet">保存</UiverseCtaButton>
         </span>
       </template>
-    </el-dialog>
+    </UiDialog>
 
     <!-- 解锁封存 -->
-    <el-dialog v-model="pinVerifyVisible" title="解锁封存记忆" width="380px">
-      <p class="tip">解锁令牌 5 分钟无操作失效，连续错误 5 次锁定 30 分钟。</p>
-      <el-form label-width="70px" style="margin-top:12px;">
-        <el-form-item label="PIN">
-          <el-input v-model="verifyForm.pin" type="password" maxlength="6" show-password placeholder="输入 PIN" @keyup.enter="handlePinVerify" />
-        </el-form-item>
-      </el-form>
+    <UiDialog v-model="pinVerifyVisible" title="解锁封存记忆" width="380px">
+      <UiForm label-width="60px">
+        <UiFormItem label="PIN">
+          <UiInput v-model="verifyForm.pin" type="password" maxlength="6" show-password placeholder="PIN" @keyup.enter="handlePinVerify" />
+        </UiFormItem>
+      </UiForm>
       <template #footer>
         <span class="dialog-footer">
-          <el-button @click="pinVerifyVisible = false">取消</el-button>
-          <el-button type="primary" :loading="pinVerifying" @click="handlePinVerify">解锁</el-button>
+          <UiButton @click="pinVerifyVisible = false">取消</UiButton>
+          <UiverseCtaButton :loading="pinVerifying" @click="handlePinVerify">解锁</UiverseCtaButton>
         </span>
       </template>
-    </el-dialog>
+    </UiDialog>
   </div>
 </template>
 
 <script setup>
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { Search, Upload } from '@element-plus/icons-vue'
+import { UiMessage, UiMessageBox } from '@/components/ui/feedback'
+import { Search } from '@/components/ui/icons'
+import UiverseCtaButton from '@/components/uiverse/UiverseCtaButton.vue'
 import {
   getMemoryStat,
   getMemoryList,
@@ -339,7 +376,7 @@ import {
   publishMemory,
   abandonMemory,
   condenseMemory,
-  chatSendMemory,
+  chatSendMemoryStream,
   setMemoryPrivacy,
   getMemoryEmotionStats,
   mergeMemoryEmotions,
@@ -348,7 +385,13 @@ import {
   setMemoryPin,
   verifyMemoryPin
 } from '@/api/memory'
+import DawnPromptComposer from '@/components/dawn/DawnPromptComposer.vue'
+import DawnToolCall from '@/components/dawn/DawnToolCall.vue'
+import DawnMemoryChips from '@/components/dawn/DawnMemoryChips.vue'
+import DawnStreamingAnswer from '@/components/dawn/DawnStreamingAnswer.vue'
+import UiverseBouncingDots from '@/components/uiverse/UiverseBouncingDots.vue'
 import { getUserPage } from '@/api/user'
+import { getAiPersonas, selectAiPersona } from '@/api/aiAgent'
 import { photoUrl } from '@/utils/photo'
 import { formatDateTime as formatDateTimeFromApi } from '@/utils/format'
 
@@ -398,6 +441,9 @@ const openingText = ref('')
 const condenseForm = reactive({ memoryId: null, customTitle: '' })
 const chatForm = reactive({ memoryId: null, content: '' })
 const chatHistory = ref([])
+const personaOptions = ref([])
+const activePersona = ref('')
+const personaSaving = ref(false)
 
 const queryParams = reactive({
   current: 1,
@@ -430,7 +476,7 @@ async function getList() {
     tableData.value = res?.records || []
     total.value = res?.total || 0
   } catch (e) {
-    ElMessage.error(e?.message || '获取记忆列表失败')
+    UiMessage.error(e?.message || '获取记忆列表失败')
   } finally {
     loading.value = false
   }
@@ -468,11 +514,11 @@ function beforeUpload(file) {
   ;(async () => {
     try {
       await createMemory(file)
-      ElMessage.success('记忆创建成功')
+      UiMessage.success('记忆创建成功')
       loadStat()
       getList()
     } catch (e) {
-      ElMessage.error(e?.message || '上传失败')
+      UiMessage.error(e?.message || '上传失败')
     } finally {
       uploading.value = false
     }
@@ -493,7 +539,7 @@ async function openDetail(row) {
     const opening = await getMemoryOpening(row.id).catch(() => null)
     openingText.value = opening?.opening || ''
   } catch (e) {
-    ElMessage.error(e?.message || '加载详情失败')
+    UiMessage.error(e?.message || '加载详情失败')
   } finally {
     detailLoading.value = false
   }
@@ -506,35 +552,35 @@ function openArticle(articleId) {
 
 // ============ 转文章（日记 → 博客文章，幂等） ============
 async function handlePublish(row) {
-  ElMessageBox.confirm(`将把记忆 #${row.id}「${row.autoTitle || ''}」转为博客文章，是否继续？`, '发布为文章', {
+  UiMessageBox.confirm(`将把记忆 #${row.id}「${row.autoTitle || ''}」转为博客文章，是否继续？`, '发布为文章', {
     confirmButtonText: '发布',
     cancelButtonText: '取消',
     type: 'info'
   }).then(async () => {
     try {
       const articleId = await publishMemory(row.id)
-      ElMessage.success('已发布为文章')
+      UiMessage.success('已发布为文章')
       getList()
     } catch (e) {
-      ElMessage.error(e?.message || '发布失败')
+      UiMessage.error(e?.message || '发布失败')
     }
   }).catch(() => { })
 }
 
 // ============ 废弃 ============
 function handleAbandon(row) {
-  ElMessageBox.confirm(`确定废弃记忆 #${row.id} 吗？废弃后不可恢复。`, '废弃确认', {
+  UiMessageBox.confirm(`确定废弃记忆 #${row.id} 吗？废弃后不可恢复。`, '废弃确认', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
     type: 'warning'
   }).then(async () => {
     try {
       await abandonMemory(row.id)
-      ElMessage.success('已废弃')
+      UiMessage.success('已废弃')
       loadStat()
       getList()
     } catch (e) {
-      ElMessage.error(e?.message || '操作失败')
+      UiMessage.error(e?.message || '操作失败')
     }
   }).catch(() => { })
 }
@@ -550,41 +596,122 @@ async function handleCondense() {
   condenseLoading.value = true
   try {
     await condenseMemory(condenseForm.memoryId, condenseForm.customTitle || undefined)
-    ElMessage.success('凝聚完成')
+    UiMessage.success('凝聚完成')
     condenseVisible.value = false
     getList()
   } catch (e) {
-    ElMessage.error(e?.message || '凝聚失败')
+    UiMessage.error(e?.message || '凝聚失败')
   } finally {
     condenseLoading.value = false
   }
 }
 
 // ============ 对话 ============
+const TOOL_LABELS = {
+  search_memories: '记忆',
+  list_recent_memories: '近期记忆',
+  search_ideas: '想法'
+}
+
+function toolLabel(name) {
+  return TOOL_LABELS[name] || name
+}
+
+async function loadPersonas() {
+  try {
+    const res = await getAiPersonas()
+    personaOptions.value = Array.isArray(res?.personas) ? res.personas : []
+    activePersona.value = res?.activeCode || ''
+  } catch {
+    // 拦截器已统一提示
+  }
+}
+
+async function handlePersonaChange(code) {
+  if (personaSaving.value || code === activePersona.value) return
+  personaSaving.value = true
+  try {
+    const res = await selectAiPersona(code)
+    activePersona.value = res?.activeCode || code
+    UiMessage.success('AI 性格已切换')
+  } catch {
+    // 拦截器已统一提示
+  } finally {
+    personaSaving.value = false
+  }
+}
+
 function openChat(row) {
   chatVisible.value = true
   chatHistory.value = []
   chatForm.memoryId = row.id
   chatForm.content = ''
+  void loadPersonas()
+}
+
+let chatAbort = null
+
+function stopChatSend() {
+  chatAbort?.abort()
 }
 
 async function handleChatSend() {
-  if (!chatForm.content.trim()) return
+  if (!chatForm.content.trim() || chatSending.value) return
   chatSending.value = true
   const question = chatForm.content.trim()
   chatHistory.value.push({ role: 'me', content: question })
+  chatHistory.value.push({
+    role: 'ai',
+    content: '',
+    toolsUsed: [],
+    relatedMemories: [],
+    streaming: true
+  })
+  const aiIndex = chatHistory.value.length - 1
   chatForm.content = ''
+  const controller = new AbortController()
+  chatAbort = controller
   try {
-    // 后端返回 ChatReplyVo { reply, status, recalled, relatedMemories }
-    const res = await chatSendMemory({
-      memoryId: chatForm.memoryId,
-      content: question
-    })
-    chatHistory.value.push({ role: 'ai', content: res?.reply || '(无回复)' })
+    // SSE 流式：delta 实时追加，tool 事件展示检索行，done 返回最终 ChatReplyVo
+    const res = await chatSendMemoryStream(
+      { memoryId: chatForm.memoryId, content: question },
+      {
+        signal: controller.signal,
+        onDelta: (text) => {
+          const item = chatHistory.value[aiIndex]
+          if (item) item.content += text
+        },
+        onTool: (trace) => {
+          if (!trace?.ok || !trace.name) return
+          const item = chatHistory.value[aiIndex]
+          if (item && !item.toolsUsed.includes(trace.name)) item.toolsUsed.push(trace.name)
+        }
+      }
+    )
+    const item = chatHistory.value[aiIndex]
+    if (item) {
+      item.content = res?.reply || item.content || '(无回复)'
+      item.toolsUsed = Array.isArray(res?.toolsUsed) ? res.toolsUsed : item.toolsUsed
+      item.relatedMemories = Array.isArray(res?.relatedMemories) ? res.relatedMemories : []
+      item.streaming = false
+    }
   } catch (e) {
-    ElMessage.error(e?.message || '发送失败')
-    chatHistory.value.pop()
+    if (e?.name === 'AbortError') {
+      const item = chatHistory.value[aiIndex]
+      if (item) {
+        item.streaming = false
+        if (!item.content) item.content = '（已停止生成）'
+      }
+    } else {
+      chatHistory.value.splice(aiIndex, 1)
+      if (chatHistory.value[aiIndex - 1]?.role === 'me') {
+        chatHistory.value.splice(aiIndex - 1, 1)
+      }
+      chatForm.content = question
+      UiMessage.error(e?.message || '发送失败')
+    }
   } finally {
+    chatAbort = null
     chatSending.value = false
   }
 }
@@ -594,11 +721,11 @@ async function handleMergeEmotions() {
   mergingEmotion.value = true
   try {
     await mergeMemoryEmotions()
-    ElMessage.success('已归并当前账号的情绪标签')
+    UiMessage.success('已归并当前账号的情绪标签')
     loadEmotionStats()
     getList()
   } catch (e) {
-    ElMessage.error(e?.message || '归并失败')
+    UiMessage.error(e?.message || '归并失败')
   } finally {
     mergingEmotion.value = false
   }
@@ -644,7 +771,7 @@ async function handleSetPrivacy() {
   // 设公开 = 立即发博客（D12）；封存 = 本人也需 PIN（D2）
   if (target === 0) {
     try {
-      await ElMessageBox.confirm(
+      await UiMessageBox.confirm(
         '设为公开后会立即投影为博客公开文章，所有人可见。确定继续？',
         '公开确认',
         { confirmButtonText: '确认公开', cancelButtonText: '取消', type: 'warning' }
@@ -655,12 +782,12 @@ async function handleSetPrivacy() {
   }
   if (target === 2) {
     if (!pinStatus.value.hasPin) {
-      ElMessage.warning('请先设置封存 PIN，否则封存后无法再查看')
+      UiMessage.warning('请先设置封存 PIN，否则封存后无法再查看')
       openPinSet()
       return
     }
     try {
-      await ElMessageBox.confirm(
+      await UiMessageBox.confirm(
         '封存后本人也需要输入 PIN 才能查看，AI 永不召回。确定继续？',
         '封存确认',
         { confirmButtonText: '确认封存', cancelButtonText: '取消', type: 'warning' }
@@ -672,11 +799,11 @@ async function handleSetPrivacy() {
   privacyLoading.value = true
   try {
     await setMemoryPrivacy(privacyForm.memoryId, target)
-    ElMessage.success('隐私设置已更新')
+    UiMessage.success('隐私设置已更新')
     privacyVisible.value = false
     getList()
   } catch (e) {
-    ElMessage.error(e?.message || '设置失败')
+    UiMessage.error(e?.message || '设置失败')
   } finally {
     privacyLoading.value = false
   }
@@ -701,24 +828,24 @@ function openPinSet() {
 async function handlePinSet() {
   const pin = String(pinForm.pin || '').trim()
   if (!/^\d{4,6}$/.test(pin)) {
-    ElMessage.warning('PIN 需为 4~6 位数字')
+    UiMessage.warning('PIN 需为 4~6 位数字')
     return
   }
   if (pin !== String(pinForm.confirm || '').trim()) {
-    ElMessage.warning('两次输入的 PIN 不一致')
+    UiMessage.warning('两次输入的 PIN 不一致')
     return
   }
   pinSaving.value = true
   try {
     await setMemoryPin(pin)
-    ElMessage.success('PIN 已保存，请重新解锁')
+    UiMessage.success('PIN 已保存，请重新解锁')
     // 换 PIN 会吊销旧令牌
     localStorage.removeItem('sealedToken')
     pinSetVisible.value = false
     await loadPinStatus()
     getList()
   } catch (e) {
-    ElMessage.error(e?.message || '保存失败')
+    UiMessage.error(e?.message || '保存失败')
   } finally {
     pinSaving.value = false
   }
@@ -732,7 +859,7 @@ function openPinVerify() {
 async function handlePinVerify() {
   const pin = String(verifyForm.pin || '').trim()
   if (!/^\d{4,6}$/.test(pin)) {
-    ElMessage.warning('PIN 需为 4~6 位数字')
+    UiMessage.warning('PIN 需为 4~6 位数字')
     return
   }
   pinVerifying.value = true
@@ -742,11 +869,11 @@ async function handlePinVerify() {
       localStorage.setItem('sealedToken', res.token)
     }
     pinVerifyVisible.value = false
-    ElMessage.success('已解锁，封存记忆现在可见')
+    UiMessage.success('已解锁，封存记忆现在可见')
     await loadPinStatus()
     getList()
   } catch (e) {
-    ElMessage.error(e?.message || '解锁失败')
+    UiMessage.error(e?.message || '解锁失败')
   } finally {
     pinVerifying.value = false
   }
@@ -793,11 +920,11 @@ async function handleEditSave() {
       emotions: editForm.emotions,
       finalDiary: editForm.finalDiary
     })
-    ElMessage.success('已保存')
+    UiMessage.success('已保存')
     editVisible.value = false
     getList()
   } catch (e) {
-    ElMessage.error(e?.message || '保存失败')
+    UiMessage.error(e?.message || '保存失败')
   } finally {
     editSaving.value = false
   }
@@ -846,19 +973,19 @@ onMounted(() => {
 .memory-management {
   .section-card {
     background-color: #fff;
-    padding: 20px 24px;
+    padding: 16px 18px;
     border-radius: 8px;
-    margin-bottom: 16px;
+    margin-bottom: 12px;
 
     .section-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
 
       h3 {
         margin: 0;
-        font-size: 1rem;
+        font-size: 0.98rem;
         font-weight: 700;
       }
     }
@@ -867,18 +994,18 @@ onMounted(() => {
   .stat-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 16px;
+    gap: 10px;
 
     .stat-item {
-      background: var(--el-fill-color-light);
+      background: var(--surface);
       border-radius: 8px;
-      padding: 16px;
+      padding: 12px;
       text-align: center;
 
       .stat-value {
-        font-size: 1.4rem;
+        font-size: 1.3rem;
         font-weight: 800;
-        color: var(--el-color-primary);
+        color: var(--accent-strong);
 
         &.stat-date {
           font-size: 0.95rem;
@@ -887,7 +1014,7 @@ onMounted(() => {
 
       .stat-label {
         font-size: 0.8rem;
-        color: var(--el-text-color-secondary);
+        color: var(--text-muted);
         margin-top: 4px;
       }
     }
@@ -895,9 +1022,9 @@ onMounted(() => {
 
   // 情绪锚点分布
   .emotion-block {
-    margin-top: 20px;
-    border-top: 1px solid var(--el-border-color-lighter);
-    padding-top: 16px;
+    margin-top: 16px;
+    border-top: 1px solid var(--border-subtle);
+    padding-top: 14px;
 
     .emotion-header {
       display: flex;
@@ -908,7 +1035,7 @@ onMounted(() => {
       .emotion-title {
         font-size: 0.9rem;
         font-weight: 700;
-        color: var(--el-text-color-primary);
+        color: var(--text-primary);
       }
     }
 
@@ -929,30 +1056,21 @@ onMounted(() => {
     }
   }
 
-  .privacy-tip {
-    p {
-      margin: 2px 0;
-      font-size: 13px;
-      color: var(--el-text-color-regular);
-      line-height: 1.7;
-    }
-  }
-
   .filter-bar {
     display: flex;
-    gap: 12px;
+    gap: 8px;
     align-items: center;
     flex-wrap: wrap;
   }
 
   .pagination-container {
-    margin-top: 20px;
+    margin-top: 14px;
     display: flex;
     justify-content: flex-end;
   }
 
   .text-secondary {
-    color: var(--el-text-color-secondary);
+    color: var(--text-muted);
     font-size: 0.875rem;
   }
 
@@ -965,7 +1083,7 @@ onMounted(() => {
   // 详情
   .detail-body {
     .detail-note {
-      background: var(--el-fill-color-light);
+      background: var(--surface);
       padding: 14px 16px;
       border-radius: 6px;
       font-size: 13px;
@@ -983,8 +1101,8 @@ onMounted(() => {
       h4 {
         margin: 0 0 8px;
         font-size: 0.9rem;
-        color: var(--el-text-color-regular);
-        border-left: 3px solid var(--el-color-primary);
+        color: var(--text-secondary);
+        border-left: 3px solid var(--accent);
         padding-left: 8px;
       }
 
@@ -1019,7 +1137,7 @@ onMounted(() => {
     font-size: 13px;
 
     &.type-1 { background: var(--accent-soft); }
-    &.type-2 { background: var(--el-fill-color-light); }
+    &.type-2 { background: var(--surface); }
     &.type-3 { background: rgba(180, 106, 31, 0.1); }
 
     .msg-img { line-height: 0; }
@@ -1031,6 +1149,22 @@ onMounted(() => {
 
   // 对话
   .chat-box {
+    .chat-persona-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px dashed var(--border-subtle);
+    }
+
+    .chat-persona-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
     .chat-history {
       max-height: 360px;
       overflow: auto;
@@ -1047,7 +1181,7 @@ onMounted(() => {
       }
 
       .chat-content {
-        background: var(--el-fill-color-light);
+        background: var(--surface);
         padding: 8px 12px;
         border-radius: 6px;
         font-size: 13px;
@@ -1058,12 +1192,47 @@ onMounted(() => {
       &.me .chat-content {
         background: var(--accent-soft);
       }
+
+      .chat-cursor {
+        margin-left: 2px;
+        color: var(--accent-strong);
+        animation: chat-blink 1s steps(2, start) infinite;
+      }
+
+      .chat-tools {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        margin-top: 6px;
+
+        &__label {
+          font-size: 11px;
+          color: var(--text-muted);
+        }
+      }
     }
 
     .chat-input-bar {
       display: flex;
       gap: 8px;
       align-items: center;
+      width: 100%;
+    }
+
+    .chat-content--streaming {
+      background: transparent !important;
+      padding: 0 !important;
+    }
+
+    .chat-tool-list {
+      list-style: none;
+      margin: 6px 0 0;
+      padding: 0;
+    }
+
+    .chat-recalls {
+      margin-top: 6px;
     }
   }
 }
@@ -1071,11 +1240,119 @@ onMounted(() => {
   margin-left: auto;
   display: flex;
   align-items: center;
+  gap: 6px;
+}
+
+.pin-state {
+  color: var(--text-muted);
+  font-size: 12px;
+  white-space: nowrap;
+
+  &.is-unlocked {
+    color: var(--success);
+  }
+}
+
+.privacy-group {
+  display: flex;
+  flex-direction: column;
   gap: 8px;
 }
 
-.danger-text {
-  color: var(--danger);
-  font-weight: 600;
+@media (max-width: 900px) {
+  .memory-management .stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .memory-management .section-card {
+    padding: 12px;
+  }
+
+  .memory-management .section-header {
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .memory-management .section-header h3 {
+    white-space: nowrap;
+  }
+
+  .memory-management .section-header .header-actions {
+    width: 100%;
+  }
+
+  .memory-management .section-header .header-actions .ui-btn {
+    width: 100%;
+  }
+
+  .memory-management .section-header .header-actions .ui-upload {
+    width: 100%;
+  }
+
+  .memory-management .stat-grid {
+    gap: 8px;
+  }
+
+  .memory-management .stat-item {
+    padding: 10px 6px;
+  }
+
+  .memory-management .stat-value {
+    font-size: 1.15rem;
+  }
+
+  .memory-management .stat-value.stat-date {
+    font-size: 0.76rem;
+    word-break: break-all;
+  }
+
+  .memory-management .stat-label {
+    font-size: 11px;
+  }
+
+  .memory-management .filter-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .memory-management .filter-bar .ui-select,
+  .memory-management .filter-bar .ui-input {
+    width: 100% !important;
+  }
+
+  .memory-management .pin-bar {
+    margin-left: 0;
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+
+  .memory-management .emotion-header {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .memory-management .pagination-container {
+    justify-content: center;
+  }
+
+  .memory-management .chat-persona-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .memory-management .chat-persona-row .ui-select {
+    width: 100% !important;
+  }
+}
+
+@keyframes chat-blink {
+  to {
+    opacity: 0;
+  }
 }
 </style>

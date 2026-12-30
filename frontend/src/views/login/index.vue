@@ -1,7 +1,9 @@
 <template>
   <div class="login-page">
     <div class="login-top">
-      <router-link to="/" class="login-brand">{{ siteName }}</router-link>
+      <router-link to="/" class="login-brand">
+        <UiverseTextHover :text="siteName" />
+      </router-link>
       <router-link to="/" class="login-back">
         <ArrowLeft :size="14" />
         返回首页
@@ -22,32 +24,32 @@
           @submit.prevent="handleLogin"
         >
           <div class="field">
-            <label for="login-username">用户名</label>
-            <input
+            <UiverseFloatingInput
               id="login-username"
               v-model.trim="loginForm.username"
+              label="用户名"
               type="text"
               name="username"
               autocomplete="username"
               maxlength="20"
-              :aria-invalid="!!errors.username"
-              :aria-describedby="errors.username ? 'login-username-error' : undefined"
+              :invalid="!!errors.username"
+              :describedby="errors.username ? 'login-username-error' : ''"
               @blur="validateLoginField('username')"
             />
             <p v-if="errors.username" id="login-username-error" class="field-error">{{ errors.username }}</p>
           </div>
 
           <div class="field">
-            <label for="login-password">密码</label>
-            <input
+            <UiverseFloatingInput
               id="login-password"
               v-model="loginForm.password"
+              label="密码"
               type="password"
               name="password"
               autocomplete="current-password"
               maxlength="20"
-              :aria-invalid="!!errors.password"
-              :aria-describedby="errors.password ? 'login-password-error' : undefined"
+              :invalid="!!errors.password"
+              :describedby="errors.password ? 'login-password-error' : ''"
               @blur="validateLoginField('password')"
             />
             <p v-if="errors.password" id="login-password-error" class="field-error">{{ errors.password }}</p>
@@ -55,9 +57,15 @@
 
           <p v-if="formError" class="form-error" role="alert">{{ formError }}</p>
 
-          <button type="submit" class="submit-btn" :disabled="loginLoading">
+          <DawnButton
+            type="submit"
+            size="lg"
+            class="login-dawn-btn"
+            :loading="loginLoading"
+            :disabled="loginLoading"
+          >
             {{ loginLoading ? '正在登录…' : '登录' }}
-          </button>
+          </DawnButton>
         </form>
 
         <!-- 注册 -->
@@ -69,59 +77,58 @@
           @submit.prevent="handleRegister"
         >
           <div class="field">
-            <label for="reg-username">用户名</label>
-            <input
+            <UiverseFloatingInput
               id="reg-username"
               v-model.trim="registerForm.username"
+              label="用户名"
               type="text"
               name="username"
               autocomplete="username"
               maxlength="20"
-              :aria-invalid="!!errors.username"
+              :invalid="!!errors.username"
               @blur="validateRegisterField('username')"
             />
             <p v-if="errors.username" class="field-error">{{ errors.username }}</p>
           </div>
 
           <div class="field">
-            <label for="reg-nickname">昵称</label>
-            <input
+            <UiverseFloatingInput
               id="reg-nickname"
               v-model.trim="registerForm.nickname"
+              label="昵称"
               type="text"
               name="nickname"
               autocomplete="nickname"
-              :aria-invalid="!!errors.nickname"
+              :invalid="!!errors.nickname"
               @blur="validateRegisterField('nickname')"
             />
             <p v-if="errors.nickname" class="field-error">{{ errors.nickname }}</p>
           </div>
 
           <div class="field">
-            <label for="reg-email">邮箱</label>
-            <input
+            <UiverseFloatingInput
               id="reg-email"
               v-model.trim="registerForm.email"
+              label="邮箱"
               type="email"
               name="email"
               autocomplete="email"
-              :aria-invalid="!!errors.email"
+              :invalid="!!errors.email"
               @blur="validateRegisterField('email')"
             />
             <p v-if="errors.email" class="field-error">{{ errors.email }}</p>
           </div>
 
           <div class="field">
-            <label for="reg-password">密码</label>
-            <input
+            <UiverseFloatingInput
               id="reg-password"
               v-model="registerForm.password"
+              label="密码（8-20 位，含字母和数字）"
               type="password"
               name="password"
               autocomplete="new-password"
               maxlength="20"
-              placeholder="8–20 位，需同时包含字母和数字"
-              :aria-invalid="!!errors.password"
+              :invalid="!!errors.password"
               @blur="validateRegisterField('password')"
             />
             <p v-if="errors.password" class="field-error">{{ errors.password }}</p>
@@ -129,16 +136,21 @@
 
           <p v-if="formError" class="form-error" role="alert">{{ formError }}</p>
 
-          <button type="submit" class="submit-btn" :disabled="registerLoading">
+          <DawnButton
+            type="submit"
+            size="lg"
+            class="login-dawn-btn"
+            :loading="registerLoading"
+            :disabled="registerLoading"
+          >
             {{ registerLoading ? '正在注册…' : '注册' }}
-          </button>
+          </DawnButton>
         </form>
 
         <div class="login-foot rise-in" style="animation-delay: 0.16s">
-          <span>{{ mode === 'login' ? '还没有账号？' : '已有账号？' }}</span>
-          <button type="button" class="switch-link" @click="switchMode">
-            {{ mode === 'login' ? '注册一个' : '直接登录' }}
-          </button>
+          <UiButton link size="small" @click="switchMode">
+            {{ mode === 'login' ? '注册账号' : '返回登录' }}
+          </UiButton>
         </div>
       </div>
     </main>
@@ -153,6 +165,9 @@ import { useAuthStore } from '@/stores/auth'
 import { useConfigStore } from '@/stores/config'
 import { register as registerApi } from '@/api/auth'
 import { toast } from '@/utils/toast'
+import DawnButton from '@/components/dawn/DawnButton.vue'
+import UiverseFloatingInput from '@/components/uiverse/UiverseFloatingInput.vue'
+import UiverseTextHover from '@/components/uiverse/UiverseTextHover.vue'
 
 const router = useRouter()
 const route = useRoute()
@@ -338,7 +353,7 @@ function switchMode(next) {
 .login-rule {
   width: 40px;
   height: 1px;
-  background: var(--ink);
+  background: var(--accent);
   margin: 30px 0 34px;
 }
 
@@ -407,6 +422,12 @@ function switchMode(next) {
   text-align: center;
 }
 
+.login-dawn-btn {
+  width: 100%;
+  margin-top: 6px;
+  height: 48px;
+}
+
 .submit-btn {
   width: 100%;
   margin-top: 6px;
@@ -415,16 +436,16 @@ function switchMode(next) {
   font-size: 14px;
   font-weight: 600;
   letter-spacing: 0.1em;
-  color: #fbf8f1;
-  background: var(--ink);
-  border: none;
+  color: var(--ui-primary-text);
+  background: var(--ui-primary-bg);
+  border: 1px solid var(--ui-primary-border);
   border-radius: 2px;
   cursor: pointer;
   transition: background 0.25s, letter-spacing 0.25s;
 }
 
 .submit-btn:hover:not(:disabled) {
-  background: var(--ink-hover);
+  background: var(--ui-primary-hover);
   letter-spacing: 0.16em;
 }
 

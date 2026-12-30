@@ -5,6 +5,7 @@ import '../../core/config/app_config.dart';
 import '../../core/network/api_exception.dart';
 import '../../core/theme/app_theme.dart';
 import '../../state/auth_state.dart';
+import '../widgets/uiverse/uiverse_widgets.dart';
 import 'register_page.dart';
 
 /// 登录页 —— frontend 编辑部范式：衬线大标题 + 细分隔线 + 下划线输入 + 墨色方角 CTA。
@@ -76,18 +77,19 @@ class _LoginPageState extends State<LoginPage> {
                     child: Container(width: 40, height: 1, color: AppColors.textPrimary),
                   ),
                   const SizedBox(height: AppSpacing.xl),
-                  TextFormField(
+                  UiverseFloatingField(
                     controller: _username,
-                    decoration: const InputDecoration(hintText: '用户名'),
+                    label: '用户名',
                     validator: (v) => (v == null || v.trim().isEmpty) ? '请输入用户名' : null,
                     textInputAction: TextInputAction.next,
                   ),
                   const SizedBox(height: AppSpacing.lg),
-                  TextFormField(
+                  UiverseFloatingField(
                     controller: _password,
+                    label: '密码',
                     obscureText: true,
-                    decoration: const InputDecoration(hintText: '密码'),
                     validator: (v) => (v == null || v.isEmpty) ? '请输入密码' : null,
+                    textInputAction: TextInputAction.done,
                     onFieldSubmitted: (_) => _submit(),
                   ),
                   const SizedBox(height: AppSpacing.xl),

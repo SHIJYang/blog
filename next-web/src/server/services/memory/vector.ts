@@ -184,8 +184,9 @@ export async function recall(
   userId: number,
   queryText: string,
   currentEmotion: string | null,
+  preparedEmbedding?: number[] | null,
 ): Promise<RecallVo[]> {
-  const raw = await embed(queryText)
+  const raw = preparedEmbedding !== undefined ? preparedEmbedding : await embed(queryText)
   if (!raw || raw.length === 0) {
     return keywordRecall(await selectPool(userId), queryText, currentEmotion)
   }

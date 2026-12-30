@@ -1,107 +1,101 @@
 <template>
   <div class="article-management">
     <!-- 头部筛选与操作区 -->
-    <div class="filter-header">
-      <el-form :inline="true" :model="queryParams" class="filter-form">
-        <el-form-item label="关键字">
-          <el-input v-model="queryParams.keyword" placeholder="搜索文章标题" clearable style="width: 200px;"
-            @clear="handleSearch" />
-        </el-form-item>
+    <div class="admin-filter-bar">
+      <div class="admin-filter-controls">
+        <UiInput v-model="queryParams.keyword" placeholder="搜索文章标题" clearable style="width: 230px;"
+          @clear="handleSearch" @keyup.enter="handleSearch">
+          <template #append>
+            <UiButton :icon="Search" aria-label="搜索文章" @click="handleSearch" />
+          </template>
+        </UiInput>
 
-        <el-form-item label="分类">
-          <el-select v-model="queryParams.categoryId" placeholder="筛选分类" clearable style="width: 150px;"
-            @change="handleSearch">
-            <el-option v-for="item in categoryOptions" :key="item.id" :label="item.name" :value="item.id" />
-          </el-select>
-        </el-form-item>
+        <UiSelect v-model="queryParams.categoryId" placeholder="全部分类" clearable style="width: 140px;"
+          @change="handleSearch">
+          <UiOption v-for="item in categoryOptions" :key="item.id" :label="item.name" :value="item.id" />
+        </UiSelect>
 
-        <el-form-item label="标签">
-          <el-select v-model="queryParams.tagId" placeholder="筛选标签" clearable style="width: 150px;"
-            @change="handleSearch">
-            <el-option v-for="item in tagOptions" :key="item.id" :label="item.name" :value="item.id" />
-          </el-select>
-        </el-form-item>
+        <UiSelect v-model="queryParams.tagId" placeholder="全部标签" clearable style="width: 140px;"
+          @change="handleSearch">
+          <UiOption v-for="item in tagOptions" :key="item.id" :label="item.name" :value="item.id" />
+        </UiSelect>
 
-        <el-form-item label="状态">
-          <el-select v-model="queryParams.status" placeholder="筛选状态" clearable style="width: 120px;"
-            @change="handleSearch">
-            <el-option label="草稿" :value="0" />
-            <el-option label="已发布" :value="1" />
-          </el-select>
-        </el-form-item>
+        <UiSelect v-model="queryParams.status" placeholder="全部状态" clearable style="width: 120px;"
+          @change="handleSearch">
+          <UiOption label="草稿" :value="0" />
+          <UiOption label="已发布" :value="1" />
+        </UiSelect>
+      </div>
 
-        <el-form-item>
-          <el-button type="primary" :icon="Search" @click="handleSearch">搜索</el-button>
-          <!-- 1. 修改为直接跳转到撰写文章页面 -->
-          <el-button :icon="Plus" type="success" @click="goWritePage()">撰写文章</el-button>
-        </el-form-item>
-      </el-form>
+      <div class="admin-filter-actions">
+        <UiverseCtaButton @click="goWritePage()">撰写文章</UiverseCtaButton>
+      </div>
     </div>
 
     <!-- 数据表格 -->
-    <el-table :data="tableData" v-loading="loading" border style="width: 100%; margin-top: 16px;">
-      <el-table-column prop="id" label="ID" width="80" align="center" />
+    <UiTable :data="tableData" v-loading="loading" border style="width: 100%; margin-top: 16px;">
+      <UiTableColumn prop="id" label="ID" width="80" align="center" />
 
-      <el-table-column prop="title" label="标题" min-width="200" show-overflow-tooltip />
+      <UiTableColumn prop="title" label="标题" min-width="200" show-overflow-tooltip />
 
-      <el-table-column label="封面" width="120" align="center">
+      <UiTableColumn label="封面" width="120" align="center">
         <template #default="scope">
-          <el-image v-if="scope.row.coverImage" style="width: 80px; height: 45px; border-radius: 4px;"
+          <UiImage v-if="scope.row.coverImage" style="width: 80px; height: 45px; border-radius: 4px;"
             :src="scope.row.coverImage" fit="cover" />
           <span v-else class="text-secondary">无</span>
         </template>
-      </el-table-column>
+      </UiTableColumn>
 
-      <el-table-column label="状态" width="100" align="center">
+      <UiTableColumn label="状态" width="100" align="center">
         <template #default="scope">
-          <el-tag :type="scope.row.status === 1 ? 'success' : 'info'">
+          <UiTag :type="scope.row.status === 1 ? 'success' : 'info'">
             {{ scope.row.status === 1 ? '已发布' : '草稿' }}
-          </el-tag>
+          </UiTag>
         </template>
-      </el-table-column>
+      </UiTableColumn>
 
-      <el-table-column label="投影来源" width="130" align="center">
+      <UiTableColumn label="投影来源" width="130" align="center">
         <template #default="scope">
-          <el-tooltip v-if="scope.row.needsReview === 1"
+          <UiTooltip v-if="scope.row.needsReview === 1"
             content="记忆已修改，但这篇文章被人工编辑过，未自动覆盖，待人工合并"
             placement="top">
-            <el-tag type="danger" size="small">待合并</el-tag>
-          </el-tooltip>
-          <el-tooltip v-else-if="scope.row.sourceMemoryId"
+            <UiTag type="danger" size="small">待合并</UiTag>
+          </UiTooltip>
+          <UiTooltip v-else-if="scope.row.sourceMemoryId"
             content="由拾光记忆投影而来，改记忆会同步本文章"
             placement="top">
-            <el-tag type="info" size="small">记忆投影</el-tag>
-          </el-tooltip>
+            <UiTag type="info" size="small">记忆投影</UiTag>
+          </UiTooltip>
           <span v-else class="text-secondary">-</span>
         </template>
-      </el-table-column>
+      </UiTableColumn>
 
-      <el-table-column label="评论" width="100" align="center">
+      <UiTableColumn label="评论" width="100" align="center">
         <template #default="scope">
-          <el-tag :type="scope.row.allowComment === 1 ? 'success' : 'danger'">
+          <UiTag :type="scope.row.allowComment === 1 ? 'success' : 'danger'">
             {{ scope.row.allowComment === 1 ? '允许' : '禁用' }}
-          </el-tag>
+          </UiTag>
         </template>
-      </el-table-column>
+      </UiTableColumn>
 
-      <el-table-column prop="createTime" label="发布时间" width="180" align="center" :formatter="timeCell" />
+      <UiTableColumn prop="createTime" label="发布时间" width="180" align="center" :formatter="timeCell" />
 
-      <el-table-column label="操作" width="180" align="center" fixed="right">
+      <UiTableColumn label="操作" width="180" align="center" fixed="right">
         <template #default="scope">
           <!-- 2. 修改为携带 ID 跳转到编辑文章页面 -->
-          <el-button size="small" :icon="Edit" @click="goWritePage(scope.row.id)">
+          <UiButton size="small" text :icon="Edit" @click="goWritePage(scope.row.id)">
             编辑
-          </el-button>
-          <el-button size="small" type="danger" :icon="Delete" @click="handleDelete(scope.row)">
+          </UiButton>
+          <UiButton size="small" text type="danger" :icon="Delete" @click="handleDelete(scope.row)">
             删除
-          </el-button>
+          </UiButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </UiTableColumn>
+    </UiTable>
 
     <!-- 分页 -->
     <div class="pagination-container">
-      <el-pagination v-model:current-page="queryParams.current" v-model:page-size="queryParams.size"
+      <UiPagination v-model:current-page="queryParams.current" v-model:page-size="queryParams.size"
         :page-sizes="[10, 20, 50]" layout="total, sizes, prev, pager, next, jumper" :total="total"
         @size-change="handleSizeChange" @current-change="handleCurrentChange" />
     </div>
@@ -111,8 +105,9 @@
 <script setup>
 import { ref, reactive, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { Plus, Edit, Delete, Search } from '@element-plus/icons-vue'
+import { UiMessage, UiMessageBox } from '@/components/ui/feedback'
+import { Edit, Delete, Search } from '@/components/ui/icons'
+import UiverseCtaButton from '@/components/uiverse/UiverseCtaButton.vue'
 import { formatDateTime } from '@/utils/format'
 // 导入 Pinia Store
 import { useArticleStore } from '@/stores/article'
@@ -186,14 +181,14 @@ const goWritePage = (id = null) => {
 
 // 删除文章
 const handleDelete = (row) => {
-  ElMessageBox.confirm(`确定要彻底删除文章 "${row.title}" 吗？此操作无法恢复。`, '删除警告', {
+  UiMessageBox.confirm(`确定要彻底删除文章 "${row.title}" 吗？此操作无法恢复。`, '删除警告', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
     type: 'warning'
   }).then(async () => {
     try {
       await articleStore.removeArticle(row.id)
-      ElMessage.success('文章已删除')
+      UiMessage.success('文章已删除')
       getList()
     } catch (error) {
       console.error('删除文章失败:', error)
@@ -210,30 +205,16 @@ onMounted(async () => {
 <style lang="scss" scoped>
 .article-management {
   background-color: #fff;
-  padding: 24px;
-  border-radius: 8px;
-
-  .filter-header {
-    background-color: var(--el-fill-color-light);
-    padding: 16px;
-    border-radius: 4px;
-    margin-bottom: 8px;
-
-    .filter-form {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: -18px; // 抵消 form-item 底部的默认 margin-bottom
-    }
-  }
+  padding: 18px;
+  border-radius: 12px;
 
   .text-secondary {
-    color: var(--el-text-color-secondary);
+    color: var(--text-muted);
     font-size: 0.875rem;
   }
 
   .pagination-container {
-    margin-top: 20px;
+    margin-top: 14px;
     display: flex;
     justify-content: flex-end;
   }

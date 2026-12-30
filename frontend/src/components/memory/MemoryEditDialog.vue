@@ -4,46 +4,46 @@
   - 打开时拉取详情填充；保存后 emit('saved')
 -->
 <template>
-  <el-dialog v-model="visible" title="编辑记忆" width="560px" class="memory-dialog" append-to-body>
-    <el-form label-position="top" class="memory-form">
-      <el-form-item label="标题">
-        <el-input v-model="form.autoTitle" placeholder="记忆标题" maxlength="100" />
-      </el-form-item>
-      <el-form-item label="情绪标签">
-        <el-select
+  <UiDialog v-model="visible" title="编辑记忆" width="560px" class="memory-dialog" append-to-body>
+    <UiForm label-position="top" class="memory-form">
+      <UiFormItem label="标题">
+        <UiInput v-model="form.autoTitle" placeholder="记忆标题" maxlength="100" />
+      </UiFormItem>
+      <UiFormItem label="情绪标签">
+        <UiSelect
           v-model="form.emotions"
           multiple
           filterable
           allow-create
           default-first-option
-          placeholder="选择或输入情绪标签"
+          placeholder="情绪标签"
           style="width: 100%"
         >
-          <el-option v-for="e in emotionOptions" :key="e" :label="e" :value="e" />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="正文">
-        <el-input
+          <UiOption v-for="e in emotionOptions" :key="e" :label="e" :value="e" />
+        </UiSelect>
+      </UiFormItem>
+      <UiFormItem label="正文">
+        <UiInput
           v-model="form.finalDiary"
           type="textarea"
           :rows="7"
           resize="vertical"
-          placeholder="这段记忆的正文（日记）"
+          placeholder="正文"
         />
-      </el-form-item>
-    </el-form>
+      </UiFormItem>
+    </UiForm>
     <template #footer>
       <span class="dialog-footer">
-        <el-button @click="visible = false">取消</el-button>
-        <el-button type="primary" :loading="saving" @click="save">保存</el-button>
+        <UiButton @click="visible = false">取消</UiButton>
+        <UiButton type="primary" :loading="saving" @click="save">保存</UiButton>
       </span>
     </template>
-  </el-dialog>
+  </UiDialog>
 </template>
 
 <script setup lang="ts">
 import { ref, reactive, watch } from 'vue'
-import { ElMessage } from 'element-plus'
+import { UiMessage } from '@/components/ui/feedback'
 import { getMemoryDetail, updateMemory, getMemoryEmotionStats } from '@/api/memory'
 
 const props = defineProps<{ modelValue: boolean; memoryId: number | null }>()
@@ -103,11 +103,11 @@ async function save() {
       emotions: form.emotions,
       finalDiary: form.finalDiary
     })
-    ElMessage.success('已保存')
+    UiMessage.success('已保存')
     visible.value = false
     emit('saved')
   } catch (e: any) {
-    ElMessage.error(e?.message || '保存失败')
+    UiMessage.error(e?.message || '保存失败')
   } finally {
     saving.value = false
   }
@@ -115,47 +115,36 @@ async function save() {
 </script>
 
 <style lang="scss">
-/* el-dialog 会传送到 body，样式用全局类名限定在 .memory-dialog 内 */
+/* UiDialog 传送到 body，通过 .memory-dialog 类限定内部样式 */
 .memory-dialog {
-  --el-dialog-bg-color: var(--bg-elevated);
-  --el-dialog-padding-primary: 0;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  box-shadow: var(--shadow-soft);
-  overflow: hidden;
+  border-radius: 14px;
 }
 
-.memory-dialog .el-dialog__header {
+.memory-dialog .ui-dialog__header {
   padding: 22px 26px 12px;
-  margin-right: 0;
 }
 
-.memory-dialog .el-dialog__title {
+.memory-dialog .ui-dialog__title {
   font-family: var(--font-display);
   font-size: 1.35rem;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: -0.015em;
   color: var(--text-primary);
 }
 
-.memory-dialog .el-dialog__headerbtn {
-  top: 18px;
-  right: 18px;
-}
-
-.memory-dialog .el-dialog__body {
+.memory-dialog .ui-dialog__body {
   padding: 8px 26px 18px;
 }
 
-.memory-dialog .el-dialog__footer {
+.memory-dialog .ui-dialog__footer {
   padding: 0 26px 22px;
 }
 
-.memory-dialog .el-form-item {
+.memory-dialog .ui-form-item {
   margin-bottom: 18px;
 }
 
-.memory-dialog .el-form-item__label {
+.memory-dialog .ui-form-item__label {
   margin-bottom: 6px;
   font-family: var(--font-ui);
   font-size: 12px;
@@ -165,38 +154,19 @@ async function save() {
   color: var(--text-secondary);
 }
 
-.memory-dialog .el-input__wrapper,
-.memory-dialog .el-select__wrapper,
-.memory-dialog .el-textarea__inner {
+.memory-dialog .ui-input,
+.memory-dialog .ui-select {
   background: var(--bg);
-  box-shadow: 0 0 0 1px var(--border) inset;
-  border-radius: 2px;
 }
 
-.memory-dialog .el-input__wrapper.is-focus,
-.memory-dialog .el-select__wrapper.is-focused,
-.memory-dialog .el-textarea__inner:focus {
-  box-shadow: 0 0 0 1px var(--accent) inset;
-}
-
-.memory-dialog .el-textarea__inner {
+.memory-dialog textarea.ui-input__inner {
   font-family: var(--font-body);
   font-size: 0.95rem;
   line-height: 1.8;
   color: var(--text-primary);
 }
 
-.memory-dialog .el-button {
+.memory-dialog .ui-btn {
   min-width: 76px;
-  border-radius: 2px;
-}
-
-.memory-dialog .el-button:not(.el-button--primary) {
-  --el-button-bg-color: transparent;
-  --el-button-border-color: var(--border);
-  --el-button-text-color: var(--text-secondary);
-  --el-button-hover-bg-color: var(--surface);
-  --el-button-hover-border-color: var(--text-muted);
-  --el-button-hover-text-color: var(--text-primary);
 }
 </style>

@@ -89,6 +89,41 @@ class ApiClient {
     return _send(req, auth: auth, sealed: sealed);
   }
 
+  /// POST 流式响应（SSE）：返回未读取的 [StreamedResponse]，由调用方解析事件流。
+  Future<http.StreamedResponse> postStreaming(
+    String path, {
+    Object? body,
+    bool auth = true,
+    bool sealed = false,
+  }) async {
+    final uri = _uri(path, null);
+    final request = http.Request('POST', uri)
+      ..body = jsonEncode(body ?? <String, dynamic>{});
+    request.headers.addAll(await _headers(auth: auth, sealed: sealed));
+    request.headers['Accept'] = 'text/event-stream, application/json';
+    try {
+      return await _client.send(request).timeout(AppConfig.receiveTimeout);
+    } on TimeoutException {
+      throw ApiException(ApiException.networkError, '请求超时，请稍后再试');
+    } on Exception catch (e) {
+      final url = request.url.toString();
+      final brief = e.toString().replaceAll('\n', ' ');
+      final trimmed = brief.length > 140 ? brief.substring(0, 140) : brief;
+      throw ApiException(
+        ApiException.networkError,
+        '无法连接服务（$url）：$trimmed',
+      );
+    }
+  }
+
+  /// 非 SSE 回退：按既有 Result 契约解析整包 JSON 响应。
+  Future<dynamic> decodeStreamedJson(http.StreamedResponse response) async {
+    final body = await response.stream.bytesToString();
+    return _handleResponse(
+      http.Response(body, response.statusCode, headers: response.headers),
+    );
+  }
+
   Future<dynamic> put(String path, {Object? body, bool auth = true, bool sealed = false}) {
     final uri = _uri(path, null);
     final req = http.Request('PUT', uri)..body = jsonEncode(body ?? <String, dynamic>{});

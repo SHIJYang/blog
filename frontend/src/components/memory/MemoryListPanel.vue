@@ -8,15 +8,16 @@
     <!-- 搜索记忆 -->
     <div class="search-box">
       <Search :size="14" class="search-box__icon" aria-hidden="true" />
-      <input
+      <UiInput
         v-model="keyword"
         class="search-box__input"
         type="search"
         placeholder="搜索记忆"
         aria-label="搜索记忆"
+        clearable
         @keyup.enter="doSearch"
+        @clear="clearSearch"
       />
-      <button v-if="keyword" type="button" class="search-box__clear" @click="clearSearch">清除</button>
     </div>
 
     <!-- 记忆列表 -->
@@ -52,81 +53,77 @@
         </div>
 
         <div class="memory-actions" @click.stop>
-          <button type="button" class="mem-act" @click="emit('edit', m)">编辑</button>
-          <button
+          <UiButton text size="small" @click="emit('edit', m)">编辑</UiButton>
+          <UiButton
             v-if="m.status === 2 || m.status === 3"
-            type="button"
-            class="mem-act"
+            text
+            size="small"
             @click="emit('condense', m)"
           >
             凝聚
-          </button>
-          <button
+          </UiButton>
+          <UiButton
             v-if="m.status === 3 && !m.publishedArticleId"
-            type="button"
-            class="mem-act"
+            text
+            size="small"
             @click="emit('publish', m)"
           >
             发布
-          </button>
-          <button type="button" class="mem-act" @click="emit('privacy', m)">隐私</button>
-          <button type="button" class="mem-act mem-act--danger" @click="emit('abandon', m)">废弃</button>
+          </UiButton>
+          <UiButton text size="small" @click="emit('privacy', m)">隐私</UiButton>
+          <UiverseDeleteButton label="废弃" @click="emit('abandon', m)" />
         </div>
 
         <!-- 记忆闪光点（点击可展开/收起，可手动添加/删除） -->
         <div v-if="m.status === 3" class="memory-insights" @click.stop>
-          <button type="button" class="insight-toggle" @click="toggleInsights(m)">
+          <UiButton link size="small" @click="toggleInsights(m)">
             {{ m._expanded ? '收起闪光点' : '闪光点' }}
-          </button>
+          </UiButton>
           <template v-if="m._expanded">
             <div v-if="m._insights && m._insights.length" class="insight-list">
               <div v-for="ins in m._insights" :key="ins.id" class="insight-item">
                 <span v-if="ins.emotion" class="insight-emotion">{{ ins.emotion }}</span>
                 <span class="insight-text">{{ ins.content }}</span>
-                <button
-                  type="button"
+                <UiButton
+                  text
+                  size="small"
                   class="insight-del"
                   aria-label="删除闪光点"
                   @click="removeInsight(m, ins)"
                 >
                   ×
-                </button>
+                </UiButton>
               </div>
             </div>
             <p v-else class="insight-empty">还没有闪光点，AI 凝聚时自动提炼，也可以自己添加。</p>
             <div class="insight-add">
-              <input
+              <UiInput
                 v-model="m._newInsight"
                 class="insight-input"
                 placeholder="记一个闪光点"
-                maxlength="200"
+                :maxlength="200"
                 aria-label="新的闪光点"
                 @keyup.enter="addInsight(m)"
               />
-              <button type="button" class="insight-add-btn" :disabled="m._adding" @click="addInsight(m)">
-                {{ m._adding ? '…' : '添加' }}
-              </button>
+              <UiButton type="primary" size="small" :loading="m._adding" @click="addInsight(m)">
+                添加
+              </UiButton>
             </div>
           </template>
         </div>
       </div>
     </div>
 
-    <!-- 无记忆引导 -->
+    <!-- 无记忆 -->
     <div v-else class="memory-empty">
-      <p class="empty-title">还没有被小念记住的事</p>
-      <p class="empty-tip">用下面的方式，珍藏第一段日常：</p>
-      <div class="empty-guide">
-        <p><span>1</span>上传一张照片，小念会温柔开场</p>
-        <p><span>2</span>和拾光聊几句，静待它替你收进心里</p>
-      </div>
+      <p class="empty-title">暂无记忆</p>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import { ElMessage } from 'element-plus'
+import { UiMessage } from '@/components/ui/feedback'
 import { Search } from 'lucide-vue-next'
 import {
   getMemoryList,
@@ -136,6 +133,7 @@ import {
   addMemoryInsight,
   deleteMemoryInsight
 } from '@/api/memory'
+import UiverseDeleteButton from '@/components/uiverse/UiverseDeleteButton.vue'
 
 export type MemItem = {
   id: number
@@ -206,7 +204,7 @@ async function doSearch() {
       loadList()
     }
   } catch (e) {
-    ElMessage.error('搜索失败')
+    UiMessage.error('搜索失败')
   }
 }
 
@@ -237,7 +235,7 @@ async function loadInsights(id: number) {
 async function addInsight(m: MemItem) {
   const text = (m._newInsight || '').trim()
   if (!text) {
-    ElMessage.warning('先写点什么')
+    UiMessage.warning('先写点什么')
     return
   }
   if (m._adding) return
@@ -246,9 +244,9 @@ async function addInsight(m: MemItem) {
     await addMemoryInsight(m.id, text)
     m._newInsight = ''
     m._insights = await loadInsights(m.id)
-    ElMessage.success('闪光点已记下')
+    UiMessage.success('闪光点已记下')
   } catch (e: any) {
-    ElMessage.error(e?.message || '添加失败')
+    UiMessage.error(e?.message || '添加失败')
   } finally {
     m._adding = false
   }
@@ -259,9 +257,9 @@ async function removeInsight(m: MemItem, ins: any) {
   try {
     await deleteMemoryInsight(ins.id)
     m._insights = (m._insights || []).filter((x: any) => x.id !== ins.id)
-    ElMessage.success('已删除')
+    UiMessage.success('已删除')
   } catch (e: any) {
-    ElMessage.error(e?.message || '删除失败')
+    UiMessage.error(e?.message || '删除失败')
   }
 }
 
@@ -317,42 +315,11 @@ function statusLabel(s?: number) {
 
 .search-box__input {
   width: 100%;
-  height: 36px;
-  padding: 0 52px 0 30px;
-  font-size: 13px;
-  color: var(--text-primary);
-  background: var(--bg-elevated);
-  border: 1px solid var(--border);
-  border-radius: 2px;
-  outline: none;
-  transition: border-color 0.2s;
+  padding-left: 30px;
+  padding-right: 6px;
 }
-
-.search-box__input::placeholder {
-  color: var(--text-muted);
-}
-
-.search-box__input:focus {
-  border-color: var(--accent);
-}
-
-.search-box__input::-webkit-search-cancel-button {
+.search-box__input :deep(input::-webkit-search-cancel-button) {
   display: none;
-}
-
-.search-box__clear {
-  position: absolute;
-  right: 8px;
-  padding: 2px 4px;
-  background: none;
-  border: none;
-  font-size: 12px;
-  color: var(--text-muted);
-  cursor: pointer;
-}
-
-.search-box__clear:hover {
-  color: var(--accent-strong);
 }
 
 .memory-list {
@@ -451,43 +418,15 @@ function statusLabel(s?: number) {
 .memory-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 2px 10px;
+  align-items: center;
+  gap: 0 2px;
   width: 100%;
-  padding-left: 58px;
-}
-
-.mem-act {
-  padding: 2px 0;
-  background: none;
-  border: none;
-  font-family: var(--font-ui);
-  font-size: 12px;
-  color: var(--text-muted);
-  cursor: pointer;
-  transition: color 0.2s;
-}
-
-.mem-act:hover {
-  color: var(--accent-strong);
-}
-
-.mem-act--danger:hover {
-  color: var(--danger);
+  padding-left: 50px;
 }
 
 .memory-insights {
   width: 100%;
-  padding-left: 58px;
-}
-
-.insight-toggle {
-  padding: 2px 0;
-  background: none;
-  border: none;
-  font-family: var(--font-ui);
-  font-size: 12px;
-  color: var(--accent-strong);
-  cursor: pointer;
+  padding-left: 54px;
 }
 
 .insight-list {
@@ -522,17 +461,14 @@ function statusLabel(s?: number) {
 
 .insight-del {
   flex-shrink: 0;
-  padding: 0 2px;
-  background: none;
-  border: none;
+  width: 24px;
+  height: 24px;
+  padding: 0;
   font-size: 14px;
-  line-height: 1;
-  color: var(--text-muted);
-  cursor: pointer;
 }
 
 .insight-del:hover {
-  color: var(--danger);
+  color: var(--danger) !important;
 }
 
 .insight-empty {
@@ -544,6 +480,7 @@ function statusLabel(s?: number) {
 
 .insight-add {
   display: flex;
+  align-items: center;
   gap: 6px;
   margin-top: 8px;
 }
@@ -551,35 +488,6 @@ function statusLabel(s?: number) {
 .insight-input {
   flex: 1;
   min-width: 0;
-  height: 30px;
-  padding: 0 8px;
-  font-size: 12px;
-  color: var(--text-primary);
-  background: var(--bg-elevated);
-  border: 1px solid var(--border);
-  border-radius: 2px;
-  outline: none;
-}
-
-.insight-input:focus {
-  border-color: var(--accent);
-}
-
-.insight-add-btn {
-  flex-shrink: 0;
-  height: 30px;
-  padding: 0 12px;
-  font-size: 12px;
-  font-weight: 600;
-  color: #fbf8f1;
-  background: var(--ink);
-  border: none;
-  border-radius: 2px;
-  cursor: pointer;
-}
-
-.insight-add-btn:disabled {
-  opacity: 0.5;
 }
 
 .memory-empty {
