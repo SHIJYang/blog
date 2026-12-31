@@ -1,6 +1,6 @@
 import { connection } from 'next/server'
 import { AppError, handle } from '@/server/http/result'
-import { proxyDownload } from '@/server/services/workbench/download'
+import { handleWorkbenchDownload } from '@/server/services/workbench/download'
 
 export async function GET(request: Request) {
   await connection()
@@ -13,6 +13,6 @@ export async function GET(request: Request) {
       throw new AppError(400, '项目 ID 不合法')
     }
     if (!asset) throw new AppError(400, '缺少下载项参数')
-    return proxyDownload(projectId, asset)
+    return handleWorkbenchDownload(projectId, asset)
   })
 }

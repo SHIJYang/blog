@@ -5,12 +5,16 @@ import { clearCache } from '../../cache'
 
 export const WORKBENCH_TOKEN_KEY = 'workbench_github_token'
 export const WORKBENCH_PREFIX_KEY = 'workbench_download_prefix'
+export const WORKBENCH_MODE_KEY = 'workbench_download_mode'
+
+export type WorkbenchDownloadMode = 'redirect' | 'proxy'
 
 export type WorkbenchSettingsView = {
   hasToken: boolean
   tokenSource: 'config' | 'env' | 'none'
   tokenMask: string
   downloadPrefix: string
+  downloadMode: WorkbenchDownloadMode
 }
 
 async function readConfigValue(key: string): Promise<string> {
@@ -65,22 +69,30 @@ export async function getDownloadPrefix(): Promise<string> {
   return (await readConfigValue(WORKBENCH_PREFIX_KEY)).trim()
 }
 
+export async function getDownloadMode(): Promise<WorkbenchDownloadMode> {
+  const value = (await readConfigValue(WORKBENCH_MODE_KEY)).trim().toLowerCase()
+  return value === 'proxy' ? 'proxy' : 'redirect'
+}
+
 export async function getWorkbenchSettings(): Promise<WorkbenchSettingsView> {
   const configToken = (await readConfigValue(WORKBENCH_TOKEN_KEY)).trim()
   const envToken = (process.env.GITHUB_TOKEN ?? '').trim()
   const effective = configToken || envToken
   const prefix = await readConfigValue(WORKBENCH_PREFIX_KEY)
+  const mode = await getDownloadMode()
   return {
     hasToken: Boolean(effective),
     tokenSource: configToken ? 'config' : envToken ? 'env' : 'none',
     tokenMask: effective ? `••••${effective.slice(-4)}` : '',
     downloadPrefix: prefix,
+    downloadMode: mode,
   }
 }
 
 export async function saveWorkbenchSettings(input: {
   githubToken?: string | null
   downloadPrefix?: string
+  downloadMode?: WorkbenchDownloadMode
 }): Promise<WorkbenchSettingsView> {
   if (input.githubToken !== undefined) {
     const token = (input.githubToken ?? '').trim()
@@ -98,6 +110,10 @@ export async function saveWorkbenchSettings(input: {
       input.downloadPrefix.trim(),
       0,
     )
+  }
+  if (input.downloadMode !== undefined) {
+    const mode = input.downloadMode === 'proxy' ? 'proxy' : 'redirect'
+    await upsertConfig(WORKBENCH_MODE_KEY, '工作台下载方式', mode, 0)
   }
   clearCache('public:workbench')
   return getWorkbenchSettings()

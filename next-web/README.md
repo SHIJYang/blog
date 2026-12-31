@@ -45,8 +45,9 @@
 
 ### 工作台（`/api/public/workbench/**`、`/api/admin/workbench/**`）
 
-- 公开：`GET /api/public/workbench`（启用项目、分类、Release 资产与源码包信息，带 30s 缓存；过期项目由 `after()` 后台静默刷新）、`GET /api/public/workbench/download?projectId=&asset=`（白名单校验后流式代理 GitHub Release 资产 / 源码包，并累计下载次数）。
-- 后台（ADMIN）：`/api/admin/workbench` 分页列表 + 统计、新增/更新/删除、`{id}/sync` 立即同步最新 Release、`github?repo=` 预览仓库与 Release 资产、`settings` 读写 GitHub Token（存 `blog_config` 私有项，脱敏返回）与可选下载加速前缀。
+- 公开：`GET /api/public/workbench`（启用项目、分类、Release 资产与源码包信息，带 30s 缓存；过期项目由 `after()` 后台静默刷新）、`GET /api/public/workbench/download?projectId=&asset=`（白名单校验后下载并累计次数；默认 `downloadMode=redirect` 302 跳转浏览器直连 GitHub / 下载前缀，`downloadMode=proxy` 则服务端流式代理并带 API/codeload/browser 回退）。
+- 后台（ADMIN）：`/api/admin/workbench` 分页列表 + 统计、新增/更新/删除、`{id}/sync` 立即同步最新 Release、`github?repo=` 预览仓库与 Release 资产、`settings` 读写 GitHub Token（存 `blog_config` 私有项，脱敏返回）、下载方式（redirect/proxy）与可选下载加速前缀。
+- 公开页卡片会按浏览器平台（Windows / macOS / Linux / Android / iOS 及常见架构）自动匹配 Release 资产作为「下载最新版」默认项，并在下载列表中标注「本机」。
 - 数据表：`workbench_project`（迁移见 `backend/src/main/resources/db/migration/V6__workbench.sql`）。同步策略：`asset_mode=all` 自动包含全部 Release 资产；`selected` 按已选文件名匹配，新版本无匹配时回退为全部资产并写入 `sync_error` 提示管理员确认。
 
 ### AI 治理（仅 ADMIN）

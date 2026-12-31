@@ -3,7 +3,7 @@ import { getDb } from '../../db/client'
 import { workbenchProject } from '../../db/schema'
 import { clearCache } from '../../cache'
 import { AppError } from '../../http/result'
-import { getDownloadPrefix, getGithubToken } from './settings'
+import { getDownloadMode, getDownloadPrefix, getGithubToken } from './settings'
 import type { WorkbenchAsset } from './types'
 
 export type UpstreamCandidate = {
@@ -12,6 +12,8 @@ export type UpstreamCandidate = {
 }
 
 export type DownloadTarget = {
+  /** 浏览器直连模式下 302 跳转的目标地址 */
+  redirectUrl: string
   candidates: UpstreamCandidate[]
   filename: string
   contentType?: string
@@ -68,6 +70,8 @@ export async function resolveDownload(projectId: number, assetKey: string): Prom
           { url: githubUrl, headers: { 'User-Agent': 'blog-workbench' } },
         ]
     return {
+      // 直连模式：无前缀时走 codeload（少一次重定向），有前缀时走镜像加速
+      redirectUrl: prefix ? applyPrefix(githubUrl, prefix) : codeloadUrl,
       candidates,
       filename: `${repoName}-${branch.replace(/\//g, '-')}.${ext}`,
     }
@@ -103,7 +107,12 @@ export async function resolveDownload(projectId: number, assetKey: string): Prom
       ]
     : [apiCandidate, directBrowserCandidate]
 
-  return { candidates, filename: asset.name, contentType: asset.contentType }
+  return {
+    redirectUrl: prefix ? applyPrefix(asset.downloadUrl, prefix) : asset.downloadUrl,
+    candidates,
+    filename: asset.name,
+    contentType: asset.contentType,
+  }
 }
 
 async function fetchCandidate(candidate: UpstreamCandidate): Promise<Response> {
@@ -122,8 +131,34 @@ async function fetchCandidate(candidate: UpstreamCandidate): Promise<Response> {
   }
 }
 
-export async function proxyDownload(projectId: number, assetKey: string): Promise<Response> {
+async function incrementDownloadCount(projectId: number): Promise<void> {
+  try {
+    const db = getDb()
+    await db
+      .update(workbenchProject)
+      .set({ downloadCount: sql`${workbenchProject.downloadCount} + 1` })
+      .where(eq(workbenchProject.id, projectId))
+    clearCache('public:workbench')
+  } catch {
+    // 计数失败不影响下载
+  }
+}
+
+export async function handleWorkbenchDownload(projectId: number, assetKey: string): Promise<Response> {
   const target = await resolveDownload(projectId, assetKey)
+  const mode = await getDownloadMode()
+
+  if (mode === 'redirect') {
+    await incrementDownloadCount(projectId)
+    return new Response(null, {
+      status: 302,
+      headers: {
+        Location: target.redirectUrl,
+        'Cache-Control': 'no-store',
+      },
+    })
+  }
+
   let upstream: Response | null = null
   let lastStatus = 0
   let lastError: unknown = null
@@ -163,16 +198,7 @@ export async function proxyDownload(projectId: number, assetKey: string): Promis
     )
   }
 
-  try {
-    const db = getDb()
-    await db
-      .update(workbenchProject)
-      .set({ downloadCount: sql`${workbenchProject.downloadCount} + 1` })
-      .where(eq(workbenchProject.id, projectId))
-    clearCache('public:workbench')
-  } catch {
-    // 计数失败不影响下载
-  }
+  await incrementDownloadCount(projectId)
 
   const filename = target.filename || 'download'
   const asciiName = filename.replace(/[^\x20-\x7e]/g, '_').replace(/["\\]/g, '_')

@@ -74,7 +74,7 @@
           :title="`下载 ${defaultTarget.name}`"
         >
           <Download :size="18" />
-          下载最新版
+          {{ primaryLabel }}
         </a>
         <a
           v-else-if="project.release?.url"
@@ -114,7 +114,18 @@
       <p class="wb-card__downloads-title">下载项（{{ downloadTargets.length }}）</p>
       <ul class="wb-download-list">
         <li v-for="item in downloadTargets" :key="item.key" class="wb-download-row">
-          <span class="wb-download-row__name">{{ item.name }}</span>
+          <span class="wb-download-row__name">
+            <span class="wb-download-row__filename">{{ item.name }}</span>
+            <UiTag
+              v-if="recommendedKey && item.key === recommendedKey"
+              size="small"
+              type="primary"
+              effect="plain"
+              class="wb-download-row__badge"
+            >
+              本机
+            </UiTag>
+          </span>
           <span v-if="item.size" class="wb-download-row__size">{{ formatBytes(item.size) }}</span>
           <a class="ui-btn ui-btn--small" :href="downloadUrl(item.key)" :aria-label="`下载 ${item.name}`">
             <Download :size="18" />
@@ -127,7 +138,7 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import {
   ArrowRight,
   ChevronDown,
@@ -142,12 +153,35 @@ import {
 } from 'lucide-vue-next'
 import { formatDate } from '@/utils/format'
 import { workbenchDownloadUrl } from '@/api/workbench'
+import {
+  detectPlatform,
+  detectPlatformDetailed,
+  isJunkAsset,
+  osLabelFor,
+  pickAssetForPlatform
+} from '@/utils/platform'
 
 const props = defineProps({
   project: { type: Object, required: true }
 })
 
 const expanded = ref(false)
+const platform = ref(detectPlatform())
+
+onMounted(async () => {
+  const detailed = await detectPlatformDetailed()
+  if (detailed.os !== platform.value.os || detailed.arch !== platform.value.arch) {
+    platform.value = detailed
+  }
+})
+
+/** 适合当前操作系统与架构的 Release 资产（无匹配时为 null） */
+const matchedAsset = computed(() => {
+  if (props.project.internal) return null
+  return pickAssetForPlatform(props.project.assets, platform.value)
+})
+
+const recommendedKey = computed(() => (matchedAsset.value ? String(matchedAsset.value.id) : ''))
 
 const avatarUrl = computed(() => props.project.meta?.avatarUrl || '')
 
@@ -185,11 +219,25 @@ const downloadTargets = computed(() => {
 const defaultTarget = computed(() => {
   const targets = downloadTargets.value
   if (!targets.length) return null
-  const firstAsset = (props.project.assets || [])[0]
+  if (recommendedKey.value) {
+    const matched = targets.find((t) => t.key === recommendedKey.value)
+    if (matched) return matched
+  }
+  const assets = Array.isArray(props.project.assets) ? props.project.assets : []
+  const firstAsset = assets.find((a) => !isJunkAsset(a.name)) || assets[0]
   if (firstAsset) {
     return targets.find((t) => t.key === String(firstAsset.id)) || targets[0]
   }
   return targets[0]
+})
+
+const primaryLabel = computed(() => {
+  if (recommendedKey.value) {
+    const label = osLabelFor(platform.value.os)
+    if (label) return `下载 ${label} 版`
+    return '下载本机版'
+  }
+  return '下载最新版'
 })
 
 function downloadUrl(key) {
@@ -395,11 +443,22 @@ function formatBytes(value) {
 .wb-download-row__name {
   flex: 1;
   min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font-family: var(--font-mono);
   font-size: 14px;
   line-height: 1.5;
   color: var(--text-primary);
+}
+
+.wb-download-row__filename {
+  min-width: 0;
   overflow-wrap: anywhere;
+}
+
+.wb-download-row__badge {
+  flex: none;
 }
 
 .wb-download-row__size {

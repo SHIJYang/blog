@@ -53,6 +53,7 @@ const projectSchema = z.object({
 const settingsSchema = z.object({
   githubToken: z.string().max(500).nullable().optional(),
   downloadPrefix: z.string().max(500).optional(),
+  downloadMode: z.enum(['redirect', 'proxy']).optional(),
 })
 
 function toProjectInput(body: z.infer<typeof projectSchema>): WorkbenchProjectInput {

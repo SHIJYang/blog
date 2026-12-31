@@ -325,6 +325,16 @@
           </UiButton>
         </UiFormItem>
 
+        <UiFormItem label="下载方式">
+          <UiRadioGroup v-model="settingsForm.downloadMode">
+            <UiRadio value="redirect">浏览器直连（推荐，下载更快）</UiRadio>
+            <UiRadio value="proxy">服务端代理（兼容性更好，经服务器中转）</UiRadio>
+          </UiRadioGroup>
+          <p class="form-hint">
+            直连模式会跳转到 GitHub 或下方加速前缀，由浏览器直接下载，速度更快；若服务器或访客网络无法直连 GitHub，可切换为服务端代理。
+          </p>
+        </UiFormItem>
+
         <UiFormItem label="下载加速前缀（可选）">
           <UiInput
             v-model="settingsForm.downloadPrefix"
@@ -395,8 +405,8 @@ const form = reactive({
 
 const settingsVisible = ref(false)
 const settingsSaving = ref(false)
-const settings = reactive({ hasToken: false, tokenSource: 'none', tokenMask: '', downloadPrefix: '' })
-const settingsForm = reactive({ githubToken: '', downloadPrefix: '' })
+const settings = reactive({ hasToken: false, tokenSource: 'none', tokenMask: '', downloadPrefix: '', downloadMode: 'redirect' })
+const settingsForm = reactive({ githubToken: '', downloadPrefix: '', downloadMode: 'redirect' })
 
 const allAssetsChecked = computed(
   () => form.assets.length > 0 && checkedAssetIds.value.length === form.assets.length
@@ -710,23 +720,29 @@ function applySettings(data) {
   settings.tokenSource = data?.tokenSource || 'none'
   settings.tokenMask = data?.tokenMask || ''
   settings.downloadPrefix = data?.downloadPrefix || ''
+  settings.downloadMode = data?.downloadMode === 'proxy' ? 'proxy' : 'redirect'
 }
 
 async function openSettings() {
   settingsForm.githubToken = ''
   settingsForm.downloadPrefix = settings.downloadPrefix || ''
+  settingsForm.downloadMode = settings.downloadMode || 'redirect'
   settingsVisible.value = true
   try {
     const data = await getWorkbenchSettings()
     applySettings(data)
     settingsForm.downloadPrefix = settings.downloadPrefix || ''
+    settingsForm.downloadMode = settings.downloadMode || 'redirect'
   } catch {
     // 请求拦截器已提示
   }
 }
 
 async function handleSaveSettings() {
-  const payload = { downloadPrefix: settingsForm.downloadPrefix.trim() }
+  const payload = {
+    downloadPrefix: settingsForm.downloadPrefix.trim(),
+    downloadMode: settingsForm.downloadMode === 'proxy' ? 'proxy' : 'redirect'
+  }
   if (settingsForm.githubToken.trim()) payload.githubToken = settingsForm.githubToken.trim()
   settingsSaving.value = true
   try {
