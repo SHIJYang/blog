@@ -89,7 +89,7 @@
         @stop="stopGeneration"
         @attach="chatImgInput?.click()"
       >
-        <template #attach-icon><ImagePlus :size="15" /></template>
+        <template #attach-icon><ImagePlus :size="18" /></template>
       </DawnPromptComposer>
     </div>
   </div>
@@ -297,17 +297,17 @@ async function sendImage(file: File) {
 .chat-head {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 16px 20px;
+  gap: 16px;
+  padding: 16px 24px;
   border-bottom: 1px solid var(--border);
 }
 
 .chat-cover {
-  width: 52px;
-  height: 52px;
+  width: 48px;
+  height: 48px;
   flex-shrink: 0;
   object-fit: cover;
-  border-radius: 4px;
+  border-radius: 6px;
   border: 1px solid var(--border);
   background: var(--surface);
 }
@@ -315,16 +315,16 @@ async function sendImage(file: File) {
 .chat-head__meta {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
   min-width: 0;
 }
 
 .chat-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1.15rem;
+  font-size: 19px;
   font-weight: 600;
-  letter-spacing: -0.01em;
+  line-height: 1.4;
   color: var(--text-primary);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -345,8 +345,8 @@ async function sendImage(file: File) {
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 22px 20px;
+  gap: 16px;
+  padding: 24px;
 }
 
 .msg {
@@ -359,9 +359,9 @@ async function sendImage(file: File) {
 
 .bubble {
   max-width: 78%;
-  padding: 10px 14px;
-  font-size: 0.93rem;
-  line-height: 1.75;
+  padding: 12px 16px;
+  font-size: 15px;
+  line-height: 1.6;
   white-space: pre-wrap;
   word-break: break-word;
 }
@@ -370,14 +370,14 @@ async function sendImage(file: File) {
   color: var(--text-primary);
   background: var(--surface);
   border: 1px solid var(--border-subtle);
-  border-radius: 12px 12px 12px 2px;
+  border-radius: 12px 12px 12px 6px;
 }
 
 .bubble--me {
   color: var(--text-primary);
   background: #eedbb0;
   border: 1px solid var(--accent-medium);
-  border-radius: 12px 12px 2px 12px;
+  border-radius: 12px 12px 6px 12px;
 }
 
 .bubble--typing {
@@ -390,16 +390,15 @@ async function sendImage(file: File) {
 .answer-card {
   width: 100%;
   max-width: 100%;
-  padding: 12px 14px;
-  border-radius: 14px;
-  background: linear-gradient(180deg, var(--bg-elevated), #f8f4ea);
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--bg-elevated);
   border: 1px solid var(--border);
-  box-shadow: var(--shadow-soft);
 }
 
 .dawn-tool-list {
   list-style: none;
-  margin: 10px 0 0;
+  margin: 12px 0 0;
   padding: 0;
 }
 
@@ -419,97 +418,30 @@ async function sendImage(file: File) {
   display: block;
   max-width: 200px;
   max-height: 220px;
-  margin-bottom: 6px;
-  border-radius: 4px;
+  margin-bottom: 8px;
+  border-radius: 6px;
   object-fit: cover;
 }
 
 .chat-input {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 16px;
+  padding: 16px 24px;
   border-top: 1px solid var(--border);
   background: var(--bg-elevated);
-  border-radius: 0 0 14px 14px;
-}
-
-.attach-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  flex-shrink: 0;
-  color: var(--text-secondary);
-  background: transparent;
-  border: 1px solid var(--border);
-  border-radius: 2px;
-  cursor: pointer;
-  transition: color 0.2s, border-color 0.2s;
-}
-
-.attach-btn:hover:not(:disabled) {
-  color: var(--accent-strong);
-  border-color: var(--accent-medium);
-}
-
-.attach-btn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.chat-text {
-  flex: 1;
-  min-width: 0;
-  height: 40px;
-  padding: 0 12px;
-  font-size: 14px;
-  color: var(--text-primary);
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 2px;
-  outline: none;
-  transition: border-color 0.2s;
-}
-
-.chat-text::placeholder {
-  color: var(--text-muted);
-}
-
-.chat-text:focus {
-  border-color: var(--accent);
-}
-
-.send-btn {
-  flex-shrink: 0;
-  height: 40px;
-  padding: 0 18px;
-  font-family: var(--font-ui);
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--ui-primary-text);
-  background: var(--ui-primary-bg);
-  border: 1px solid var(--ui-primary-border);
-  border-radius: 2px;
-  cursor: pointer;
-  transition: background 0.2s;
-}
-
-.send-btn:hover:not(:disabled) {
-  background: var(--ui-primary-hover);
-}
-
-.send-btn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
 }
 
 @media (max-width: 640px) {
+  .chat-head {
+    padding: 16px;
+  }
+
   .chat-messages {
     max-height: 46vh;
     min-height: 240px;
-    padding: 16px 14px;
+    padding: 16px;
+  }
+
+  .chat-input {
+    padding: 12px 16px;
   }
 
   .bubble {

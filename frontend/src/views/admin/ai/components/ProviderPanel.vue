@@ -345,29 +345,30 @@ onMounted(reload)
 .provider-panel {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 24px;
 }
 
 .provider-toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
+  gap: 16px;
 
   h3 {
     margin: 0;
     color: var(--text-primary);
     font-family: var(--font-display);
-    font-size: 1.15rem;
+    font-size: 19px;
     font-weight: 600;
+    line-height: 1.4;
   }
 
   p {
-    margin: 5px 0 0;
+    margin: 8px 0 0;
     max-width: 680px;
     color: var(--text-secondary);
-    font-size: 12.5px;
-    line-height: 1.65;
+    font-size: 14px;
+    line-height: 1.6;
   }
 }
 
@@ -383,34 +384,34 @@ onMounted(reload)
 }
 
 .provider-loading {
-  padding: 10px 0;
+  padding: 12px 0;
 }
 
 .provider-empty {
   padding: 12px 0;
   background: var(--bg-elevated);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--border);
   border-radius: 10px;
 }
 
 .provider-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: 12px;
 }
 
 .provider-card {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 14px;
+  gap: 12px;
+  padding: 16px;
   background: var(--bg-elevated);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--border);
   border-radius: 10px;
 
   &.is-active {
-    border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
-    box-shadow: inset 0 2px 0 var(--accent);
+    border-color: var(--accent);
+    background: var(--accent-soft);
   }
 
   &.is-off .provider-meta {
@@ -447,27 +448,27 @@ onMounted(reload)
   > div {
     display: grid;
     grid-template-columns: 74px minmax(0, 1fr);
-    gap: 10px;
+    gap: 8px;
     align-items: baseline;
   }
 
   dt {
     color: var(--text-muted);
-    font-size: 11.5px;
+    font-size: 12px;
   }
 
   dd {
     min-width: 0;
     margin: 0;
     color: var(--text-primary);
-    font-size: 12.5px;
+    font-size: 14px;
     overflow-wrap: anywhere;
   }
 }
 
 .provider-url {
   font-family: var(--font-mono);
-  font-size: 11.5px !important;
+  font-size: 12px !important;
   color: var(--text-secondary) !important;
 }
 
@@ -480,9 +481,9 @@ onMounted(reload)
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   margin-top: auto;
-  padding-top: 10px;
+  padding-top: 12px;
   border-top: 1px solid var(--border-subtle);
 }
 
@@ -495,7 +496,7 @@ onMounted(reload)
 .form-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 14px;
+  gap: 0 16px;
 }
 
 @media (max-width: 1080px) {

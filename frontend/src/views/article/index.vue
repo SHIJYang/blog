@@ -22,7 +22,7 @@
       <header class="article-hero">
         <div class="container">
           <router-link to="/blog" class="back-link">
-            <ArrowLeft :size="14" />
+            <ArrowLeft :size="18" />
             全部文章
           </router-link>
 
@@ -74,7 +74,7 @@
 
     <!-- 空状态 -->
     <div v-else class="article-empty container">
-      <FileQuestion :size="40" :stroke-width="1.2" />
+      <FileQuestion :size="28" :stroke-width="1.5" />
       <p class="empty-title">文章不存在</p>
       <div class="empty-actions">
         <UiButton v-if="loadError" @click="loadArticle">重新加载</UiButton>
@@ -250,7 +250,7 @@ function setupReveal() {
 .read-progress-bar {
   height: 100%;
   transform-origin: left center;
-  background: linear-gradient(90deg, var(--accent-medium), var(--accent));
+  background: var(--accent);
 }
 
 /* ============ 加载骨架 ============ */
@@ -260,7 +260,7 @@ function setupReveal() {
   align-items: center;
   gap: 16px;
   padding-top: 64px;
-  padding-bottom: 80px;
+  padding-bottom: 64px;
 }
 
 .sk-chip {
@@ -280,7 +280,7 @@ function setupReveal() {
 .sk-meta {
   width: 260px;
   height: 16px;
-  margin-top: 6px;
+  margin-top: 8px;
 }
 
 .sk-cover {
@@ -295,11 +295,11 @@ function setupReveal() {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  margin-top: 28px;
-  padding: 44px 48px;
+  margin-top: 32px;
+  padding: 48px;
   background: var(--bg-elevated);
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 12px;
 }
 
 .sk-line {
@@ -314,11 +314,11 @@ function setupReveal() {
 .back-link {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   font-family: var(--font-ui);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
   color: var(--text-secondary);
   transition: color 0.2s;
 }
@@ -348,19 +348,19 @@ function setupReveal() {
   flex-wrap: wrap;
   justify-content: center;
   gap: 8px;
-  margin-bottom: 22px;
+  margin-bottom: 24px;
 }
 
 .category-chip {
   font-family: var(--font-ui);
   font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
+  font-weight: 500;
+  letter-spacing: 0.02em;
   color: var(--accent-strong);
   background: var(--accent-soft);
   border: 1px solid var(--accent-medium);
-  padding: 3px 12px;
-  border-radius: 2px;
+  padding: 4px 8px;
+  border-radius: 6px;
 }
 
 .tag-chip {
@@ -369,19 +369,18 @@ function setupReveal() {
   letter-spacing: 0.02em;
   color: var(--text-secondary);
   border: 1px solid var(--border);
-  padding: 3px 10px;
-  border-radius: 2px;
+  padding: 4px 8px;
+  border-radius: 6px;
 }
 
 .hero-cover {
   max-width: 960px;
-  margin: 44px auto 0;
+  margin: 48px auto 0;
   aspect-ratio: 16 / 9;
-  border-radius: 4px;
+  border-radius: 12px;
   overflow: hidden;
   border: 1px solid var(--border);
   background: var(--surface);
-  box-shadow: var(--shadow-soft);
 }
 
 .hero-cover img {
@@ -395,7 +394,7 @@ function setupReveal() {
 .article-body {
   display: grid;
   grid-template-columns: minmax(0, 720px) 208px;
-  gap: 64px;
+  gap: 48px;
   justify-content: center;
   align-items: start;
   padding: 8px 0 96px;
@@ -414,18 +413,18 @@ function setupReveal() {
 /* 窄屏折叠目录 */
 .mobile-toc {
   display: none;
-  margin-bottom: 18px;
+  margin-bottom: 16px;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 12px;
   background: var(--bg-elevated);
 }
 
 .mobile-toc__summary {
   padding: 12px 16px;
   font-family: var(--font-ui);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
   color: var(--text-secondary);
   cursor: pointer;
   list-style: none;
@@ -441,7 +440,7 @@ function setupReveal() {
 .mobile-toc__summary::after {
   content: '+';
   font-weight: 400;
-  font-size: 16px;
+  font-size: 18px;
   color: var(--text-muted);
 }
 
@@ -452,7 +451,7 @@ function setupReveal() {
 .mobile-toc__list {
   list-style: none;
   margin: 0;
-  padding: 0 16px 14px;
+  padding: 0 16px 12px;
   border-top: 1px solid var(--border-subtle);
   max-height: 46vh;
   overflow-y: auto;
@@ -460,9 +459,9 @@ function setupReveal() {
 
 .mobile-toc__list li a {
   display: block;
-  padding: 7px 0;
+  padding: 8px 0;
   font-family: var(--font-ui);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.5;
   color: var(--text-secondary);
 }
@@ -472,11 +471,11 @@ function setupReveal() {
 }
 
 .mobile-toc__list .level-2 a {
-  padding-left: 14px;
+  padding-left: 16px;
 }
 
 .mobile-toc__list .level-3 a {
-  padding-left: 28px;
+  padding-left: 24px;
   font-size: 12px;
 }
 
@@ -485,22 +484,9 @@ function setupReveal() {
   position: relative;
   background: var(--bg-elevated);
   border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 48px 52px 40px;
+  border-radius: 12px;
+  padding: 48px 48px 32px;
   overflow: hidden;
-  box-shadow: var(--shadow-soft);
-}
-
-/* 顶部金色发丝线 */
-.paper::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, #d9b45e 30%, #d9b45e 70%, transparent);
-  opacity: 0.6;
 }
 
 /* 文末标记 */
@@ -508,22 +494,18 @@ function setupReveal() {
   display: flex;
   align-items: center;
   gap: 16px;
-  margin-top: 56px;
+  margin-top: 48px;
 }
 
 .end-line {
   flex: 1;
   height: 1px;
-  background: linear-gradient(90deg, transparent, var(--border));
-}
-
-.end-line:last-child {
-  background: linear-gradient(90deg, var(--border), transparent);
+  background: var(--border);
 }
 
 .end-mark {
   font-family: var(--font-body);
-  font-size: 13px;
+  font-size: 14px;
   letter-spacing: 0.3em;
   text-indent: 0.3em;
   color: var(--text-muted);
@@ -569,29 +551,25 @@ function setupReveal() {
 /* ============ 回到顶部 ============ */
 .to-top {
   position: fixed;
-  right: 28px;
+  right: 24px;
   bottom: 32px;
   z-index: 80;
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
   color: var(--text-secondary);
-  background: rgba(255, 253, 248, 0.9);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: var(--bg-elevated);
   border: 1px solid var(--border);
-  box-shadow: 0 4px 16px rgba(60, 45, 15, 0.08);
   cursor: pointer;
-  transition: color 0.3s, border-color 0.3s, transform 0.3s;
+  transition: color 0.2s, border-color 0.2s;
 }
 
 .to-top:hover {
   color: var(--accent-strong);
   border-color: var(--accent-medium);
-  transform: translateY(-3px);
 }
 
 /* ============ 过渡 ============ */
@@ -614,34 +592,34 @@ function setupReveal() {
   justify-content: center;
   gap: 8px;
   min-height: 56vh;
-  padding-top: 40px;
-  padding-bottom: 60px;
+  padding-top: 48px;
+  padding-bottom: 48px;
   color: var(--text-muted);
   text-align: center;
 }
 
 .article-empty svg {
   opacity: 0.5;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .empty-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1.8rem;
+  font-size: var(--fs-title);
   color: var(--text-primary);
 }
 
 .empty-sub {
   margin: 0;
   font-family: var(--font-body);
-  font-size: 0.95rem;
+  font-size: 15px;
 }
 
 .empty-actions {
   display: flex;
-  gap: 10px;
-  margin-top: 22px;
+  gap: 12px;
+  margin-top: 24px;
 }
 
 /* ============ 响应式 ============ */
@@ -651,7 +629,7 @@ function setupReveal() {
     max-width: 744px;
     margin: 0 auto;
     gap: 0;
-    padding: 4px 0 72px;
+    padding: 4px 0 64px;
   }
 
   .article-toc {
@@ -663,17 +641,17 @@ function setupReveal() {
   }
 
   .paper {
-    padding: 40px 40px 34px;
+    padding: 32px 32px 24px;
   }
 }
 
 @media (max-width: 768px) {
   .article-hero {
-    padding: 20px 0 30px;
+    padding: 24px 0 32px;
   }
 
   .hero-inner {
-    margin-top: 18px;
+    margin-top: 16px;
   }
 
   .hero-chips {
@@ -681,32 +659,32 @@ function setupReveal() {
   }
 
   .hero-cover {
-    margin-top: 28px;
+    margin-top: 24px;
   }
 
   .paper {
-    padding: 28px 20px 24px;
+    padding: 24px 16px 24px;
   }
 
   .article-end {
-    margin-top: 40px;
+    margin-top: 32px;
   }
 
   .to-top {
     right: 16px;
-    bottom: 20px;
-    width: 38px;
-    height: 38px;
+    bottom: 16px;
+    width: 44px;
+    height: 44px;
   }
 
   .sk-paper {
-    padding: 28px 20px;
+    padding: 24px 16px;
   }
 }
 
 @media (max-width: 420px) {
   .paper {
-    padding: 24px 16px 20px;
+    padding: 24px 16px;
   }
 }
 </style>

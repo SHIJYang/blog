@@ -234,9 +234,9 @@ const handleLogout = () => {
 .sidebar-logo {
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 12px;
   height: 64px;
-  padding: 0 18px;
+  padding: 0 16px;
   border-bottom: 1px solid var(--border-subtle);
   flex-shrink: 0;
 }
@@ -257,7 +257,7 @@ const handleLogout = () => {
   font-size: 15px;
   font-weight: 600;
   background: var(--accent-strong);
-  border-radius: 8px;
+  border-radius: 6px;
 }
 
 .sidebar-logo__copy {
@@ -270,9 +270,9 @@ const handleLogout = () => {
   overflow: hidden;
   color: var(--text-primary);
   font-family: var(--font-display);
-  font-size: 1.05rem;
+  font-size: 15px;
   font-weight: 600;
-  line-height: 1.25;
+  line-height: 1.4;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -288,12 +288,12 @@ const handleLogout = () => {
 }
 
 .sidebar-section {
-  padding: 16px 20px 6px;
+  padding: 16px 16px 8px;
   color: var(--text-muted);
   font-family: var(--font-ui);
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
 }
 
 .sidebar-section:first-child {
@@ -302,12 +302,12 @@ const handleLogout = () => {
 
 .sidebar-menu :deep(.ui-menu-item) {
   height: 40px;
-  margin: 1px 10px;
+  margin: 4px 8px;
   padding-left: 12px;
   padding-right: 12px;
-  border-radius: 6px;
+  border-radius: 10px;
   font-family: var(--font-ui);
-  font-size: 13.5px;
+  font-size: 14px;
 }
 
 .sidebar-menu :deep(.ui-menu-item__icon) {
@@ -315,7 +315,7 @@ const handleLogout = () => {
   align-items: center;
   justify-content: center;
   width: 18px;
-  margin-right: 9px;
+  margin-right: 8px;
   color: var(--text-muted);
 }
 
@@ -335,7 +335,7 @@ const handleLogout = () => {
 
 .is-narrow .sidebar-menu :deep(.ui-menu-item) {
   justify-content: center;
-  margin: 2px 8px;
+  margin: 4px 8px;
   padding: 0;
 }
 
@@ -357,10 +357,9 @@ const handleLogout = () => {
   justify-content: space-between;
   gap: 16px;
   height: 64px;
-  padding: 0 28px;
-  background: color-mix(in srgb, var(--bg-elevated) 88%, transparent);
+  padding: 0 24px;
+  background: var(--bg-elevated);
   border-bottom: 1px solid var(--border-subtle);
-  backdrop-filter: blur(10px);
 }
 
 .header-left {
@@ -372,7 +371,7 @@ const handleLogout = () => {
 .header-title {
   color: var(--text-primary);
   font-family: var(--font-display);
-  font-size: 1.1rem;
+  font-size: 19px;
   font-weight: 600;
   letter-spacing: -0.01em;
   white-space: nowrap;
@@ -381,16 +380,16 @@ const handleLogout = () => {
 .header-right {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 16px;
   min-width: 0;
 }
 
 .header-front-link {
   color: var(--text-secondary);
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 500;
   white-space: nowrap;
-  transition: color 0.2s;
+  transition: color 0.18s;
 }
 
 .header-front-link:hover {
@@ -403,7 +402,7 @@ const handleLogout = () => {
   gap: 8px;
   color: var(--text-primary);
   font-family: var(--font-ui);
-  font-size: 13.5px;
+  font-size: 14px;
   cursor: pointer;
   outline: none;
 }
@@ -422,12 +421,12 @@ const handleLogout = () => {
 }
 
 .header-role {
-  padding: 2px 7px;
+  padding: 4px 8px;
   color: var(--accent-strong);
-  font-size: 11px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 500;
   background: var(--accent-soft);
-  border-radius: 3px;
+  border-radius: 6px;
 }
 
 .header-arrow {
@@ -436,20 +435,18 @@ const handleLogout = () => {
 
 .layout-main {
   flex: 1;
-  padding: 20px 24px 28px;
+  padding: 24px 24px 32px;
   overflow-y: auto;
-  background:
-    radial-gradient(900px 360px at 85% -10%, rgba(184, 134, 11, 0.06), transparent 70%),
-    var(--bg);
+  background: var(--bg);
 }
 
 @media (max-width: 760px) {
   .layout-header {
-    padding: 0 14px;
+    padding: 0 16px;
   }
 
   .layout-main {
-    padding: 12px 12px 20px;
+    padding: 16px 12px 24px;
   }
 
   .header-front-link {
@@ -468,7 +465,7 @@ const handleLogout = () => {
   }
 
   .sidebar-menu :deep(.ui-menu-item) {
-    margin: 2px 6px;
+    margin: 4px 8px;
     padding: 0;
     justify-content: center;
   }
@@ -478,11 +475,11 @@ const handleLogout = () => {
   }
 
   .layout-header {
-    padding: 0 10px;
+    padding: 0 12px;
   }
 
   .layout-main {
-    padding: 10px 10px 18px;
+    padding: 12px 12px 16px;
   }
 }
 </style>

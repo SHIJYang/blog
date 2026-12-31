@@ -160,7 +160,7 @@ defineExpose({
 
     .aie-content {
       padding: 16px 24px;
-      font-size: 1rem;
+      font-size: 15px;
       line-height: 1.8;
       color: var(--text-primary);
       min-height: 400px;
@@ -196,14 +196,14 @@ defineExpose({
       pre {
         background-color: #1d1b18;
         color: #e8e2d6;
-        border-radius: 8px;
+        border-radius: 6px;
         padding: 16px;
         overflow-x: auto;
       }
 
       img {
         max-width: 100%;
-        border-radius: 8px;
+        border-radius: 6px;
       }
     }
   }

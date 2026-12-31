@@ -140,14 +140,14 @@ async function copyToClipboard() {
 <style scoped>
 .image-uploader {
   max-width: 560px;
-  margin: 20px auto;
+  margin: 24px auto;
   font-family: var(--font-ui);
 }
 
 .drop-area {
   border: 2px dashed var(--border);
-  border-radius: 14px;
-  padding: 40px 20px;
+  border-radius: 12px;
+  padding: 40px 24px;
   text-align: center;
   cursor: pointer;
   background-color: var(--bg-elevated);
@@ -186,14 +186,14 @@ async function copyToClipboard() {
 }
 
 .upload-result {
-  margin-top: 20px;
+  margin-top: 24px;
 }
 
 .thumb-preview {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 10px;
+  gap: 12px;
+  margin-bottom: 12px;
 
   img {
     max-width: 120px;
@@ -210,7 +210,7 @@ async function copyToClipboard() {
 .url-box {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .url-box .ui-input {
@@ -218,7 +218,7 @@ async function copyToClipboard() {
 }
 
 .error-msg {
-  margin-top: 15px;
+  margin-top: 16px;
   color: var(--danger);
   font-size: 14px;
 }

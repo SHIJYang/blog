@@ -25,7 +25,7 @@
               aria-label="关闭"
               @click="close"
             >
-              ×
+              <X :size="18" />
             </button>
           </header>
           <div class="ui-dialog__body">
@@ -42,6 +42,7 @@
 
 <script setup>
 import { computed, onBeforeUnmount, onMounted, useAttrs, watch } from 'vue'
+import { X } from 'lucide-vue-next'
 
 defineOptions({ inheritAttrs: false })
 const props = defineProps({

@@ -5,7 +5,7 @@
         <UiverseTextHover :text="siteName" />
       </router-link>
       <router-link to="/" class="login-back">
-        <ArrowLeft :size="14" />
+        <ArrowLeft :size="18" />
         返回首页
       </router-link>
     </div>
@@ -291,7 +291,6 @@ function switchMode(next) {
   display: flex;
   flex-direction: column;
   background-color: var(--bg);
-  background-image: radial-gradient(900px 420px at 50% -120px, rgba(184, 134, 11, 0.09), transparent 70%);
 }
 
 .login-top {
@@ -303,7 +302,7 @@ function switchMode(next) {
 
 .login-brand {
   font-family: var(--font-display);
-  font-size: 1.5rem;
+  font-size: 21px;
   font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--text-primary);
@@ -312,9 +311,9 @@ function switchMode(next) {
 .login-back {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   font-family: var(--font-ui);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   color: var(--text-secondary);
   transition: color 0.2s;
@@ -329,7 +328,7 @@ function switchMode(next) {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 24px 24px 80px;
+  padding: 24px 24px 48px;
 }
 
 .login-card {
@@ -343,10 +342,10 @@ function switchMode(next) {
 .login-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 3.4rem;
+  font-size: var(--fs-display);
   font-weight: 500;
-  letter-spacing: -0.035em;
-  line-height: 1;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
   color: var(--text-primary);
 }
 
@@ -354,7 +353,7 @@ function switchMode(next) {
   width: 40px;
   height: 1px;
   background: var(--accent);
-  margin: 30px 0 34px;
+  margin: 24px 0 32px;
 }
 
 .login-form {
@@ -362,49 +361,11 @@ function switchMode(next) {
 }
 
 .field {
-  margin-bottom: 26px;
-}
-
-.field label {
-  display: block;
-  margin-bottom: 6px;
-  font-family: var(--font-ui);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  color: var(--text-primary);
-}
-
-.field input {
-  width: 100%;
-  padding: 8px 0;
-  font-family: var(--font-ui);
-  font-size: 1.05rem;
-  color: var(--text-primary);
-  background: transparent;
-  border: none;
-  border-bottom: 1px solid var(--text-primary);
-  border-radius: 0;
-  outline: none;
-  transition: border-color 0.25s, box-shadow 0.25s;
-}
-
-.field input::placeholder {
-  color: var(--text-muted);
-  font-size: 0.88rem;
-}
-
-.field input:focus {
-  border-bottom-color: var(--accent);
-  box-shadow: 0 1px 0 0 var(--accent);
-}
-
-.field input[aria-invalid='true'] {
-  border-bottom-color: var(--danger);
+  margin-bottom: 24px;
 }
 
 .field-error {
-  margin: 6px 0 0;
+  margin: 8px 0 0;
   font-family: var(--font-ui);
   font-size: 12px;
   color: var(--danger);
@@ -412,86 +373,42 @@ function switchMode(next) {
 
 .form-error {
   margin: 0 0 16px;
-  padding: 10px 14px;
+  padding: 12px 16px;
   font-family: var(--font-ui);
-  font-size: 13px;
+  font-size: 14px;
   color: var(--danger);
   background: rgba(180, 69, 47, 0.08);
   border: 1px solid rgba(180, 69, 47, 0.25);
-  border-radius: 2px;
+  border-radius: 10px;
   text-align: center;
 }
 
 .login-dawn-btn {
   width: 100%;
-  margin-top: 6px;
-  height: 48px;
-}
-
-.submit-btn {
-  width: 100%;
-  margin-top: 6px;
-  padding: 15px 0;
-  font-family: var(--font-ui);
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  color: var(--ui-primary-text);
-  background: var(--ui-primary-bg);
-  border: 1px solid var(--ui-primary-border);
-  border-radius: 2px;
-  cursor: pointer;
-  transition: background 0.25s, letter-spacing 0.25s;
-}
-
-.submit-btn:hover:not(:disabled) {
-  background: var(--ui-primary-hover);
-  letter-spacing: 0.16em;
-}
-
-.submit-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+  margin-top: 8px;
 }
 
 .login-foot {
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin-top: 34px;
+  gap: 8px;
+  margin-top: 32px;
   font-family: var(--font-ui);
-  font-size: 13px;
+  font-size: 14px;
   color: var(--text-muted);
-}
-
-.switch-link {
-  padding: 8px 4px;
-  margin: -8px 0;
-  background: none;
-  border: none;
-  font-family: var(--font-ui);
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-primary);
-  cursor: pointer;
-  transition: color 0.2s;
-}
-
-.switch-link:hover {
-  color: var(--accent-strong);
 }
 
 @media (max-width: 480px) {
   .login-top {
-    padding: 18px 20px;
+    padding: 16px;
   }
 
   .login-title {
-    font-size: 2.6rem;
+    font-size: var(--fs-display-sm);
   }
 
   .login-main {
-    padding-bottom: 56px;
+    padding-bottom: 48px;
   }
 }
 </style>

@@ -13,7 +13,7 @@
 
 <script setup>
 /**
- * DawnUI · Follow Button / pill button 本地化移植
+ * DawnUI · 主操作按钮本地化版本
  * Required Notice: Copyright 2026 清晨方白晓 (Fang Baixiao in the morning)
  * PolyForm Noncommercial License 1.0.0 — https://mcp.csuyincs.dpdns.org/LICENSE.md
  */
@@ -32,78 +32,76 @@ defineEmits(['click'])
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  height: 38px;
-  padding: 0 18px;
-  border: 0;
-  border-radius: 999px;
-  font-family: var(--font-ui, 'Inter', system-ui, sans-serif);
+  gap: 8px;
+  height: 44px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-family: var(--font-ui);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1;
   white-space: nowrap;
   cursor: pointer;
-  transition: background 0.3s, color 0.3s, box-shadow 0.3s, transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s;
-  &:active:not(:disabled) {
-    transform: scale(0.96);
-  }
+  transition: background-color 0.18s, border-color 0.18s, color 0.18s, opacity 0.18s;
   &:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
   &:disabled {
-    opacity: 0.35;
-    cursor: default;
+    opacity: 0.46;
+    cursor: not-allowed;
   }
   &--sm {
-    height: 30px;
-    padding: 0 13px;
-    font-size: 12px;
+    height: 40px;
+    padding: 0 12px;
+    font-size: 14px;
   }
   &--lg {
-    height: 44px;
-    padding: 0 22px;
+    height: 48px;
+    padding: 0 24px;
     font-size: 15px;
+    font-weight: 600;
   }
   &--primary {
     background: var(--ui-primary-bg, #dfc070);
+    border-color: var(--ui-primary-border, #bd953d);
     color: var(--ui-primary-text, #382805);
-    box-shadow: var(--ui-primary-shadow, 0 2px 8px rgba(126, 89, 9, 0.16));
+    font-weight: 600;
     &:hover:not(:disabled) {
       background: var(--ui-primary-hover, #d2af58);
-      box-shadow: var(--ui-primary-shadow-hover, 0 6px 18px rgba(126, 89, 9, 0.22));
     }
   }
   &--secondary {
     background: var(--bg-elevated);
+    border-color: var(--border);
     color: var(--text-primary);
-    box-shadow: inset 0 0 0 1px var(--border);
     &:hover:not(:disabled) {
       background: var(--surface);
-      box-shadow: inset 0 0 0 1px var(--accent-medium);
+      border-color: var(--accent-medium);
     }
   }
   &--ghost {
     background: transparent;
+    border-color: var(--border);
     color: var(--text-secondary);
-    box-shadow: inset 0 0 0 1px var(--border);
     &:hover:not(:disabled) {
       background: var(--surface);
       color: var(--text-primary);
     }
   }
   &--danger {
-    background: rgba(180, 69, 47, 0.08);
+    background: rgba(180, 69, 47, 0.1);
+    border-color: rgba(180, 69, 47, 0.3);
     color: var(--danger);
-    box-shadow: inset 0 0 0 1px rgba(180, 69, 47, 0.25);
     &:hover:not(:disabled) {
-      background: rgba(180, 69, 47, 0.14);
+      background: rgba(180, 69, 47, 0.16);
     }
   }
 }
 .dawn-btn__spinner {
-  width: 13px;
-  height: 13px;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
   border: 2px solid currentColor;
   border-right-color: transparent;

@@ -334,14 +334,14 @@ onMounted(refreshAll)
 .site-config-page {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
 }
 
 .page-head {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 14px;
+  gap: 16px;
 }
 
 .page-head__actions {
@@ -361,29 +361,30 @@ onMounted(refreshAll)
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding: 13px 16px;
+  padding: 12px 16px;
   background: var(--bg-elevated);
-  border: 1px solid var(--border-subtle);
-  border-radius: 10px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
 
   span {
     color: var(--text-muted);
-    font-size: 11.5px;
+    font-size: 12px;
   }
 
   strong {
     color: var(--text-primary);
     font-family: var(--font-display);
-    font-size: 1.45rem;
+    font-size: 28px;
     font-weight: 600;
     line-height: 1.2;
+    font-variant-numeric: tabular-nums;
   }
 }
 
 .table-card {
   overflow: hidden;
   background: var(--bg-elevated);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--border);
   border-radius: 12px;
 }
 
@@ -392,7 +393,7 @@ onMounted(refreshAll)
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px 14px;
+  padding: 12px 16px;
   border-bottom: 1px solid var(--border-subtle);
 }
 
@@ -408,19 +409,19 @@ onMounted(refreshAll)
 .config-item {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
   min-width: 0;
 
   strong {
     color: var(--text-primary);
-    font-size: 13.5px;
+    font-size: 14px;
     font-weight: 600;
   }
 
   code {
     color: var(--text-muted);
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: 12px;
   }
 }
 
@@ -429,7 +430,7 @@ onMounted(refreshAll)
   max-width: 100%;
   overflow: hidden;
   color: var(--text-secondary);
-  font-size: 12.5px;
+  font-size: 14px;
   text-overflow: ellipsis;
   vertical-align: bottom;
   white-space: nowrap;
@@ -454,13 +455,13 @@ onMounted(refreshAll)
 .form-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 14px;
+  gap: 0 16px;
 }
 
 .form-warning {
-  margin-top: 6px;
+  margin-top: 8px;
   color: var(--warning);
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.5;
 }
 
@@ -476,15 +477,15 @@ onMounted(refreshAll)
   }
 
   .stat-item {
-    padding: 10px 8px;
+    padding: 12px 8px;
   }
 
   .stat-item span {
-    font-size: 10.5px;
+    font-size: 12px;
   }
 
   .stat-item strong {
-    font-size: 1.15rem;
+    font-size: 21px;
   }
 
   .page-head {

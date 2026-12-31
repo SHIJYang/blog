@@ -7,7 +7,7 @@
         <div class="opening__actions">
           <router-link v-if="latest" :to="articleLink(latest)" class="ui-btn ui-btn--primary ui-btn--large">
             读最新一篇
-            <ArrowRight :size="16" />
+            <ArrowRight :size="18" />
           </router-link>
           <router-link to="/blog" class="ui-btn ui-btn--large">全部文章</router-link>
         </div>
@@ -37,7 +37,7 @@
 
         <div class="lead__body">
           <p class="lead__meta">
-            <time>{{ formatDateCN(latest.createTime) }}</time>
+            <time>{{ formatDate(latest.createTime) }}</time>
             <span v-if="categoryOf(latest)" class="lead__cat">{{ categoryOf(latest) }}</span>
           </p>
           <h2 class="lead__title">
@@ -46,7 +46,7 @@
           <p v-if="leadSummary" class="lead__summary">{{ leadSummary }}</p>
           <router-link :to="articleLink(latest)" class="text-link">
             阅读文章
-            <ArrowRight :size="14" />
+            <ArrowRight :size="18" />
           </router-link>
         </div>
       </article>
@@ -55,7 +55,7 @@
         <p class="lead__empty-title">还没有发布文章。</p>
         <router-link v-if="authStore.canUseAdmin" to="/admin/write" class="text-link">
           去写第一篇
-          <ArrowRight :size="14" />
+          <ArrowRight :size="18" />
         </router-link>
       </div>
     </section>
@@ -66,14 +66,14 @@
         <h2 id="recent-title" class="section-head__title">最近文章</h2>
         <router-link to="/blog" class="text-link">
           全部 {{ total }} 篇
-          <ArrowRight :size="14" />
+          <ArrowRight :size="18" />
         </router-link>
       </header>
 
       <ol class="essay-list">
         <li v-for="item in recent" :key="item.id" class="essay-row">
           <router-link :to="articleLink(item)" class="essay-row__link">
-            <time class="essay-row__date">{{ formatDateDot(item.createTime) }}</time>
+            <time class="essay-row__date">{{ formatDate(item.createTime) }}</time>
             <div class="essay-row__main">
               <h3 class="essay-row__title">{{ item.title }}</h3>
               <p v-if="summaryOf(item)" class="essay-row__summary">{{ summaryOf(item) }}</p>
@@ -115,7 +115,7 @@ import { ArrowRight, ArrowUpRight } from 'lucide-vue-next'
 import { useConfigStore } from '@/stores/config'
 import { useAuthStore } from '@/stores/auth'
 import { useArticleStore } from '@/stores/article'
-import { cleanSummary, formatDateCN, formatDateDot } from '@/utils/format'
+import { cleanSummary, formatDate } from '@/utils/format'
 
 const configStore = useConfigStore()
 const authStore = useAuthStore()
@@ -179,28 +179,28 @@ onMounted(async () => {
 .opening__name {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(3.8rem, 8.6vw, 7.2rem);
+  font-size: var(--fs-display);
   font-weight: 500;
-  letter-spacing: -0.045em;
-  line-height: 0.94;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
   color: var(--text-primary);
-  animation: rise-in 0.8s var(--ease-out) both;
+  animation: rise-in 0.6s var(--ease-out) both;
 }
 
 .opening__actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 28px;
-  animation: rise-in 0.8s 0.1s var(--ease-out) both;
+  gap: 12px;
+  margin-top: 24px;
+  animation: rise-in 0.6s 0.1s var(--ease-out) both;
 }
 
 /* ---- 最新一篇 ---- */
 .lead {
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  animation: rise-in 0.8s 0.1s var(--ease-out) both;
+  gap: 16px;
+  animation: rise-in 0.6s 0.1s var(--ease-out) both;
 }
 
 .lead__media {
@@ -208,7 +208,7 @@ onMounted(async () => {
   display: block;
   aspect-ratio: 16 / 10;
   overflow: hidden;
-  border-radius: 4px;
+  border-radius: 12px;
   border: 1px solid var(--border);
   background: var(--surface);
 }
@@ -239,21 +239,21 @@ onMounted(async () => {
   align-items: center;
   justify-content: center;
   font-family: var(--font-display);
-  font-size: 4rem;
+  font-size: var(--fs-display);
   color: var(--accent-strong);
-  background: linear-gradient(140deg, var(--accent-soft), var(--surface));
+  background: var(--accent-soft);
 }
 
 .lead__body {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .lead__meta {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   margin: 0;
   font-family: var(--font-mono);
   font-size: 12px;
@@ -264,14 +264,14 @@ onMounted(async () => {
   font-family: var(--font-ui);
   font-size: 12px;
   color: var(--accent-strong);
-  padding-left: 10px;
+  padding-left: 8px;
   border-left: 1px solid var(--border);
 }
 
 .lead__title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(1.5rem, 2.3vw, 1.95rem);
+  font-size: clamp(var(--fs-title-sm), 2.5vw, var(--fs-display-sm));
   font-weight: 500;
   line-height: 1.3;
   letter-spacing: -0.02em;
@@ -288,8 +288,8 @@ onMounted(async () => {
 .lead__summary {
   margin: 0;
   font-family: var(--font-body);
-  font-size: 0.95rem;
-  line-height: 1.8;
+  font-size: 15px;
+  line-height: 1.6;
   color: var(--text-secondary);
 }
 
@@ -303,26 +303,26 @@ onMounted(async () => {
   min-height: 260px;
   padding: 32px;
   border: 1px dashed var(--border);
-  border-radius: 4px;
+  border-radius: 12px;
   align-items: flex-start;
 }
 
 .lead__empty-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1.5rem;
+  font-size: var(--fs-title);
   color: var(--text-secondary);
 }
 
 /* 加载骨架 */
 .lead--loading {
-  gap: 14px;
+  gap: 16px;
 }
 
 .lead__skeleton-media {
   aspect-ratio: 16 / 10;
   width: 100%;
-  border-radius: 4px;
+  border-radius: 12px;
 }
 
 .lead__skeleton-line {
@@ -339,13 +339,13 @@ onMounted(async () => {
   align-items: baseline;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .section-head__title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1.75rem;
+  font-size: var(--fs-title);
   font-weight: 500;
   letter-spacing: -0.02em;
 }
@@ -366,13 +366,13 @@ onMounted(async () => {
 
 .essay-row__link {
   display: grid;
-  grid-template-columns: 112px minmax(0, 1fr) auto;
+  grid-template-columns: 128px minmax(0, 1fr) auto;
   gap: 24px;
   align-items: baseline;
-  padding: 22px 12px;
+  padding: 24px 12px;
   margin: 0 -12px;
-  border-radius: 4px;
-  transition: background 0.25s;
+  border-radius: 6px;
+  transition: background 0.2s;
 }
 
 .essay-row__link:hover {
@@ -389,7 +389,7 @@ onMounted(async () => {
 .essay-row__title {
   margin: 0 0 4px;
   font-family: var(--font-display);
-  font-size: 1.32rem;
+  font-size: var(--fs-title-sm);
   font-weight: 500;
   line-height: 1.4;
   letter-spacing: -0.01em;
@@ -404,8 +404,8 @@ onMounted(async () => {
 .essay-row__summary {
   margin: 0;
   font-family: var(--font-body);
-  font-size: 0.9rem;
-  line-height: 1.7;
+  font-size: 14px;
+  line-height: 1.6;
   color: var(--text-secondary);
   display: -webkit-box;
   -webkit-line-clamp: 1;
@@ -422,7 +422,7 @@ onMounted(async () => {
 
 /* ---- 栏目索引 ---- */
 .index-band {
-  margin-top: 88px;
+  margin-top: 48px;
   background: var(--surface);
   border-top: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
@@ -431,17 +431,17 @@ onMounted(async () => {
 .index-band__inner {
   display: grid;
   grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-  gap: 56px;
-  padding-top: 64px;
-  padding-bottom: 64px;
+  gap: 48px;
+  padding-top: 48px;
+  padding-bottom: 48px;
 }
 
 .index-band__title {
   margin: 0 0 8px;
   font-family: var(--font-display);
-  font-size: 1.8rem;
+  font-size: var(--fs-title);
   font-weight: 500;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
 }
 
 .index-list {
@@ -454,9 +454,9 @@ onMounted(async () => {
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 12px;
   align-items: center;
-  padding: 15px 4px;
+  padding: 16px 4px;
   border-top: 1px solid var(--border);
-  transition: padding 0.25s var(--ease-out);
+  transition: padding 0.2s var(--ease-out);
 }
 
 .index-row:last-child {
@@ -469,7 +469,7 @@ onMounted(async () => {
 
 .index-row__name {
   font-family: var(--font-display);
-  font-size: 1.3rem;
+  font-size: var(--fs-title-sm);
   font-weight: 500;
   color: var(--text-primary);
   transition: color 0.2s;
@@ -493,7 +493,7 @@ onMounted(async () => {
   .opening {
     grid-template-columns: 1fr;
     gap: 32px;
-    padding-top: 28px;
+    padding-top: 24px;
     padding-bottom: 32px;
   }
 
@@ -503,7 +503,7 @@ onMounted(async () => {
 
   .index-band__inner {
     grid-template-columns: 1fr;
-    gap: 20px;
+    gap: 24px;
     padding-top: 32px;
     padding-bottom: 32px;
   }
@@ -511,7 +511,7 @@ onMounted(async () => {
 
 @media (max-width: 640px) {
   .opening__actions {
-    margin-top: 20px;
+    margin-top: 24px;
   }
 
   .opening__actions .ui-btn {
@@ -520,8 +520,8 @@ onMounted(async () => {
 
   .essay-row__link {
     grid-template-columns: 1fr;
-    gap: 6px;
-    padding: 18px 8px;
+    gap: 8px;
+    padding: 16px 8px;
     margin: 0 -8px;
   }
 

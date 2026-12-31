@@ -66,13 +66,13 @@ async function save() {
 
 <style lang="scss">
 .memory-dialog--privacy .ui-dialog__body {
-  padding-top: 10px;
+  padding-top: 8px;
 }
 
 .memory-dialog--privacy .privacy-group {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   width: 100%;
 }
 
@@ -82,12 +82,12 @@ async function save() {
   width: 100%;
   height: auto;
   margin: 0;
-  padding: 13px 14px;
+  padding: 12px;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 10px;
   background: var(--bg);
   white-space: normal;
-  transition: border-color 0.2s, background 0.2s;
+  transition: border-color 0.18s, background-color 0.18s;
 }
 
 .memory-dialog--privacy .privacy-option:hover {
@@ -105,14 +105,14 @@ async function save() {
 
 .memory-dialog--privacy .privacy-option .ui-radio__label {
   flex: 1;
-  padding-left: 10px;
+  padding-left: 8px;
   white-space: normal;
 }
 
 .memory-dialog--privacy .privacy-option__body {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
 }
 
 .memory-dialog--privacy .privacy-option__title {
@@ -124,7 +124,7 @@ async function save() {
 
 .memory-dialog--privacy .privacy-option__desc {
   font-family: var(--font-body);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.6;
   color: var(--text-secondary);
 }

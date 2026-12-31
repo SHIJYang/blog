@@ -204,17 +204,17 @@ onMounted(async () => {
 
 <style lang="scss" scoped>
 .article-management {
-  background-color: #fff;
-  padding: 18px;
+  background-color: var(--bg-elevated);
+  padding: 16px;
   border-radius: 12px;
 
   .text-secondary {
     color: var(--text-muted);
-    font-size: 0.875rem;
+    font-size: 14px;
   }
 
   .pagination-container {
-    margin-top: 14px;
+    margin-top: 16px;
     display: flex;
     justify-content: flex-end;
   }

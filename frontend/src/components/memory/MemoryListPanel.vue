@@ -7,7 +7,7 @@
 
     <!-- 搜索记忆 -->
     <div class="search-box">
-      <Search :size="14" class="search-box__icon" aria-hidden="true" />
+      <Search :size="18" class="search-box__icon" aria-hidden="true" />
       <UiInput
         v-model="keyword"
         class="search-box__input"
@@ -91,7 +91,7 @@
                   aria-label="删除闪光点"
                   @click="removeInsight(m, ins)"
                 >
-                  ×
+                  <X :size="18" />
                 </UiButton>
               </div>
             </div>
@@ -116,7 +116,13 @@
 
     <!-- 无记忆 -->
     <div v-else class="memory-empty">
-      <p class="empty-title">暂无记忆</p>
+      <p class="empty-title">还没有记忆</p>
+      <p class="empty-tip">上传一张照片，小念会陪你聊聊那一刻，再把对话凝聚成一段日记。</p>
+      <div class="empty-guide">
+        <p><span>1</span>上传照片，创建一条新记忆</p>
+        <p><span>2</span>在右侧和小念聊聊当时的感受</p>
+        <p><span>3</span>聊完后点击「凝聚」，整理成成念</p>
+      </div>
     </div>
   </div>
 </template>
@@ -124,7 +130,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import { UiMessage } from '@/components/ui/feedback'
-import { Search } from 'lucide-vue-next'
+import { Search, X } from 'lucide-vue-next'
 import {
   getMemoryList,
   searchMemory,
@@ -281,15 +287,15 @@ function statusLabel(s?: number) {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  margin-bottom: 12px;
+  margin-bottom: 16px;
 }
 
 .panel-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1.15rem;
+  font-size: 19px;
   font-weight: 600;
-  letter-spacing: -0.01em;
+  line-height: 1.4;
   color: var(--text-primary);
 }
 
@@ -303,20 +309,22 @@ function statusLabel(s?: number) {
   position: relative;
   display: flex;
   align-items: center;
-  margin-bottom: 12px;
+  margin-bottom: 16px;
 }
 
 .search-box__icon {
   position: absolute;
-  left: 10px;
+  left: 12px;
   color: var(--text-muted);
   pointer-events: none;
+  z-index: 1;
 }
 
 .search-box__input {
   width: 100%;
-  padding-left: 30px;
-  padding-right: 6px;
+}
+.search-box__input :deep(.ui-input__inner) {
+  padding-left: 36px;
 }
 .search-box__input :deep(input::-webkit-search-cancel-button) {
   display: none;
@@ -325,19 +333,19 @@ function statusLabel(s?: number) {
 .memory-list {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
 .memory-item {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
-  padding: 10px;
+  gap: 12px;
+  padding: 12px;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: 10px;
   cursor: pointer;
-  transition: background 0.2s, border-color 0.2s;
+  transition: background-color 0.18s, border-color 0.18s;
 }
 
 .memory-item:hover {
@@ -348,12 +356,11 @@ function statusLabel(s?: number) {
 .memory-item.active {
   background: var(--bg-elevated);
   border-color: var(--accent-medium);
-  box-shadow: inset 2px 0 0 var(--accent);
 }
 
 .memory-item:focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 1px;
+  outline-offset: 2px;
 }
 
 .memory-thumb {
@@ -361,26 +368,26 @@ function statusLabel(s?: number) {
   height: 48px;
   flex-shrink: 0;
   object-fit: cover;
-  border-radius: 4px;
+  border-radius: 6px;
   border: 1px solid var(--border);
   background: var(--surface);
 }
 
 .memory-thumb--empty {
-  background: linear-gradient(140deg, var(--accent-soft), var(--surface));
+  background: var(--accent-soft);
 }
 
 .memory-meta {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
   min-width: 0;
   flex: 1;
 }
 
 .memory-title {
   font-family: var(--font-body);
-  font-size: 0.94rem;
+  font-size: 15px;
   font-weight: 600;
   color: var(--text-primary);
   overflow: hidden;
@@ -392,22 +399,21 @@ function statusLabel(s?: number) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
-  font-size: 11px;
+  gap: 8px;
+  font-size: 12px;
   color: var(--text-muted);
 }
 
 .memory-status {
   font-family: var(--font-ui);
-  letter-spacing: 0.04em;
 }
 
 .memory-emotion {
-  padding: 1px 7px;
+  padding: 0 8px;
   font-family: var(--font-ui);
   color: var(--accent-strong);
   background: var(--accent-soft);
-  border-radius: 2px;
+  border-radius: 6px;
 }
 
 .memory-published {
@@ -419,39 +425,39 @@ function statusLabel(s?: number) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0 2px;
+  gap: 0 4px;
   width: 100%;
-  padding-left: 50px;
+  padding-left: 60px;
 }
 
 .memory-insights {
   width: 100%;
-  padding-left: 54px;
+  padding-left: 60px;
 }
 
 .insight-list {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   margin-top: 8px;
 }
 
 .insight-item {
   display: flex;
   align-items: flex-start;
-  gap: 6px;
-  font-size: 12px;
+  gap: 8px;
+  font-size: 14px;
   line-height: 1.6;
   color: var(--text-secondary);
 }
 
 .insight-emotion {
   flex-shrink: 0;
-  padding: 1px 6px;
-  font-size: 11px;
+  padding: 0 8px;
+  font-size: 12px;
   color: var(--accent-strong);
   background: var(--accent-soft);
-  border-radius: 2px;
+  border-radius: 6px;
 }
 
 .insight-text {
@@ -461,10 +467,7 @@ function statusLabel(s?: number) {
 
 .insight-del {
   flex-shrink: 0;
-  width: 24px;
-  height: 24px;
   padding: 0;
-  font-size: 14px;
 }
 
 .insight-del:hover {
@@ -481,7 +484,7 @@ function statusLabel(s?: number) {
 .insight-add {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   margin-top: 8px;
 }
 
@@ -491,23 +494,23 @@ function statusLabel(s?: number) {
 }
 
 .memory-empty {
-  padding: 24px 16px;
+  padding: 24px;
   border: 1px dashed var(--border);
-  border-radius: 6px;
-  background: rgba(255, 253, 248, 0.5);
+  border-radius: 12px;
 }
 
 .empty-title {
-  margin: 0 0 6px;
+  margin: 0 0 8px;
   font-family: var(--font-body);
-  font-size: 0.95rem;
+  font-size: 15px;
   font-weight: 600;
   color: var(--text-primary);
 }
 
 .empty-tip {
-  margin: 0 0 12px;
+  margin: 0 0 16px;
   font-size: 12px;
+  line-height: 1.6;
   color: var(--text-secondary);
 }
 
@@ -529,13 +532,13 @@ function statusLabel(s?: number) {
 
 .empty-guide span {
   flex-shrink: 0;
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   color: var(--accent-strong);
   background: var(--accent-soft);
   border-radius: 50%;

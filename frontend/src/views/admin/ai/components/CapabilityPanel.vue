@@ -582,7 +582,7 @@ async function saveSkillPrompt() {
 .capability-panel {
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: 24px;
 }
 
 .panel-section {
@@ -596,14 +596,15 @@ async function saveSkillPrompt() {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px 14px;
+  gap: 8px 12px;
 
   h3 {
     margin: 0;
     color: var(--text-primary);
     font-family: var(--font-display);
-    font-size: 1.1rem;
+    font-size: 19px;
     font-weight: 600;
+    line-height: 1.4;
   }
 }
 
@@ -617,26 +618,26 @@ async function saveSkillPrompt() {
 .persona-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: 12px;
 }
 
 .persona-card {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 14px;
+  padding: 16px;
   background: var(--bg-elevated);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--border);
   border-radius: 10px;
   transition: border-color 0.18s ease, opacity 0.18s ease;
 
   &:hover {
-    border-color: var(--border);
+    border-color: var(--accent-medium);
   }
 
   &.is-default {
-    border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
-    box-shadow: inset 0 2px 0 var(--accent);
+    border-color: var(--accent);
+    background: var(--accent-soft);
   }
 
   &.is-disabled {
@@ -660,7 +661,7 @@ async function saveSkillPrompt() {
 .persona-card__title {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
   min-width: 0;
 }
 
@@ -680,20 +681,20 @@ async function saveSkillPrompt() {
 .persona-card__desc {
   margin: 0;
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.6;
 }
 
 .persona-card__prompt {
   display: -webkit-box;
   margin: 0;
-  padding: 9px 11px;
+  padding: 8px 12px;
   overflow: hidden;
   color: var(--text-muted);
   font-family: var(--font-mono);
-  font-size: 11px;
-  line-height: 1.55;
-  background: color-mix(in srgb, var(--surface) 48%, transparent);
+  font-size: 12px;
+  line-height: 1.6;
+  background: var(--surface);
   border-radius: 6px;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
@@ -704,16 +705,16 @@ async function saveSkillPrompt() {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   margin-top: auto;
-  padding-top: 10px;
+  padding-top: 12px;
   border-top: 1px solid var(--border-subtle);
 
   code {
     overflow: hidden;
     color: var(--text-muted);
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: 12px;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -728,31 +729,31 @@ async function saveSkillPrompt() {
 .form-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 14px;
+  gap: 0 16px;
 }
 
 .panel-loading {
-  padding: 10px 0;
+  padding: 12px 0;
 }
 
 .skill-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: 12px;
 }
 
 .skill-card {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 14px;
+  padding: 16px;
   background: var(--bg-elevated);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--border);
   border-radius: 10px;
   transition: border-color 0.18s ease, opacity 0.18s ease;
 
   &:hover {
-    border-color: var(--border);
+    border-color: var(--accent-medium);
   }
 
   &.is-disabled {
@@ -775,7 +776,7 @@ async function saveSkillPrompt() {
 .skill-card__title {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
   min-width: 0;
 
   strong {
@@ -788,7 +789,7 @@ async function saveSkillPrompt() {
     overflow: hidden;
     color: var(--text-muted);
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: 12px;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -797,33 +798,33 @@ async function saveSkillPrompt() {
 .skill-card__desc {
   margin: 0;
   color: var(--text-secondary);
-  font-size: 12.5px;
+  font-size: 14px;
   line-height: 1.6;
 }
 
 .skill-card__meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 10px;
+  gap: 8px 12px;
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .skill-card__tools {
-  padding-top: 10px;
-  border-top: 1px dashed var(--border-subtle);
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
 }
 
 .tools-label {
-  margin-bottom: 6px;
+  margin-bottom: 8px;
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .tool-checks {
   display: flex;
   flex-wrap: wrap;
-  gap: 2px 12px;
+  gap: 4px 12px;
 
   :deep(.ui-checkbox) {
     height: 26px;
@@ -833,7 +834,7 @@ async function saveSkillPrompt() {
   }
 
   :deep(.ui-checkbox__label) {
-    padding-left: 6px;
+    padding-left: 8px;
     font-size: 12px;
   }
 }
@@ -858,7 +859,7 @@ async function saveSkillPrompt() {
   flex-direction: column;
   overflow: hidden;
   background: var(--bg-elevated);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--border);
   border-radius: 10px;
 }
 
@@ -867,7 +868,7 @@ async function saveSkillPrompt() {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 11px 14px;
+  padding: 12px 16px;
   border-bottom: 1px solid var(--border-subtle);
   transition: background-color 0.15s ease;
 
@@ -876,7 +877,7 @@ async function saveSkillPrompt() {
   }
 
   &:hover {
-    background: color-mix(in srgb, var(--surface) 42%, transparent);
+    background: var(--surface);
   }
 
   &.is-disabled .tool-row__main {
@@ -894,13 +895,13 @@ async function saveSkillPrompt() {
 .tool-name {
   color: var(--text-primary);
   font-family: var(--font-mono);
-  font-size: 12.5px;
+  font-size: 14px;
 }
 
 .tool-desc {
   color: var(--text-secondary);
   font-size: 12px;
-  line-height: 1.55;
+  line-height: 1.6;
 }
 
 .tool-row__side {
@@ -913,17 +914,17 @@ async function saveSkillPrompt() {
 .prompt-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 16px;
-  margin-bottom: 10px;
+  gap: 8px 16px;
+  margin-bottom: 12px;
   color: var(--text-muted);
   font-size: 12px;
 }
 
 .prompt-editor :deep(textarea.ui-input__inner) {
-  padding: 12px 14px;
+  padding: 12px 16px;
   font-family: var(--font-mono);
-  font-size: 12px;
-  line-height: 1.65;
+  font-size: 14px;
+  line-height: 1.6;
 }
 
 @media (max-width: 1080px) {

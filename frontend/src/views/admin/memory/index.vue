@@ -111,7 +111,7 @@
         <UiTableColumn label="情绪" width="140" align="center">
           <template #default="scope">
             <template v-if="scope.row.emotions">
-              <UiTag v-for="e in scope.row.emotions.split(',').slice(0,3)" :key="e" size="small" type="warning" style="margin:1px;">
+              <UiTag v-for="e in scope.row.emotions.split(',').slice(0,3)" :key="e" size="small" type="warning" style="margin:2px;">
                 {{ e }}
               </UiTag>
             </template>
@@ -972,21 +972,24 @@ onMounted(() => {
 <style lang="scss" scoped>
 .memory-management {
   .section-card {
-    background-color: #fff;
-    padding: 16px 18px;
-    border-radius: 8px;
-    margin-bottom: 12px;
+    background-color: var(--bg-elevated);
+    border: 1px solid var(--border);
+    padding: 16px;
+    border-radius: 12px;
+    margin-bottom: 16px;
 
     .section-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
+      margin-bottom: 16px;
 
       h3 {
         margin: 0;
-        font-size: 0.98rem;
-        font-weight: 700;
+        font-family: var(--font-display);
+        font-size: 19px;
+        font-weight: 600;
+        line-height: 1.4;
       }
     }
   }
@@ -994,26 +997,30 @@ onMounted(() => {
   .stat-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 10px;
+    gap: 12px;
 
     .stat-item {
       background: var(--surface);
-      border-radius: 8px;
-      padding: 12px;
+      border-radius: 10px;
+      padding: 16px;
       text-align: center;
 
       .stat-value {
-        font-size: 1.3rem;
-        font-weight: 800;
+        font-size: 28px;
+        font-weight: 600;
+        line-height: 1.2;
+        font-variant-numeric: tabular-nums;
         color: var(--accent-strong);
 
         &.stat-date {
-          font-size: 0.95rem;
+          font-size: 14px;
+          font-weight: 500;
+          line-height: 28px;
         }
       }
 
       .stat-label {
-        font-size: 0.8rem;
+        font-size: 12px;
         color: var(--text-muted);
         margin-top: 4px;
       }
@@ -1024,17 +1031,17 @@ onMounted(() => {
   .emotion-block {
     margin-top: 16px;
     border-top: 1px solid var(--border-subtle);
-    padding-top: 14px;
+    padding-top: 16px;
 
     .emotion-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
 
       .emotion-title {
-        font-size: 0.9rem;
-        font-weight: 700;
+        font-size: 14px;
+        font-weight: 600;
         color: var(--text-primary);
       }
     }
@@ -1064,14 +1071,14 @@ onMounted(() => {
   }
 
   .pagination-container {
-    margin-top: 14px;
+    margin-top: 16px;
     display: flex;
     justify-content: flex-end;
   }
 
   .text-secondary {
     color: var(--text-muted);
-    font-size: 0.875rem;
+    font-size: 14px;
   }
 
   .tip {
@@ -1084,10 +1091,10 @@ onMounted(() => {
   .detail-body {
     .detail-note {
       background: var(--surface);
-      padding: 14px 16px;
-      border-radius: 6px;
-      font-size: 13px;
-      line-height: 1.9;
+      padding: 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      line-height: 1.6;
       margin-bottom: 16px;
 
       p {
@@ -1100,9 +1107,10 @@ onMounted(() => {
 
       h4 {
         margin: 0 0 8px;
-        font-size: 0.9rem;
+        font-size: 14px;
+        font-weight: 600;
         color: var(--text-secondary);
-        border-left: 3px solid var(--accent);
+        border-left: 2px solid var(--accent);
         padding-left: 8px;
       }
 
@@ -1111,18 +1119,23 @@ onMounted(() => {
         overflow: auto;
         background: var(--bg);
         padding: 12px;
-        border-radius: 6px;
-        font-size: 13px;
+        border-radius: 10px;
+        font-family: var(--font-body);
+        font-size: 15px;
+        line-height: 1.6;
         white-space: pre-wrap;
         word-break: break-word;
       }
 
       .opening-text {
-        background: rgba(63, 122, 74, 0.1);
-        color: var(--success);
+        background: var(--surface);
+        border-left: 2px solid var(--accent);
+        color: var(--text-secondary);
         padding: 12px;
-        border-radius: 6px;
-        font-size: 13px;
+        border-radius: 0 10px 10px 0;
+        font-size: 14px;
+        line-height: 1.6;
+        margin: 0;
       }
     }
   }
@@ -1133,17 +1146,19 @@ onMounted(() => {
     gap: 4px;
     padding: 8px 12px;
     margin-bottom: 8px;
-    border-radius: 6px;
-    font-size: 13px;
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 1.6;
 
     &.type-1 { background: var(--accent-soft); }
     &.type-2 { background: var(--surface); }
-    &.type-3 { background: rgba(180, 106, 31, 0.1); }
+    &.type-3 { background: var(--surface); }
 
     .msg-img { line-height: 0; }
     .msg-time {
-      font-size: 11px;
+      font-size: 12px;
       color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
     }
   }
 
@@ -1156,35 +1171,36 @@ onMounted(() => {
       gap: 8px;
       margin-bottom: 12px;
       padding-bottom: 12px;
-      border-bottom: 1px dashed var(--border-subtle);
+      border-bottom: 1px solid var(--border-subtle);
     }
 
     .chat-persona-label {
-      font-size: 12px;
-      font-weight: 600;
+      font-size: 14px;
+      font-weight: 500;
       color: var(--text-primary);
     }
 
     .chat-history {
       max-height: 360px;
       overflow: auto;
-      margin-bottom: 12px;
+      margin-bottom: 16px;
     }
 
     .chat-msg {
-      margin-bottom: 10px;
+      margin-bottom: 12px;
 
       .chat-role {
         font-size: 12px;
         color: var(--text-muted);
-        margin-bottom: 2px;
+        margin-bottom: 4px;
       }
 
       .chat-content {
         background: var(--surface);
         padding: 8px 12px;
-        border-radius: 6px;
-        font-size: 13px;
+        border-radius: 10px;
+        font-size: 15px;
+        line-height: 1.6;
         white-space: pre-wrap;
         word-break: break-word;
       }
@@ -1203,11 +1219,11 @@ onMounted(() => {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 6px;
-        margin-top: 6px;
+        gap: 8px;
+        margin-top: 8px;
 
         &__label {
-          font-size: 11px;
+          font-size: 12px;
           color: var(--text-muted);
         }
       }
@@ -1227,12 +1243,12 @@ onMounted(() => {
 
     .chat-tool-list {
       list-style: none;
-      margin: 6px 0 0;
+      margin: 8px 0 0;
       padding: 0;
     }
 
     .chat-recalls {
-      margin-top: 6px;
+      margin-top: 8px;
     }
   }
 }
@@ -1240,7 +1256,7 @@ onMounted(() => {
   margin-left: auto;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 
 .pin-state {
@@ -1273,7 +1289,7 @@ onMounted(() => {
   .memory-management .section-header {
     flex-wrap: wrap;
     gap: 8px;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
   }
 
   .memory-management .section-header h3 {
@@ -1297,20 +1313,21 @@ onMounted(() => {
   }
 
   .memory-management .stat-item {
-    padding: 10px 6px;
+    padding: 12px 8px;
   }
 
   .memory-management .stat-value {
-    font-size: 1.15rem;
+    font-size: 21px;
   }
 
   .memory-management .stat-value.stat-date {
-    font-size: 0.76rem;
+    font-size: 12px;
+    line-height: 21px;
     word-break: break-all;
   }
 
   .memory-management .stat-label {
-    font-size: 11px;
+    font-size: 12px;
   }
 
   .memory-management .filter-bar {
@@ -1333,7 +1350,7 @@ onMounted(() => {
   .memory-management .emotion-header {
     align-items: flex-start;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 8px;
   }
 
   .memory-management .pagination-container {

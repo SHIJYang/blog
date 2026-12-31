@@ -1,4 +1,5 @@
 import { defineComponent, h, ref } from 'vue'
+import { AlertTriangle, CheckCircle2, Info, Inbox, XCircle } from 'lucide-vue-next'
 
 const slotOr = (slots, name, fallback = null) => slots[name]?.() ?? fallback
 
@@ -182,8 +183,7 @@ export const UiImage = defineComponent({
         alignItems: 'center',
         justifyContent: 'center',
         padding: '32px',
-        background: 'rgba(20, 16, 10, .75)',
-        backdropFilter: 'blur(4px)',
+        background: 'rgba(20, 16, 10, .82)',
         cursor: 'zoom-out'
       })
       const img = document.createElement('img')
@@ -192,7 +192,6 @@ export const UiImage = defineComponent({
         maxWidth: '92vw',
         maxHeight: '88vh',
         borderRadius: '12px',
-        boxShadow: '0 24px 80px rgba(0,0,0,.45)',
         background: '#fffdf8'
       })
       mask.appendChild(img)
@@ -222,7 +221,7 @@ export const UiEmpty = defineComponent({
   setup(props, { slots }) {
     return () =>
       h('div', { class: 'ui-empty' }, [
-        h('div', { class: 'ui-empty__icon', style: { width: `${Math.max(36, Number(props.imageSize) * 0.8)}px`, height: `${Math.max(36, Number(props.imageSize) * 0.8)}px` } }, '○'),
+        h('div', { class: 'ui-empty__icon', style: { width: `${Math.max(48, Number(props.imageSize) * 0.8)}px`, height: `${Math.max(48, Number(props.imageSize) * 0.8)}px` } }, [h(Inbox, { size: 22 })]),
         props.description ? h('div', {}, props.description) : null,
         slots.default?.()
       ])
@@ -240,7 +239,20 @@ export const UiAlert = defineComponent({
   setup(props, { slots }) {
     return () =>
       h('div', { class: ['ui-alert', `ui-alert--${props.type}`] }, [
-        props.showIcon ? h('span', { class: 'ui-alert__icon' }, props.type === 'error' ? '!' : props.type === 'warning' ? '!' : 'i') : null,
+        props.showIcon
+          ? h('span', { class: 'ui-alert__icon' }, [
+              h(
+                props.type === 'error'
+                  ? XCircle
+                  : props.type === 'warning'
+                    ? AlertTriangle
+                    : props.type === 'success'
+                      ? CheckCircle2
+                      : Info,
+                { size: 18 }
+              )
+            ])
+          : null,
         h('div', { class: 'ui-alert__content' }, [
           props.title ? h('div', { class: 'ui-alert__title' }, props.title) : null,
           slots.default?.()

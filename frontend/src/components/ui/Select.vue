@@ -10,7 +10,7 @@
       <template v-if="multiple">
         <span v-for="val in selectedArray" :key="String(val)" class="ui-select__tag">
           {{ labelOf(val) }}
-          <i v-if="!disabled" @click.stop="removeValue(val)">×</i>
+          <i v-if="!disabled" @click.stop="removeValue(val)"><X :size="12" /></i>
         </span>
         <input
           v-if="filterable && !disabled && open"
@@ -44,9 +44,9 @@
       aria-label="清空"
       @click.stop="clearValue"
     >
-      ×
+      <X :size="14" />
     </button>
-    <span class="ui-select__arrow" aria-hidden="true">▾</span>
+    <span class="ui-select__arrow" aria-hidden="true"><ChevronDown :size="18" /></span>
     <div style="display: none"><slot /></div>
     <Teleport to="body">
       <div
@@ -72,7 +72,7 @@
             @click="opt.disabled ? null : choose(opt.value)"
           >
             <span>{{ opt.label }}</span>
-            <span v-if="isSelected(opt.value)">✓</span>
+            <Check v-if="isSelected(opt.value)" :size="16" />
           </div>
         </template>
         <div v-else class="ui-select__empty">{{ loading ? '加载中…' : '暂无选项' }}</div>
@@ -83,6 +83,7 @@
 
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, provide, reactive, ref, useAttrs, watch } from 'vue'
+import { Check, ChevronDown, X } from 'lucide-vue-next'
 
 defineOptions({ inheritAttrs: false })
 

@@ -34,8 +34,8 @@
           :aria-label="menuOpen ? '关闭菜单' : '打开菜单'"
           @click="menuOpen = !menuOpen"
         >
-          <X v-if="menuOpen" :size="20" />
-          <Menu v-else :size="20" />
+          <X v-if="menuOpen" :size="22" />
+          <Menu v-else :size="22" />
         </UiButton>
       </div>
     </div>
@@ -125,16 +125,13 @@ function handleLogout() {
   position: sticky;
   top: 0;
   z-index: 60;
-  background: rgba(246, 242, 233, 0.72);
-  backdrop-filter: blur(14px) saturate(1.1);
-  -webkit-backdrop-filter: blur(14px) saturate(1.1);
+  background: var(--bg);
   border-bottom: 1px solid transparent;
-  transition: border-color 0.3s, background 0.3s;
+  transition: border-color 0.2s;
 }
 
 .site-header.is-scrolled,
 .site-header.is-open {
-  background: rgba(246, 242, 233, 0.94);
   border-bottom-color: var(--border);
 }
 
@@ -147,7 +144,7 @@ function handleLogout() {
 
 .brand {
   font-family: var(--font-display);
-  font-size: 1.5rem;
+  font-size: 21px;
   font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--text-primary);
@@ -162,13 +159,13 @@ function handleLogout() {
 .nav {
   display: flex;
   align-items: center;
-  gap: 28px;
-  margin-left: 12px;
+  gap: 24px;
+  margin-left: 16px;
 }
 
 .nav-link {
   position: relative;
-  padding: 6px 0;
+  padding: 8px 0;
   font-family: var(--font-ui);
   font-size: 14px;
   font-weight: 500;
@@ -201,19 +198,19 @@ function handleLogout() {
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
   margin-left: auto;
 }
 
 .header-link {
   font-family: var(--font-ui);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
   color: var(--text-secondary);
   background: none;
   border: none;
-  padding: 4px 0;
+  padding: 8px 0;
   cursor: pointer;
   transition: color 0.2s;
 }
@@ -232,7 +229,7 @@ function handleLogout() {
   text-overflow: ellipsis;
   white-space: nowrap;
   font-family: var(--font-ui);
-  font-size: 13px;
+  font-size: 14px;
   color: var(--text-primary);
 }
 
@@ -240,9 +237,10 @@ function handleLogout() {
   display: none;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   margin-right: -8px;
+  padding: 0;
   background: transparent;
   border: none;
   color: var(--text-primary);
@@ -272,14 +270,14 @@ function handleLogout() {
   .mobile-menu {
     display: flex;
     flex-direction: column;
-    padding: 4px 20px 22px;
+    padding: 8px 16px 24px;
     border-top: 1px solid var(--border-subtle);
   }
 
   .mobile-link {
-    padding: 14px 0;
+    padding: 12px 0;
     font-family: var(--font-display);
-    font-size: 1.6rem;
+    font-size: var(--fs-title);
     font-weight: 500;
     letter-spacing: -0.02em;
     color: var(--text-primary);
@@ -292,8 +290,8 @@ function handleLogout() {
 
   .mobile-actions {
     display: flex;
-    gap: 10px;
-    margin-top: 18px;
+    gap: 12px;
+    margin-top: 16px;
   }
 
   .menu-enter-active,

@@ -1,7 +1,3 @@
-<!--
-From Uiverse.io by alexmaracinaru - https://uiverse.io/alexmaracinaru/empty-moose-12
-MIT License, Copyright (c) alexmaracinaru (Alex Maracinaru)
--->
 <template>
   <button
     :type="nativeType"
@@ -12,15 +8,16 @@ MIT License, Copyright (c) alexmaracinaru (Alex Maracinaru)
     :aria-busy="loading || undefined"
     @click="$emit('click', $event)"
   >
+    <span v-if="loading" class="uv-cta__spinner" aria-hidden="true"></span>
     <span class="uv-cta__label"><slot>{{ label }}</slot></span>
   </button>
 </template>
 
 <script setup>
 /**
- * Uiverse · CTA Hover Underline Button（alexmaracinaru / empty-moose-12）
+ * Uiverse · CTA Button（alexmaracinaru / empty-moose-12）
  * https://uiverse.io/alexmaracinaru/empty-moose-12 — MIT License
- * 保留文字 + 悬停下划线展开动效；按需求移除文字右侧箭头，类名使用 uv-cta 前缀隔离。
+ * 纸金规范：统一为主按钮 —— 浅金填充、圆角 10、高 48、字重 600。
  */
 defineProps({
   label: { type: String, default: '按钮' },
@@ -36,63 +33,55 @@ defineEmits(['click'])
 .uv-cta {
   display: inline-flex;
   align-items: center;
-  flex: none;
-  width: fit-content;
-  padding: 0;
-  border: none;
-  background: none;
-  color: #000;
+  justify-content: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 24px;
+  border: 1px solid var(--ui-primary-border, #bd953d);
+  border-radius: 10px;
+  background: var(--ui-primary-bg, #dfc070);
+  color: var(--ui-primary-text, #382805);
   font-family: var(--font-ui);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
   cursor: pointer;
-
-  &:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
+  transition: background-color 0.18s, opacity 0.18s;
+  &:hover:not(:disabled) {
+    background: var(--ui-primary-hover, #d2af58);
   }
-
   &:focus-visible {
     outline: 2px solid var(--accent);
-    outline-offset: 3px;
-    border-radius: 4px;
+    outline-offset: 2px;
   }
-
-  &:hover:not(:disabled) .uv-cta__label::after,
-  &:focus-visible .uv-cta__label::after {
-    transform: scaleX(1);
-    transform-origin: bottom left;
+  &:disabled {
+    opacity: 0.46;
+    cursor: not-allowed;
   }
 }
-
 .uv-cta__label {
-  position: relative;
-  padding-bottom: 7px;
-  color: #000;
-  font-size: 14px;
-  letter-spacing: 4px;
-  text-transform: uppercase;
   white-space: nowrap;
-
-  &::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    width: 100%;
-    height: 2px;
-    background-color: #000;
-    transform: scaleX(0);
-    transform-origin: bottom right;
-    transition: transform 0.25s ease-out;
-  }
 }
-
+.uv-cta__spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: uv-cta-spin 0.8s linear infinite;
+}
 .is-loading {
   cursor: progress;
 }
-
+@keyframes uv-cta-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .uv-cta__label::after {
-    transition-duration: 0.01ms;
+  .uv-cta__spinner {
+    animation: none;
   }
 }
 </style>

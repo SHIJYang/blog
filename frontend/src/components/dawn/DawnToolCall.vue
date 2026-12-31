@@ -28,7 +28,7 @@
 
 <script setup>
 /**
- * DawnUI · AI Tool Call 本地化移植（运行中扫光 / 完成耗时 / 点击展开原始参数）
+ * DawnUI · AI Tool Call 本地化移植（运行中状态 / 完成耗时 / 点击展开原始参数）
  * Required Notice: Copyright 2026 清晨方白晓 (Fang Baixiao in the morning)
  * PolyForm Noncommercial License 1.0.0 — https://mcp.csuyincs.dpdns.org/LICENSE.md
  */
@@ -76,29 +76,29 @@ function pretty(value) {
 .dawn-tool {
   list-style: none;
   margin: 0;
-  border-radius: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
   background: var(--bg-elevated);
-  box-shadow: inset 0 0 0 1px var(--border);
   overflow: hidden;
-  animation: dawn-tool-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
   + .dawn-tool {
-    margin-top: 6px;
+    margin-top: 8px;
   }
 }
 .dawn-tool__row {
   all: unset;
   box-sizing: border-box;
   display: grid;
-  grid-template-columns: 26px 1fr auto;
-  column-gap: 10px;
+  grid-template-columns: 24px 1fr auto;
+  column-gap: 8px;
   align-items: center;
   width: 100%;
-  padding: 8px 10px;
+  min-height: 40px;
+  padding: 8px 12px;
   cursor: default;
   &:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: -2px;
-    border-radius: 12px;
+    border-radius: 10px;
   }
 }
 .is-open > .dawn-tool__row,
@@ -110,14 +110,14 @@ function pretty(value) {
   position: relative;
   display: grid;
   place-items: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 8px;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
   background: var(--surface);
   color: var(--accent-strong);
   svg {
-    width: 14px;
-    height: 14px;
+    width: 16px;
+    height: 16px;
     fill: none;
     stroke: currentColor;
     stroke-width: 1.5;
@@ -129,38 +129,33 @@ function pretty(value) {
   content: '';
   position: absolute;
   inset: -2px;
-  border-radius: 10px;
+  border-radius: 6px;
   border: 1.5px solid transparent;
   border-top-color: var(--accent);
   border-right-color: var(--accent);
   animation: dawn-tool-spin 1s linear infinite;
 }
-.is-error .dawn-tool__icon {
-  color: var(--danger);
-}
+.is-error .dawn-tool__icon,
 .is-error .dawn-tool__icon svg {
+  color: var(--danger);
   stroke: var(--danger);
 }
 .dawn-tool__title {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 500;
   color: var(--text-primary);
 }
 .is-run .dawn-tool__title {
-  background: linear-gradient(90deg, #9b8f7a 40%, var(--accent-strong) 50%, #9b8f7a 60%) 0 0 / 300% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: dawn-tool-sweep 1.6s linear infinite;
+  color: var(--accent-strong);
 }
 .dawn-tool__right {
   justify-self: end;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   color: var(--text-secondary);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
@@ -171,7 +166,7 @@ function pretty(value) {
 }
 .dawn-tool__elapsed {
   color: var(--text-muted);
-  font-size: 11.5px;
+  font-size: 12px;
 }
 .dawn-tool__chev {
   width: 6px;
@@ -179,7 +174,7 @@ function pretty(value) {
   border: solid var(--text-muted);
   border-width: 0 1.5px 1.5px 0;
   transform: rotate(-45deg);
-  transition: transform 0.25s;
+  transition: transform 0.2s;
 }
 .is-open .dawn-tool__chev {
   transform: rotate(45deg) translate(-2px, -1px);
@@ -190,31 +185,31 @@ function pretty(value) {
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--text-muted);
-  font: 11.5px/1.3 var(--font-mono, ui-monospace, Menlo, Consolas, monospace);
+  font: 12px/1.4 var(--font-mono);
 }
 .dawn-tool__raw {
-  padding: 0 10px 10px;
+  padding: 0 12px 12px;
   pre {
     margin: 0;
-    padding: 8px 10px;
+    padding: 8px 12px;
     max-height: 140px;
     overflow: auto;
-    border-radius: 8px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
     background: var(--bg);
-    box-shadow: inset 0 0 0 1px var(--border);
     color: var(--text-secondary);
-    font: 11px/15px var(--font-mono, ui-monospace, Menlo, Consolas, monospace);
+    font: 12px/1.5 var(--font-mono);
     white-space: pre-wrap;
     word-break: break-word;
     + pre {
-      margin-top: 6px;
+      margin-top: 8px;
     }
     u {
       display: block;
-      margin-top: 6px;
+      margin-top: 8px;
       color: var(--text-muted);
-      font-size: 10px;
-      letter-spacing: 0.06em;
+      font-size: 12px;
+      letter-spacing: 0.04em;
       text-decoration: none;
       text-transform: uppercase;
       &:first-child {
@@ -223,36 +218,14 @@ function pretty(value) {
     }
   }
 }
-@keyframes dawn-tool-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-}
 @keyframes dawn-tool-spin {
   to {
     transform: rotate(360deg);
   }
 }
-@keyframes dawn-tool-sweep {
-  from {
-    background-position: 100% 0;
-  }
-  to {
-    background-position: 0 0;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
-  .dawn-tool,
-  .is-run .dawn-tool__icon::after,
-  .is-run .dawn-tool__title {
+  .is-run .dawn-tool__icon::after {
     animation: none;
-  }
-  .is-run .dawn-tool__title {
-    color: var(--accent-strong);
-    background: none;
-    -webkit-background-clip: border-box;
-    background-clip: border-box;
   }
 }
 </style>

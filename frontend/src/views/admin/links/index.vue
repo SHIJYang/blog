@@ -231,12 +231,12 @@ onMounted(() => {
 
 <style lang="scss" scoped>
 .link-management {
-  background-color: #fff;
-  padding: 18px;
+  background-color: var(--bg-elevated);
+  padding: 16px;
   border-radius: 12px;
 
   .pagination-container {
-    margin-top: 14px;
+    margin-top: 16px;
     display: flex;
     justify-content: flex-end;
   }

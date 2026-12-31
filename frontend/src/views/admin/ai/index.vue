@@ -115,20 +115,20 @@ onMounted(load)
 .ai-center {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
 }
 
 .center-head {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 14px;
+  gap: 16px;
 }
 
 .metric-grid {
   display: grid;
   grid-template-columns: minmax(220px, 1.45fr) repeat(3, minmax(130px, 1fr));
-  gap: 10px;
+  gap: 12px;
 }
 
 .metric-card {
@@ -136,28 +136,28 @@ onMounted(load)
   flex-direction: column;
   gap: 4px;
   min-width: 0;
-  padding: 12px 14px;
+  padding: 12px 16px;
   background: var(--bg-elevated);
-  border: 1px solid var(--border-subtle);
-  border-radius: 10px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
 }
 
 .metric-card--wide {
-  border-left: 3px solid var(--accent);
+  border-left: 2px solid var(--accent);
 }
 
 .metric-label {
   color: var(--text-muted);
-  font-size: 11.5px;
-  letter-spacing: 0.02em;
+  font-size: 12px;
 }
 
 .metric-value {
   color: var(--text-primary);
   font-family: var(--font-display);
-  font-size: 1.55rem;
+  font-size: 28px;
   font-weight: 600;
   line-height: 1.2;
+  font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 
   small {
@@ -169,30 +169,30 @@ onMounted(load)
 }
 
 .metric-value--model {
-  font-size: 1.15rem;
-  line-height: 1.35;
+  font-size: 19px;
+  line-height: 1.4;
 }
 
 .metric-hint {
   overflow: hidden;
   color: var(--text-muted);
-  font-size: 11.5px;
-  line-height: 1.45;
+  font-size: 12px;
+  line-height: 1.5;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .center-body {
   min-height: 320px;
-  padding: 20px 22px 24px;
+  padding: 24px;
   background: var(--bg-elevated);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--border);
   border-radius: 12px;
 }
 
 .center-tabs {
   :deep(.ui-tabs__nav) {
-    margin-bottom: 22px;
+    margin-bottom: 24px;
   }
 }
 
@@ -212,13 +212,13 @@ onMounted(load)
   }
 
   .center-body {
-    padding: 14px 12px 18px;
+    padding: 16px 12px;
   }
 }
 
 @media (max-width: 600px) {
   .center-body {
-    padding: 12px 10px 16px;
+    padding: 12px;
   }
 
   .center-tabs :deep(.ui-tabs__nav) {
@@ -227,7 +227,7 @@ onMounted(load)
   }
 
   .center-tabs :deep(.ui-tabs__tab) {
-    font-size: 12.5px;
+    font-size: 14px;
   }
 }
 </style>

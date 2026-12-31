@@ -32,25 +32,19 @@ defineEmits(['click'])
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   overflow: hidden;
-  border: none;
-  border-radius: 50%;
+  border: 1px solid transparent;
+  border-radius: 10px;
   background: var(--accent-strong);
   cursor: pointer;
-  box-shadow: 2px 2px 10px rgba(126, 89, 9, 0.2);
-  transition-duration: 0.3s;
-  transition-timing-function: var(--ease-out);
+  transition: width 0.24s var(--ease-out), background-color 0.2s;
   &:hover,
   &:focus-visible {
-    width: 118px;
-    border-radius: 40px;
+    width: 128px;
     background: #6b4a07;
-  }
-  &:active {
-    transform: translate(2px, 2px);
   }
   &:focus-visible {
     outline: 2px solid var(--accent);
@@ -63,10 +57,9 @@ defineEmits(['click'])
   justify-content: center;
   width: 100%;
   flex: none;
-  transition-duration: 0.3s;
   svg {
-    width: 16px;
-    height: 16px;
+    width: 18px;
+    height: 18px;
   }
   path {
     fill: #fbf8f1;
@@ -79,20 +72,20 @@ defineEmits(['click'])
   opacity: 0;
   color: #fbf8f1;
   font-family: var(--font-ui);
-  font-size: 12.5px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 500;
   white-space: nowrap;
-  transition-duration: 0.3s;
+  transition: opacity 0.2s;
 }
 .uv-logout:hover .uv-logout__sign,
 .uv-logout:focus-visible .uv-logout__sign {
-  width: 30%;
-  padding-left: 14px;
+  width: 32%;
+  padding-left: 12px;
 }
 .uv-logout:hover .uv-logout__text,
 .uv-logout:focus-visible .uv-logout__text {
-  width: 70%;
-  padding-right: 10px;
+  width: 68%;
+  padding-right: 12px;
   opacity: 1;
   text-align: center;
 }

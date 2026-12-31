@@ -11,7 +11,9 @@
         >
           <header class="ui-drawer__header">
             <h3 class="ui-dialog__title">{{ title }}</h3>
-            <button type="button" class="ui-dialog__close" aria-label="关闭" @click="close">×</button>
+            <button type="button" class="ui-dialog__close" aria-label="关闭" @click="close">
+              <X :size="18" />
+            </button>
           </header>
           <div class="ui-drawer__body">
             <slot />
@@ -24,6 +26,7 @@
 
 <script setup>
 import { computed, onBeforeUnmount, onMounted } from 'vue'
+import { X } from 'lucide-vue-next'
 
 const props = defineProps({
   modelValue: { type: Boolean, default: false },

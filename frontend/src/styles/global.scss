@@ -2,7 +2,7 @@
    全局样式 · 纸金（Paper & Gold）
    规范：docs/design/theme.md —— 本仓库前台的唯一视觉出处
    关键词：米白纸感底、暗金点缀、衬线标题、克制的等宽元数据、编辑部版式
-   注意：基础元素样式保持克制，交互控件统一使用 components/ui 下的 Ui* 组件。
+   纸页编辑感精修：无装饰性发光/渐变/多层边框，统一字号与 11 栅格。
    ========================================================================== */
 
 :root {
@@ -33,26 +33,43 @@
   --warning: #b46a1f;
   --info: #6b6a66;
 
+  /* ---- 字号阶梯：同一层级只用同一档 ---- */
+  --fs-meta: 12px;
+  --fs-aux: 14px;
+  --fs-body: 15px;
+  --fs-title-sm: 19px;
+  --fs-title: 21px;
+  --fs-display-sm: 28px;
+  --fs-display: 34px;
+
+  /* ---- 间距：4 基准 4/8/12/16/24/32/48 ---- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
   /* ---- 字体：衬线标题/正文、无衬线界面、等宽数字 ---- */
   --font-display: 'Newsreader', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', Georgia, serif;
   --font-body: 'Newsreader', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', Georgia, serif;
   --font-ui: 'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
 
-  /* ---- 几何 ---- */
-  --radius-xs: 3px;
+  /* ---- 几何：代码 4 / 标签 6 / 按钮输入 10 / 卡片 12 / 弹层页面 16 ---- */
+  --radius-xs: 4px;
   --radius-sm: 6px;
   --radius-md: 10px;
-  --radius-lg: 16px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
   --content-width: 720px;
   --max-width: 1120px;
   --header-height: 68px;
+  --grid-columns: 11;
+  --grid-gap: 8px;
 
-  --shadow-soft: 0 1px 2px rgba(50, 38, 14, 0.04), 0 14px 34px -12px rgba(90, 66, 20, 0.12);
-  --shadow-glow: 0 12px 40px rgba(120, 90, 20, 0.12);
-  --glass: rgba(246, 242, 233, 0.84);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-
 }
 
 *,
@@ -63,6 +80,7 @@
 
 html {
   scroll-behavior: smooth;
+  scrollbar-gutter: stable;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-size-adjust: 100%;
@@ -76,12 +94,12 @@ body {
 
 body {
   font-family: var(--font-ui);
-  font-size: 16px;
+  font-size: var(--fs-body);
   background-color: var(--bg);
-  background-image: radial-gradient(1100px 520px at 50% -180px, rgba(184, 134, 11, 0.08), transparent 70%);
   color: var(--text-primary);
-  line-height: 1.65;
+  line-height: 1.6;
   overflow-x: hidden;
+  overflow-y: scroll;
 }
 
 img {
@@ -107,15 +125,15 @@ textarea {
 }
 
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
   background: var(--text-muted);
-  border-radius: 3px;
+  border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
   background: var(--text-secondary);
@@ -123,7 +141,7 @@ textarea {
 
 :focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 3px;
+  outline-offset: 2px;
 }
 
 /* ---- 容器 ---- */
@@ -136,8 +154,15 @@ textarea {
 
 @media (max-width: 768px) {
   .container {
-    padding: 0 20px;
+    padding: 0 16px;
   }
+}
+
+/* ---- 11 栅格 ---- */
+.grid-11 {
+  display: grid;
+  grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+  gap: var(--grid-gap);
 }
 
 /* ---- 排版工具 ---- */
@@ -158,29 +183,25 @@ textarea {
 .text-link {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   padding-bottom: 2px;
+  border-bottom: 1px solid transparent;
   font-family: var(--font-ui);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--fs-aux);
+  font-weight: 500;
   letter-spacing: 0.02em;
   color: var(--accent-strong);
-  background-image: linear-gradient(currentColor, currentColor);
-  background-repeat: no-repeat;
-  background-size: 0% 1px;
-  background-position: 0 100%;
-  transition: background-size 0.3s var(--ease-out), color 0.2s;
+  transition: border-color 0.2s, color 0.2s;
   cursor: pointer;
-  border: none;
 }
 .text-link:hover {
-  background-size: 100% 1px;
+  border-bottom-color: currentColor;
 }
 .text-link svg {
-  transition: transform 0.25s var(--ease-out);
+  transition: transform 0.2s var(--ease-out);
 }
 .text-link:hover svg {
-  transform: translateX(3px);
+  transform: translateX(2px);
 }
 
 /* ---- 状态提示 ---- */
@@ -197,15 +218,14 @@ textarea {
 }
 
 .skeleton {
-  background: linear-gradient(90deg, var(--surface) 25%, var(--surface-hover) 37%, var(--surface) 63%);
-  background-size: 400% 100%;
-  animation: skeleton-shimmer 1.6s ease infinite;
+  background: var(--surface);
+  animation: skeleton-pulse 1.4s ease-in-out infinite;
   border-radius: var(--radius-sm);
 }
 
-@keyframes skeleton-shimmer {
-  0% { background-position: 100% 50%; }
-  100% { background-position: 0 50%; }
+@keyframes skeleton-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
 }
 
 /* ---- 页头（文章 / 拾光共用） ---- */
@@ -217,10 +237,10 @@ textarea {
 .page-head__title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(2.4rem, 5vw, 3.8rem);
+  font-size: clamp(var(--fs-display-sm), 4vw, var(--fs-display));
   font-weight: 500;
   letter-spacing: -0.03em;
-  line-height: 1.04;
+  line-height: 1.12;
   color: var(--text-primary);
 }
 
@@ -235,7 +255,7 @@ textarea {
 @keyframes rise-in {
   from {
     opacity: 0;
-    transform: translateY(18px);
+    transform: translateY(12px);
   }
   to {
     opacity: 1;
@@ -244,7 +264,7 @@ textarea {
 }
 
 .rise-in {
-  animation: rise-in 0.7s var(--ease-out) both;
+  animation: rise-in 0.6s var(--ease-out) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -260,5 +280,3 @@ textarea {
     scroll-behavior: auto !important;
   }
 }
-
-

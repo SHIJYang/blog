@@ -100,7 +100,7 @@
           </router-link>
           <div class="feature__body">
             <p class="feature__meta">
-              <time>{{ formatDateCN(featured.createTime) }}</time>
+              <time>{{ formatDate(featured.createTime) }}</time>
               <span v-if="categoryOf(featured)" class="feature__cat">{{ categoryOf(featured) }}</span>
             </p>
             <h2 class="feature__title">
@@ -119,7 +119,7 @@
         <ol v-if="rest.length" class="essay-list">
           <li v-for="item in rest" :key="item.id" class="essay-row">
             <router-link :to="articleLink(item)" class="essay-row__link">
-              <time class="essay-row__date">{{ formatDateDot(item.createTime) }}</time>
+              <time class="essay-row__date">{{ formatDate(item.createTime) }}</time>
               <div class="essay-row__main">
                 <h3 class="essay-row__title">{{ item.title }}</h3>
                 <p v-if="summaryOf(item, 84)" class="essay-row__summary">{{ summaryOf(item, 84) }}</p>
@@ -139,7 +139,7 @@
         <!-- 分页 -->
         <nav v-if="totalPages > 1" class="pager" aria-label="文章分页">
           <UiButton size="small" :disabled="state.page <= 1" @click="setPage(state.page - 1)">
-            <ArrowLeft :size="14" /> 上一页
+            <ArrowLeft :size="18" /> 上一页
           </UiButton>
           <div class="pager__pages">
             <template v-for="(p, i) in pageItems" :key="i">
@@ -156,7 +156,7 @@
             </template>
           </div>
           <UiButton size="small" :disabled="state.page >= totalPages" @click="setPage(state.page + 1)">
-            下一页 <ArrowRight :size="14" />
+            下一页 <ArrowRight :size="18" />
           </UiButton>
         </nav>
       </template>
@@ -170,7 +170,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { ArrowLeft, ArrowRight } from 'lucide-vue-next'
 import { useArticleStore } from '@/stores/article'
-import { cleanSummary, formatDateCN, formatDateDot } from '@/utils/format'
+import { cleanSummary, formatDate } from '@/utils/format'
 
 const PAGE_SIZE = 8
 
@@ -322,9 +322,7 @@ onMounted(() => {
   position: sticky;
   top: var(--header-height);
   z-index: 30;
-  background: rgba(246, 242, 233, 0.92);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: var(--bg);
   border-top: 1px solid var(--border-subtle);
   border-bottom: 1px solid var(--border);
 }
@@ -334,7 +332,6 @@ onMounted(() => {
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  min-height: 56px;
   padding-top: 8px;
   padding-bottom: 8px;
 }
@@ -349,14 +346,14 @@ onMounted(() => {
 .filter-right {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 16px;
   flex-shrink: 0;
 }
 
 .filter-search {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 
 .filter-search__input {
@@ -368,7 +365,7 @@ onMounted(() => {
   align-items: center;
   gap: 8px;
   font-family: var(--font-ui);
-  font-size: 13px;
+  font-size: 14px;
   color: var(--text-muted);
   flex-shrink: 0;
 }
@@ -381,9 +378,9 @@ onMounted(() => {
 .feature {
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-  gap: 44px;
+  gap: 48px;
   align-items: center;
-  padding: 40px 0 44px;
+  padding: 48px 0;
 }
 
 .feature__media {
@@ -391,7 +388,7 @@ onMounted(() => {
   display: block;
   aspect-ratio: 16 / 10;
   overflow: hidden;
-  border-radius: 4px;
+  border-radius: 12px;
   border: 1px solid var(--border);
   background: var(--surface);
 }
@@ -415,15 +412,15 @@ onMounted(() => {
   align-items: center;
   justify-content: center;
   font-family: var(--font-display);
-  font-size: 4.5rem;
+  font-size: var(--fs-display);
   color: var(--accent-strong);
-  background: linear-gradient(140deg, var(--accent-soft), var(--surface));
+  background: var(--accent-soft);
 }
 
 .feature__body {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
   min-width: 0;
 }
 
@@ -448,10 +445,10 @@ onMounted(() => {
 .feature__title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(1.7rem, 3vw, 2.5rem);
+  font-size: clamp(var(--fs-title), 3vw, var(--fs-display-sm));
   font-weight: 500;
   line-height: 1.25;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.02em;
 }
 
 .feature__title a {
@@ -465,8 +462,8 @@ onMounted(() => {
 .feature__summary {
   margin: 0;
   font-family: var(--font-body);
-  font-size: 1rem;
-  line-height: 1.85;
+  font-size: 15px;
+  line-height: 1.6;
   color: var(--text-secondary);
 }
 
@@ -504,13 +501,13 @@ onMounted(() => {
 
 .essay-row__link {
   display: grid;
-  grid-template-columns: 104px minmax(0, 1fr) auto;
+  grid-template-columns: 128px minmax(0, 1fr) auto;
   gap: 24px;
   align-items: center;
   padding: 24px 12px;
   margin: 0 -12px;
-  border-radius: 4px;
-  transition: background 0.25s;
+  border-radius: 6px;
+  transition: background 0.2s;
 }
 
 .essay-row__link:hover {
@@ -522,16 +519,16 @@ onMounted(() => {
   font-size: 12px;
   color: var(--text-muted);
   align-self: start;
-  padding-top: 6px;
+  padding-top: 4px;
 }
 
 .essay-row__title {
-  margin: 0 0 6px;
+  margin: 0 0 8px;
   font-family: var(--font-display);
-  font-size: 1.42rem;
+  font-size: var(--fs-title-sm);
   font-weight: 500;
-  line-height: 1.35;
-  letter-spacing: -0.015em;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
   color: var(--text-primary);
   transition: color 0.2s;
 }
@@ -543,8 +540,8 @@ onMounted(() => {
 .essay-row__summary {
   margin: 0 0 8px;
   font-family: var(--font-body);
-  font-size: 0.92rem;
-  line-height: 1.7;
+  font-size: 14px;
+  line-height: 1.6;
   color: var(--text-secondary);
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -555,7 +552,7 @@ onMounted(() => {
 .essay-row__meta {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-muted);
 }
 
@@ -563,7 +560,7 @@ onMounted(() => {
   width: 128px;
   aspect-ratio: 3 / 2;
   overflow: hidden;
-  border-radius: 3px;
+  border-radius: 6px;
   border: 1px solid var(--border);
   background: var(--surface);
 }
@@ -581,13 +578,13 @@ onMounted(() => {
   flex-direction: column;
   align-items: flex-start;
   gap: 12px;
-  padding: 72px 0;
+  padding: 48px 0;
 }
 
 .blog-state__title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1.6rem;
+  font-size: var(--fs-title-sm);
   color: var(--text-primary);
 }
 
@@ -599,14 +596,14 @@ onMounted(() => {
 
 /* ---- 骨架 ---- */
 .essay-skeleton {
-  padding-top: 40px;
+  padding-top: 32px;
 }
 
 .sk-feature {
   aspect-ratio: 16 / 6;
   width: 100%;
   margin-bottom: 32px;
-  border-radius: 4px;
+  border-radius: 12px;
 }
 
 .sk-row {
@@ -625,7 +622,7 @@ onMounted(() => {
 .sk-title {
   height: 22px;
   width: 52%;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .sk-summary {
@@ -639,7 +636,7 @@ onMounted(() => {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  margin-top: 44px;
+  margin-top: 48px;
   padding-top: 24px;
   border-top: 1px solid var(--border);
 }
@@ -647,7 +644,7 @@ onMounted(() => {
 .pager__pages {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 
 .pager__gap {
@@ -659,7 +656,7 @@ onMounted(() => {
   .feature {
     grid-template-columns: 1fr;
     gap: 24px;
-    padding: 28px 0 32px;
+    padding: 24px 0 32px;
   }
 
   .feature__media {
@@ -667,7 +664,7 @@ onMounted(() => {
   }
 
   .essay-row__link {
-    grid-template-columns: 92px minmax(0, 1fr) auto;
+    grid-template-columns: 128px minmax(0, 1fr) auto;
     gap: 16px;
   }
 
@@ -684,9 +681,9 @@ onMounted(() => {
   .filter-inner {
     flex-direction: column;
     align-items: flex-start;
-    gap: 4px;
-    padding-top: 6px;
-    padding-bottom: 10px;
+    gap: 8px;
+    padding-top: 8px;
+    padding-bottom: 8px;
   }
 
   .filter-cats {
@@ -696,7 +693,7 @@ onMounted(() => {
   .filter-right {
     width: 100%;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 12px;
   }
 
   .filter-search {
@@ -709,8 +706,8 @@ onMounted(() => {
 
   .essay-row__link {
     grid-template-columns: 1fr;
-    gap: 6px;
-    padding: 18px 8px;
+    gap: 8px;
+    padding: 16px 8px;
     margin: 0 -8px;
   }
 
@@ -727,7 +724,7 @@ onMounted(() => {
   }
 
   .feature__summary {
-    font-size: 0.94rem;
+    font-size: 14px;
     display: -webkit-box;
     -webkit-line-clamp: 4;
     -webkit-box-orient: vertical;

@@ -11,6 +11,7 @@
           <th
             v-for="col in columns"
             :key="col.key"
+            :class="col.align === 'right' ? 'is-right' : ''"
             :style="colStyle(col)"
           >
             <HeaderCell :column="col" />
@@ -29,7 +30,7 @@
             v-for="col in columns"
             :key="col.key"
             :style="colStyle(col)"
-            :class="col.className"
+            :class="[col.className, col.align === 'right' ? 'is-right' : '']"
           >
             <div
               :class="{ 'ui-table__cell-ellipsis': col.showOverflowTooltip }"

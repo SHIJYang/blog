@@ -23,7 +23,7 @@
     <div class="container footer-base">
       <span>© {{ year }} {{ siteName }}</span>
       <UiButton size="small" class="footer-top" @click="toTop">
-        回到顶部 <ArrowUp :size="13" />
+        回到顶部 <ArrowUp :size="18" />
       </UiButton>
     </div>
   </footer>
@@ -55,7 +55,7 @@ function logout() {
 
 <style scoped lang="scss">
 .site-footer {
-  margin-top: 72px;
+  margin-top: 48px;
   border-top: 1px solid var(--border);
   background: var(--surface);
   color: var(--text-secondary);
@@ -64,15 +64,15 @@ function logout() {
 .footer-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr);
-  gap: 40px;
-  padding-top: 36px;
-  padding-bottom: 28px;
+  gap: 32px;
+  padding-top: 32px;
+  padding-bottom: 24px;
 }
 
 .footer-name {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1.5rem;
+  font-size: 28px;
   font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--text-primary);
@@ -82,7 +82,7 @@ function logout() {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 9px;
+  gap: 8px;
 }
 
 .footer-link {
@@ -108,25 +108,25 @@ function logout() {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding-top: 18px;
+  padding-top: 16px;
   padding-bottom: 24px;
   border-top: 1px solid var(--border);
   font-family: var(--font-ui);
   font-size: 12px;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
   color: var(--text-muted);
 }
 
 .footer-top {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 0;
+  gap: 8px;
+  padding: 8px 0;
   background: none;
   border: none;
   font-family: var(--font-ui);
   font-size: 12px;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
   color: var(--text-secondary);
   cursor: pointer;
   transition: color 0.2s;
@@ -138,14 +138,14 @@ function logout() {
 
 @media (max-width: 768px) {
   .site-footer {
-    margin-top: 64px;
+    margin-top: 48px;
   }
 
   .footer-grid {
     grid-template-columns: 1fr 1fr;
-    gap: 28px 20px;
-    padding-top: 36px;
-    padding-bottom: 28px;
+    gap: 24px 16px;
+    padding-top: 32px;
+    padding-bottom: 24px;
   }
 
   .footer-brand {

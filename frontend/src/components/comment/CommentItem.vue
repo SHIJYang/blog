@@ -26,11 +26,11 @@
             aria-label="点赞"
             @click="toggleLike"
           >
-            <Heart :size="12" :fill="liked ? 'currentColor' : 'none'" />
+            <Heart :size="18" :fill="liked ? 'currentColor' : 'none'" />
             {{ likeCount }}
           </UiButton>
           <UiButton size="small" text @click="showReply = !showReply">
-            <ReplyIcon :size="12" />
+            <ReplyIcon :size="18" />
             回复
           </UiButton>
         </div>
@@ -131,12 +131,12 @@ function relativeTime(d) {
 .ci {
   &.reply {
     margin-left: 48px;
-    padding-top: 20px;
+    padding-top: 16px;
     border-top: 1px solid var(--border-subtle);
   }
 
   &:not(.reply)+&:not(.reply) {
-    padding-top: 28px;
+    padding-top: 24px;
     border-top: 1px solid var(--border);
     margin-top: 4px;
   }
@@ -144,7 +144,7 @@ function relativeTime(d) {
 
 .ci-main {
   display: flex;
-  gap: 14px;
+  gap: 16px;
 }
 
 .ci-avatar {
@@ -177,20 +177,20 @@ function relativeTime(d) {
 .ci-head {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 6px;
+  gap: 8px;
+  margin-bottom: 8px;
 }
 
 .ci-author {
-  font-family: var(--font-mono);
-  font-size: 13px;
+  font-family: var(--font-ui);
+  font-size: 14px;
   font-weight: 600;
   color: var(--text-primary);
 
   a {
     color: inherit;
     border-bottom: 1px solid transparent;
-    transition: color 0.2s, border-color 0.2s;
+    transition: color 0.18s, border-color 0.18s;
 
     &:hover {
       color: var(--accent-strong);
@@ -201,13 +201,13 @@ function relativeTime(d) {
 
 .ci-time {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-muted);
 }
 
 .ci-text {
-  font-size: 0.92rem;
-  line-height: 1.75;
+  font-size: 15px;
+  line-height: 1.6;
   color: var(--text-secondary);
   word-break: break-word;
   white-space: pre-wrap;
@@ -215,7 +215,7 @@ function relativeTime(d) {
 
 .ci-actions {
   display: flex;
-  gap: 2px;
+  gap: 8px;
   margin-top: 8px;
 }
 
@@ -225,11 +225,11 @@ function relativeTime(d) {
   gap: 4px;
   padding: 3px 10px;
   background: transparent;
-  font-family: var(--font-mono);
-  font-size: 11px;
+  font-family: var(--font-ui);
+  font-size: 12px;
   color: var(--text-muted);
-  border-radius: 100px;
-  transition: all 0.2s;
+  border-radius: 6px;
+  transition: color 0.18s, background-color 0.18s;
   cursor: pointer;
 
   &:hover:not(:disabled) {

@@ -7,13 +7,16 @@
     :aria-disabled="isDisabled"
     @click.prevent="toggle"
   >
-    <span class="ui-checkbox__box" aria-hidden="true">{{ checked ? '✓' : '' }}</span>
+    <span class="ui-checkbox__box" aria-hidden="true">
+      <Check v-if="checked" :size="14" :stroke-width="3" />
+    </span>
     <span class="ui-checkbox__label"><slot /></span>
   </label>
 </template>
 
 <script setup>
 import { computed, inject, useAttrs } from 'vue'
+import { Check } from 'lucide-vue-next'
 
 defineOptions({ inheritAttrs: false })
 const props = defineProps({

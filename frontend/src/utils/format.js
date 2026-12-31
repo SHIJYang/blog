@@ -42,44 +42,51 @@ function shanghaiParts(date) {
   }
 }
 
-/** 2026-12-03 */
+/** 2026年12月3日 */
 export function formatDate(value) {
   const d = toDate(value)
   if (!d) return ''
   const p = shanghaiParts(d)
-  return `${p.y}-${pad(p.m)}-${pad(p.d)}`
+  return `${p.y}年${p.m}月${p.d}日`
 }
 
-/** 2026-12-03 01:20:00 */
+/** 2026年12月3日 01:20 */
 export function formatDateTime(value) {
   const d = toDate(value)
   if (!d) return ''
   const p = shanghaiParts(d)
-  return `${p.y}-${pad(p.m)}-${pad(p.d)} ${pad(p.h)}:${pad(p.mi)}:${pad(p.s)}`
+  return `${p.y}年${p.m}月${p.d}日 ${pad(p.h)}:${pad(p.mi)}`
 }
 
-/** 2026-12-03 01:20 */
+/** 12月3日 01:20 */
 export function formatDateTimeShort(value) {
   const d = toDate(value)
   if (!d) return ''
   const p = shanghaiParts(d)
-  return `${p.y}-${pad(p.m)}-${pad(p.d)} ${pad(p.h)}:${pad(p.mi)}`
+  return `${p.m}月${p.d}日 ${pad(p.h)}:${pad(p.mi)}`
 }
 
-/** 2026.12.16 */
+/** 2026年12月3日（兼容旧调用名，统一中文日期） */
 export function formatDateDot(value) {
-  const d = toDate(value)
-  if (!d) return ''
-  const p = shanghaiParts(d)
-  return `${p.y}.${pad(p.m)}.${pad(p.d)}`
+  return formatDate(value)
 }
 
-/** 12 月 16 日 */
+/** 12月16日 */
 export function formatDateCN(value) {
   const d = toDate(value)
   if (!d) return ''
   const p = shanghaiParts(d)
-  return `${p.m} 月 ${p.d} 日`
+  return `${p.m}月${p.d}日`
+}
+
+/** 2025年10月8日 · 星期三 */
+export function formatWeekdayDate(value) {
+  const d = toDate(value)
+  if (!d) return ''
+  const weekdays = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六']
+  const p = shanghaiParts(d)
+  const weekday = weekdays[new Date(Date.UTC(p.y, p.m - 1, p.d)).getUTCDay()]
+  return `${formatDate(value)} · ${weekday}`
 }
 
 /**

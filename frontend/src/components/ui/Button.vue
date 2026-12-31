@@ -7,7 +7,7 @@
     @click="$emit('click', $event)"
   >
     <span v-if="loading" class="ui-btn__spinner" aria-hidden="true"></span>
-    <component :is="icon" v-else-if="icon" class="ui-btn__icon" :size="15" :stroke-width="2" />
+    <component :is="icon" v-else-if="icon" class="ui-btn__icon" :size="18" :stroke-width="2" />
     <slot />
   </button>
 </template>

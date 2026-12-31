@@ -13,11 +13,11 @@
       </div>
       <div class="meta-right">
         <span class="meta-stat">
-          <Clock :size="13" />
+          <Clock :size="18" />
           {{ estimateReadTime(article.content) }} 分钟
         </span>
         <span class="meta-stat">
-          <Eye :size="13" />
+          <Eye :size="18" />
           {{ article.views || 0 }}
         </span>
       </div>
@@ -27,7 +27,7 @@
 
 <script setup>
 import { Clock, Eye } from 'lucide-vue-next'
-import { toDate } from '@/utils/format'
+import { formatDate } from '@/utils/format'
 
 defineProps({
   article: {
@@ -35,17 +35,6 @@ defineProps({
     required: true
   }
 })
-
-function formatDate(d) {
-  const date = toDate(d)
-  if (!date) return ''
-  return date.toLocaleDateString('zh-CN', {
-    timeZone: 'Asia/Shanghai',
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric'
-  })
-}
 
 function estimateReadTime(html) {
   if (!html) return 1
@@ -65,12 +54,12 @@ function estimateReadTime(html) {
 
 .header-title {
   font-family: var(--font-display);
-  font-size: clamp(2.05rem, 4.4vw, 3.1rem);
+  font-size: clamp(var(--fs-display-sm), 4vw, var(--fs-display));
   font-weight: 500;
   line-height: 1.22;
   color: var(--text-primary);
-  letter-spacing: -0.025em;
-  margin: 0 0 22px;
+  letter-spacing: -0.02em;
+  margin: 0 0 24px;
   max-width: 800px;
 }
 
@@ -79,7 +68,7 @@ function estimateReadTime(html) {
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 10px 22px;
+  gap: 8px 16px;
   width: 100%;
   max-width: 680px;
 }
@@ -87,18 +76,18 @@ function estimateReadTime(html) {
 .meta-left {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   text-align: left;
 }
 
 .meta-avatar {
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-family: var(--font-display);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--accent-strong);
   background: var(--accent-soft);
@@ -108,7 +97,7 @@ function estimateReadTime(html) {
 
 .meta-name {
   font-family: var(--font-ui);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--text-primary);
 }
@@ -131,7 +120,7 @@ function estimateReadTime(html) {
 .meta-stat {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   font-family: var(--font-mono);
   font-size: 12px;
   color: var(--text-muted);
@@ -139,8 +128,8 @@ function estimateReadTime(html) {
 
 @media (max-width: 640px) {
   .header-title {
-    font-size: clamp(1.85rem, 6.4vw, 2.5rem);
-    margin-bottom: 18px;
+    font-size: var(--fs-display-sm);
+    margin-bottom: 16px;
   }
 
   .header-meta {

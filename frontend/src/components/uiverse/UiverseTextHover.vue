@@ -7,9 +7,9 @@
 
 <script setup>
 /**
- * Uiverse · Hover Text Fill Glow（satyamchaudharydev / quick-chicken-50）
+ * Uiverse · Hover Text Fill（satyamchaudharydev / quick-chicken-50）
  * https://uiverse.io/satyamchaudharydev/quick-chicken-50 — MIT License
- * 纸金主题适配：悬停时暗金文字从左到右填充并带柔光。
+ * 纸金主题适配：悬停时暗金文字从左到右填充（无发光）。
  */
 defineProps({ text: { type: String, required: true } })
 </script>
@@ -32,17 +32,12 @@ defineProps({ text: { type: String, required: true } })
   overflow: hidden;
   white-space: nowrap;
   color: var(--accent-strong);
-  border-right: 3px solid var(--accent);
-  text-shadow: 0 0 16px rgba(184, 134, 11, 0.55);
-  transition:
-    width 0.5s var(--ease-out),
-    filter 0.5s var(--ease-out);
+  transition: width 0.36s var(--ease-out);
   pointer-events: none;
 }
 .uv-texthover:hover .uv-texthover__hover,
 .uv-texthover:focus-within .uv-texthover__hover {
   width: 100%;
-  filter: drop-shadow(0 0 12px rgba(184, 134, 11, 0.45));
 }
 @media (prefers-reduced-motion: reduce) {
   .uv-texthover__hover {

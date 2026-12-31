@@ -117,52 +117,51 @@ async function save() {
 <style lang="scss">
 /* UiDialog 传送到 body，通过 .memory-dialog 类限定内部样式 */
 .memory-dialog {
-  border-radius: 14px;
+  border-radius: 16px;
 }
 
 .memory-dialog .ui-dialog__header {
-  padding: 22px 26px 12px;
+  padding: 24px 24px 8px;
 }
 
 .memory-dialog .ui-dialog__title {
   font-family: var(--font-display);
-  font-size: 1.35rem;
+  font-size: 19px;
   font-weight: 600;
-  letter-spacing: -0.015em;
+  line-height: 1.4;
   color: var(--text-primary);
 }
 
 .memory-dialog .ui-dialog__body {
-  padding: 8px 26px 18px;
+  padding: 8px 24px 16px;
 }
 
 .memory-dialog .ui-dialog__footer {
-  padding: 0 26px 22px;
+  padding: 0 24px 24px;
 }
 
 .memory-dialog .ui-form-item {
-  margin-bottom: 18px;
+  margin-bottom: 16px;
 }
 
 .memory-dialog .ui-form-item__label {
-  margin-bottom: 6px;
+  margin-bottom: 8px;
   font-family: var(--font-ui);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
+  font-size: 14px;
+  font-weight: 500;
   line-height: 1.4;
-  color: var(--text-secondary);
+  color: var(--text-primary);
 }
 
 .memory-dialog .ui-input,
 .memory-dialog .ui-select {
-  background: var(--bg);
+  background: var(--bg-elevated);
 }
 
 .memory-dialog textarea.ui-input__inner {
   font-family: var(--font-body);
-  font-size: 0.95rem;
-  line-height: 1.8;
+  font-size: 15px;
+  line-height: 1.6;
   color: var(--text-primary);
 }
 

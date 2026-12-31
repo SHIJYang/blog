@@ -23,7 +23,7 @@
           :disabled="disabled"
           @click="$emit('attach')"
         >
-          <slot name="attach-icon">+</slot>
+          <slot name="attach-icon"><Plus :size="18" /></slot>
         </button>
         <button
           type="button"
@@ -49,6 +49,7 @@
  * PolyForm Noncommercial License 1.0.0 — https://mcp.csuyincs.dpdns.org/LICENSE.md
  */
 import { nextTick, onMounted, ref, watch } from 'vue'
+import { Plus } from 'lucide-vue-next'
 
 const props = defineProps({
   modelValue: { type: String, default: '' },
@@ -66,7 +67,7 @@ function fit() {
   const ta = taRef.value
   if (!ta) return
   ta.style.height = 'auto'
-  const lh = parseFloat(getComputedStyle(ta).lineHeight) || 20
+  const lh = parseFloat(getComputedStyle(ta).lineHeight) || 22
   const h = Math.min(ta.scrollHeight, lh * 4)
   ta.style.height = `${Math.max(lh, h)}px`
   ta.style.overflowY = ta.scrollHeight > lh * 4 ? 'auto' : 'hidden'
@@ -105,43 +106,42 @@ onMounted(fit)
 <style scoped lang="scss">
 .dawn-composer {
   width: 100%;
-  font-family: var(--font-ui, 'Inter', system-ui, sans-serif);
+  font-family: var(--font-ui);
   color: var(--text-primary);
 }
 .dawn-composer__box {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 8px 8px 8px 14px;
-  border-radius: 16px;
+  gap: 8px;
+  padding: 8px 8px 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
   background: var(--bg-elevated);
-  box-shadow: inset 0 0 0 1px var(--border), var(--shadow-soft);
-  transition: box-shadow 0.2s var(--ease-out);
+  transition: border-color 0.18s;
   &:focus-within {
-    box-shadow: inset 0 0 0 1.5px var(--accent), var(--shadow-soft);
+    border-color: var(--accent);
   }
 }
 .dawn-composer__bubbles {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
 }
 .dawn-composer__ta {
   all: unset;
   display: block;
   width: 100%;
-  min-height: 20px;
-  max-height: 80px;
+  min-height: 22px;
+  max-height: 88px;
   box-sizing: border-box;
   resize: none;
   font: inherit;
-  font-size: 14px;
-  line-height: 20px;
+  font-size: 15px;
+  line-height: 22px;
   color: var(--text-primary);
   white-space: pre-wrap;
   word-break: break-word;
   overflow-y: auto;
-  transition: height 0.18s ease-out;
   &::placeholder {
     color: var(--text-muted);
   }
@@ -155,23 +155,23 @@ onMounted(fit)
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 26px;
-  height: 26px;
+  width: 40px;
+  height: 40px;
   padding: 0;
-  border: 0;
-  border-radius: 50%;
+  border: 1px solid var(--border);
+  border-radius: 10px;
   background: var(--surface);
   color: var(--text-secondary);
-  font-size: 16px;
   line-height: 1;
   cursor: pointer;
-  transition: background 0.2s, color 0.2s, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: background-color 0.18s, color 0.18s;
   &:hover:not(:disabled) {
     background: var(--surface-hover);
     color: var(--text-primary);
   }
-  &:active:not(:disabled) {
-    transform: scale(0.92);
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
   &:disabled {
     opacity: 0.4;
@@ -182,48 +182,47 @@ onMounted(fit)
   position: relative;
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  width: 40px;
+  height: 40px;
   flex: none;
   margin-left: auto;
   padding: 0;
-  border: 0;
-  border-radius: 50%;
+  border: 1px solid var(--ui-primary-border, #bd953d);
+  border-radius: 10px;
   background: var(--ui-primary-bg, #dfc070);
   color: var(--ui-primary-text, #382805);
-  box-shadow: var(--ui-primary-shadow, 0 2px 8px rgba(126, 89, 9, 0.16));
   cursor: pointer;
-  transition: background 0.2s, opacity 0.2s, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s;
+  transition: background-color 0.18s, opacity 0.18s;
   &:hover:not(:disabled) {
     background: var(--ui-primary-hover, #d2af58);
-    box-shadow: var(--ui-primary-shadow-hover, 0 6px 18px rgba(126, 89, 9, 0.22));
   }
-  &:active:not(:disabled) {
-    transform: scale(0.92);
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
   &:disabled {
-    opacity: 0.35;
+    opacity: 0.39;
     cursor: default;
   }
   svg {
-    width: 14px;
-    height: 14px;
+    width: 18px;
+    height: 18px;
     overflow: visible;
   }
   path {
     fill: none;
     stroke: currentColor;
-    stroke-width: 2.2;
+    stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
-    transition: opacity 0.2s;
+    transition: opacity 0.18s;
   }
   rect {
     fill: currentColor;
     opacity: 0;
     transform: scale(0.4);
     transform-origin: 7px 7px;
-    transition: opacity 0.2s, transform 0.25s;
+    transition: opacity 0.18s, transform 0.2s;
   }
 }
 .is-busy .dawn-composer__go {
@@ -238,7 +237,7 @@ onMounted(fit)
     content: '';
     position: absolute;
     inset: -3px;
-    border-radius: 50%;
+    border-radius: 12px;
     border: 2px solid transparent;
     border-top-color: var(--accent);
     animation: dawn-spin 1s linear infinite;
@@ -254,8 +253,10 @@ onMounted(fit)
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .dawn-composer__go rect,
   .is-busy .dawn-composer__go::before {
     animation: none;
+    transition: none;
   }
 }
 </style>

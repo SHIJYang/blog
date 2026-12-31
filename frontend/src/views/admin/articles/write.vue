@@ -216,7 +216,7 @@ onMounted(async () => {
 
 .write-header {
   height: 60px;
-  background-color: #ffffff;
+  background-color: var(--bg-elevated);
   border-bottom: 1px solid var(--border-subtle);
   padding: 0 24px;
   display: flex;
@@ -231,7 +231,7 @@ onMounted(async () => {
   }
 
   .editor-status-text {
-    font-size: 0.85rem;
+    font-size: 12px;
     color: var(--text-muted);
     font-weight: 500;
   }
@@ -280,8 +280,8 @@ onMounted(async () => {
 
     :deep(.ui-input__inner) {
       height: auto;
-      font-size: 1.8rem;
-      font-weight: 800;
+      font-size: 28px;
+      font-weight: 600;
       line-height: 1.35;
       color: var(--text-primary);
 
@@ -294,7 +294,7 @@ onMounted(async () => {
 
 // 编辑器包裹容器 —— 关键：让 AiEditor 填满剩余空间
 .editor-wrapper {
-  background-color: #ffffff;
+  background-color: var(--bg-elevated);
   border-radius: 12px;
   border: 1px solid var(--border-subtle);
   min-height: 0; // 防止 flex 子元素溢出
@@ -323,7 +323,7 @@ onMounted(async () => {
   .write-header {
     height: auto;
     min-height: 56px;
-    padding: 10px 14px;
+    padding: 12px 16px;
     flex-wrap: wrap;
     gap: 8px;
     position: sticky;
@@ -332,7 +332,7 @@ onMounted(async () => {
 
   .write-body {
     overflow: visible;
-    padding: 14px 12px 24px;
+    padding: 16px 12px 24px;
   }
 
   .write-form,
@@ -352,7 +352,7 @@ onMounted(async () => {
   }
 
   .sidebar-inner-card {
-    padding: 14px;
+    padding: 16px;
   }
 }
 
@@ -363,18 +363,18 @@ onMounted(async () => {
 
   .write-header .header-right .ui-btn {
     flex: 1;
-    padding: 0 10px;
+    padding: 0 12px;
   }
 }
 
 .sidebar-inner-card {
-  background-color: #ffffff;
+  background-color: var(--bg-elevated);
   border-radius: 12px;
   border: 1px solid var(--border-subtle);
-  padding: 20px;
+  padding: 24px;
 
   .panel-title {
-    font-size: 1rem;
+    font-size: 15px;
     font-weight: 700;
     color: var(--text-primary);
     margin-top: 0;
@@ -386,7 +386,7 @@ onMounted(async () => {
 
 @media (max-width: 960px) {
   .sidebar-inner-card {
-    padding: 14px;
+    padding: 16px;
   }
 }
 </style>

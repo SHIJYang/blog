@@ -26,7 +26,7 @@
         @dragleave="onDragLeave(state.code)"
         @drop.prevent="onDrop(state.code)">
         <div class="column-header">
-          <span class="dot" :style="{ background: state.color || 'var(--text-muted)' }"></span>
+          <span class="dot" aria-hidden="true"></span>
           <span class="column-name">{{ state.name }}</span>
           <span class="column-count">{{ filteredIdeas(state.code).length }}</span>
         </div>
@@ -122,7 +122,7 @@
           <UiTimelineItem v-for="h in historyList" :key="h.id" :timestamp="formatDateTime(h.createTime)">
             <div class="history-line">
               <b>{{ h.fromState ? stateLabel(h.fromState) : '起点' }}</b>
-              <span class="arrow">→</span>
+              <ArrowRight :size="18" class="arrow" aria-label="变为" />
               <b>{{ stateLabel(h.toState) }}</b>
             </div>
             <div v-if="h.reason" class="history-reason">{{ h.reason }}</div>
@@ -164,6 +164,7 @@
 import { ref, reactive, computed, onMounted } from 'vue'
 import { UiMessage, UiMessageBox } from '@/components/ui/feedback'
 import { Plus, MagicStick } from '@/components/ui/icons'
+import { ArrowRight } from 'lucide-vue-next'
 import UiverseCtaButton from '@/components/uiverse/UiverseCtaButton.vue'
 import {
   getIdeaBoard,
@@ -456,9 +457,10 @@ onMounted(() => {
   gap: 12px;
   flex-wrap: wrap;
   padding: 12px 16px;
-  margin-bottom: 12px;
-  background: #fff;
-  border-radius: 8px;
+  margin-bottom: 16px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 12px;
 }
 
 .toolbar-left,
@@ -479,12 +481,12 @@ onMounted(() => {
 
 .board-column {
   background: var(--bg);
-  border-radius: 8px;
+  border-radius: 12px;
   min-height: 260px;
   display: flex;
   flex-direction: column;
   border: 1px dashed transparent;
-  transition: border-color 0.15s, background 0.15s;
+  transition: border-color 0.15s, background-color 0.15s;
 
   &.drop-active {
     border-color: var(--accent-strong);
@@ -495,25 +497,28 @@ onMounted(() => {
 .column-header {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 10px 12px;
+  gap: 8px;
+  padding: 12px;
   border-bottom: 1px solid var(--border-subtle);
+  font-size: 14px;
   font-weight: 600;
   color: var(--text-primary);
 }
 
 .dot {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
+  background: var(--text-muted);
+  opacity: 0.5;
 }
 
 .column-count {
   margin-left: auto;
   font-size: 12px;
   color: var(--text-muted);
-  background: #fff;
-  border-radius: 10px;
+  background: var(--surface);
+  border-radius: 6px;
   padding: 0 8px;
 }
 
@@ -527,23 +532,23 @@ onMounted(() => {
 }
 
 .idea-card {
-  background: #fff;
-  border-radius: 6px;
-  padding: 10px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 12px;
   cursor: grab;
-  transition: box-shadow 0.15s;
+  transition: border-color 0.15s;
 
   &:hover {
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+    border-color: var(--border-strong, var(--border));
   }
 }
 
 .card-top {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 11px;
+  gap: 8px;
+  font-size: 12px;
   color: var(--text-muted);
 }
 
@@ -553,8 +558,8 @@ onMounted(() => {
 
 .card-content {
   margin: 8px 0;
-  font-size: 13px;
-  line-height: 1.5;
+  font-size: 14px;
+  line-height: 1.6;
   color: var(--text-primary);
   display: -webkit-box;
   -webkit-line-clamp: 4;
@@ -567,14 +572,14 @@ onMounted(() => {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
 }
 
 .card-foot {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-muted);
 }
 
@@ -596,11 +601,12 @@ onMounted(() => {
 .history-line {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 13px;
+  gap: 8px;
+  font-size: 14px;
 }
 
 .arrow {
+  flex: none;
   color: var(--text-muted);
 }
 
@@ -611,20 +617,21 @@ onMounted(() => {
 }
 
 .analysis-section {
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 
   h4 {
-    margin: 0 0 6px;
-    font-size: 14px;
+    margin: 0 0 8px;
+    font-size: 15px;
+    font-weight: 600;
     color: var(--text-primary);
   }
 
   ul {
     margin: 0;
-    padding-left: 18px;
+    padding-left: 16px;
     color: var(--text-secondary);
-    font-size: 13px;
-    line-height: 1.7;
+    font-size: 14px;
+    line-height: 1.6;
   }
 }
 
@@ -632,9 +639,11 @@ onMounted(() => {
   white-space: pre-wrap;
   word-break: break-word;
   background: var(--bg);
-  padding: 10px;
+  padding: 12px;
   border-radius: 6px;
+  font-family: var(--font-mono);
   font-size: 12px;
+  line-height: 1.6;
   color: var(--text-secondary);
 }
 
@@ -646,7 +655,8 @@ onMounted(() => {
 
 .prev-title {
   font-size: 14px;
-  margin: 12px 0 8px;
+  font-weight: 600;
+  margin: 16px 0 8px;
   color: var(--text-primary);
 }
 
@@ -662,7 +672,7 @@ onMounted(() => {
   }
 
   .toolbar {
-    padding: 10px;
+    padding: 12px;
     gap: 8px;
   }
 

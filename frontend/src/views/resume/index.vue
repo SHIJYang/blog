@@ -238,20 +238,20 @@ const traits = [
 
 <style scoped lang="scss">
 .resume {
-  padding-bottom: 40px;
+  padding-bottom: 48px;
 }
 
 /* ---- 头部 ---- */
 .resume-head {
   padding-top: 64px;
-  padding-bottom: 40px;
+  padding-bottom: 48px;
 }
 
 .resume-id {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 16px 18px;
+  gap: 16px 24px;
 }
 
 .resume-id__avatar {
@@ -269,7 +269,7 @@ const traits = [
   align-items: center;
   justify-content: center;
   font-family: var(--font-display);
-  font-size: 1.6rem;
+  font-size: 28px;
   color: var(--accent-strong);
   background: var(--accent-soft);
 }
@@ -281,10 +281,10 @@ const traits = [
 .resume-head__title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(2.4rem, 5vw, 3.6rem);
+  font-size: clamp(var(--fs-display), 5vw, 48px);
   font-weight: 500;
-  line-height: 1.05;
-  letter-spacing: -0.035em;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
   color: var(--text-primary);
   animation: rise-in 0.8s var(--ease-out) both;
 }
@@ -307,26 +307,26 @@ const traits = [
   max-width: 26em;
   margin: 24px 0 0;
   font-family: var(--font-body);
-  font-size: 1.12rem;
-  line-height: 1.85;
+  font-size: 19px;
+  line-height: 1.6;
   color: var(--text-secondary);
-  animation: rise-in 0.8s 0.08s var(--ease-out) both;
+  animation: rise-in 0.6s 0.08s var(--ease-out) both;
 }
 
 .resume-contact {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 22px;
-  margin-top: 20px;
+  gap: 8px 24px;
+  margin-top: 24px;
 }
 
 .resume-contact__item {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   font-family: var(--font-ui);
-  font-size: 13px;
+  font-size: 14px;
   color: var(--text-secondary);
   transition: color 0.2s;
 }
@@ -338,10 +338,10 @@ const traits = [
 /* ---- 个人简介 ---- */
 .rs-intro {
   max-width: 40em;
-  margin: 0 0 22px;
+  margin: 0 0 24px;
   font-family: var(--font-body);
-  font-size: 1.02rem;
-  line-height: 1.9;
+  font-size: 15px;
+  line-height: 1.6;
   color: var(--text-secondary);
 }
 
@@ -357,11 +357,11 @@ const traits = [
   display: grid;
   grid-template-columns: 84px minmax(0, 1fr);
   gap: 16px;
-  padding: 10px 0;
+  padding: 12px 0;
   border-top: 1px solid var(--border);
   font-family: var(--font-body);
-  font-size: 0.94rem;
-  line-height: 1.7;
+  font-size: 15px;
+  line-height: 1.6;
   color: var(--text-primary);
 }
 
@@ -381,18 +381,18 @@ const traits = [
 .rs-section {
   display: grid;
   grid-template-columns: 180px minmax(0, 1fr);
-  gap: 40px;
-  padding-top: 52px;
-  padding-bottom: 52px;
+  gap: 48px;
+  padding-top: 48px;
+  padding-bottom: 48px;
 }
 
 .rs-label {
   margin: 0;
   padding-top: 4px;
   font-family: var(--font-ui);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
   color: var(--text-muted);
 }
 
@@ -413,36 +413,36 @@ const traits = [
 
 /* ---- 当前专注 ---- */
 .rs-focus__title {
-  margin: 0 0 14px;
+  margin: 0 0 16px;
   font-family: var(--font-display);
-  font-size: clamp(1.8rem, 3.2vw, 2.4rem);
+  font-size: clamp(var(--fs-title), 3vw, var(--fs-display-sm));
   font-weight: 500;
-  letter-spacing: -0.025em;
-  line-height: 1.2;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
 }
 
 .rs-focus__desc {
   max-width: 32em;
-  margin: 0 0 20px;
+  margin: 0 0 24px;
   font-family: var(--font-body);
-  font-size: 1rem;
-  line-height: 1.85;
+  font-size: 15px;
+  line-height: 1.6;
   color: var(--text-secondary);
 }
 
 .rs-focus__stack {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 0;
+  gap: 4px 0;
   margin: 0;
   font-family: var(--font-ui);
-  font-size: 13px;
+  font-size: 14px;
   color: var(--accent-strong);
 }
 
 .rs-focus__stack span:not(:last-child)::after {
   content: '/';
-  margin: 0 10px;
+  margin: 0 8px;
   color: var(--border);
 }
 
@@ -451,7 +451,7 @@ const traits = [
   display: grid;
   grid-template-columns: 150px minmax(0, 1fr);
   gap: 24px;
-  padding: 26px 0;
+  padding: 24px 0;
   border-top: 1px solid var(--border);
 }
 
@@ -480,7 +480,7 @@ const traits = [
   padding: 2px 8px;
   color: var(--text-secondary);
   border: 1px solid var(--border);
-  border-radius: 2px;
+  border-radius: 6px;
 }
 
 .rs-exp__tag.active {
@@ -490,11 +490,11 @@ const traits = [
 }
 
 .rs-exp__title {
-  margin: 0 0 10px;
+  margin: 0 0 12px;
   font-family: var(--font-display);
-  font-size: 1.32rem;
+  font-size: 19px;
   font-weight: 500;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.01em;
   line-height: 1.4;
   color: var(--text-primary);
 }
@@ -505,15 +505,15 @@ const traits = [
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
 .rs-bullets li {
   position: relative;
   padding-left: 16px;
   font-family: var(--font-body);
-  font-size: 0.94rem;
-  line-height: 1.8;
+  font-size: 15px;
+  line-height: 1.6;
   color: var(--text-secondary);
 }
 
@@ -536,8 +536,8 @@ const traits = [
 .rs-exp__desc {
   margin: 0;
   font-family: var(--font-body);
-  font-size: 0.94rem;
-  line-height: 1.8;
+  font-size: 15px;
+  line-height: 1.6;
   color: var(--text-secondary);
 }
 
@@ -545,18 +545,18 @@ const traits = [
 .rs-projects {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 32px 40px;
+  gap: 32px 48px;
 }
 
 .rs-project {
-  padding-top: 18px;
+  padding-top: 16px;
   border-top: 1px solid var(--border);
   display: flex;
   flex-direction: column;
 }
 
 .rs-project__tag {
-  margin: 0 0 10px;
+  margin: 0 0 8px;
   font-family: var(--font-ui);
   font-size: 12px;
   font-weight: 600;
@@ -565,29 +565,29 @@ const traits = [
 }
 
 .rs-project__title {
-  margin: 0 0 10px;
+  margin: 0 0 12px;
   font-family: var(--font-display);
-  font-size: 1.32rem;
+  font-size: 19px;
   font-weight: 500;
-  letter-spacing: -0.015em;
-  line-height: 1.35;
+  letter-spacing: -0.01em;
+  line-height: 1.4;
 }
 
 .rs-project__desc {
   flex: 1;
   margin: 0 0 16px;
   font-family: var(--font-body);
-  font-size: 0.93rem;
-  line-height: 1.8;
+  font-size: 15px;
+  line-height: 1.6;
   color: var(--text-secondary);
 }
 
 .rs-project__stack {
   margin: 0;
-  padding-top: 10px;
+  padding-top: 12px;
   border-top: 1px dashed var(--border);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.02em;
   color: var(--text-muted);
 }
@@ -609,17 +609,17 @@ const traits = [
 .rs-skill__label {
   margin: 0;
   font-family: var(--font-ui);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
   color: var(--text-primary);
 }
 
 .rs-skill__items {
   margin: 0;
   font-family: var(--font-body);
-  font-size: 0.95rem;
-  line-height: 1.8;
+  font-size: 15px;
+  line-height: 1.6;
   color: var(--text-secondary);
 }
 
@@ -628,9 +628,9 @@ const traits = [
   margin: 0 0 24px;
   max-width: 26em;
   font-family: var(--font-display);
-  font-size: clamp(1.3rem, 2.4vw, 1.7rem);
+  font-size: clamp(var(--fs-title-sm), 2.4vw, var(--fs-title));
   font-weight: 500;
-  line-height: 1.6;
+  line-height: 1.5;
   letter-spacing: -0.01em;
   color: var(--text-primary);
 }
@@ -638,7 +638,7 @@ const traits = [
 .rs-traits {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 26px;
+  gap: 8px 24px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -646,9 +646,9 @@ const traits = [
 
 .rs-traits li {
   position: relative;
-  padding-left: 14px;
+  padding-left: 16px;
   font-family: var(--font-body);
-  font-size: 0.94rem;
+  font-size: 15px;
   color: var(--text-secondary);
 }
 
@@ -664,10 +664,10 @@ const traits = [
 
 .rs-sign {
   margin-top: 0;
-  padding-top: 36px;
+  padding-top: 32px;
   padding-bottom: 12px;
   font-family: var(--font-body);
-  font-size: 0.9rem;
+  font-size: 14px;
   color: var(--text-muted);
   text-align: center;
 }
@@ -675,9 +675,9 @@ const traits = [
 @media (max-width: 900px) {
   .rs-section {
     grid-template-columns: 1fr;
-    gap: 18px;
-    padding-top: 40px;
-    padding-bottom: 40px;
+    gap: 16px;
+    padding-top: 48px;
+    padding-bottom: 48px;
   }
 
   .rs-label {
@@ -687,8 +687,8 @@ const traits = [
 
 @media (max-width: 640px) {
   .resume-head {
-    padding-top: 36px;
-    padding-bottom: 28px;
+    padding-top: 32px;
+    padding-bottom: 32px;
   }
 
   .resume-print {
@@ -697,19 +697,19 @@ const traits = [
   }
 
   .resume-head__lede {
-    margin-top: 18px;
-    font-size: 1rem;
+    margin-top: 16px;
+    font-size: 15px;
   }
 
   .rs-facts li {
     grid-template-columns: 1fr;
-    gap: 2px;
+    gap: 4px;
   }
 
   .rs-exp {
     grid-template-columns: 1fr;
-    gap: 10px;
-    padding: 20px 0;
+    gap: 8px;
+    padding: 24px 0;
   }
 
   .rs-exp__meta {
@@ -720,7 +720,7 @@ const traits = [
 
   .rs-projects {
     grid-template-columns: 1fr;
-    gap: 26px;
+    gap: 24px;
   }
 
   .rs-skill {
@@ -755,7 +755,7 @@ const traits = [
 
   .resume-head {
     padding-top: 0;
-    padding-bottom: 18px;
+    padding-bottom: 16px;
   }
 
   .resume-head__title,
@@ -764,8 +764,8 @@ const traits = [
   }
 
   .rs-section {
-    padding-top: 20px;
-    padding-bottom: 20px;
+    padding-top: 24px;
+    padding-bottom: 24px;
   }
 
   .rs-band {

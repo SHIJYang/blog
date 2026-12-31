@@ -59,8 +59,8 @@ async function copyAnswer() {
   flex-direction: column;
   gap: 8px;
   color: var(--text-primary);
-  font-size: 14px;
-  line-height: 1.65;
+  font-size: 15px;
+  line-height: 1.6;
 }
 .dawn-answer__body {
   white-space: pre-wrap;
@@ -68,11 +68,11 @@ async function copyAnswer() {
 }
 .dawn-answer__caret {
   display: inline-block;
-  width: 7px;
-  height: 14px;
+  width: 6px;
+  height: 15px;
   margin-left: 2px;
   vertical-align: -2px;
-  border-radius: 2px;
+  border-radius: 4px;
   background: var(--accent);
   animation: dawn-caret 1s steps(1) infinite;
 }
@@ -95,25 +95,23 @@ async function copyAnswer() {
 .dawn-answer__btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: 28px;
-  padding: 0 13px;
-  border: 0;
-  border-radius: 14px;
+  gap: 8px;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
   background: var(--bg-elevated);
   color: var(--text-secondary);
-  box-shadow: inset 0 0 0 1px var(--border);
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
+  font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
-  transition: background 0.2s, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: background-color 0.18s, color 0.18s, border-color 0.18s;
   &:hover {
     background: var(--surface);
     color: var(--text-primary);
-  }
-  &:active {
-    transform: scale(0.95);
+    border-color: var(--accent-medium);
   }
   &:focus-visible {
     outline: 2px solid var(--accent);
@@ -124,7 +122,7 @@ async function copyAnswer() {
   display: inline-block;
   width: 8px;
   height: 8px;
-  border-radius: 2px;
+  border-radius: 4px;
   background: currentColor;
 }
 @keyframes dawn-caret {

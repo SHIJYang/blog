@@ -57,11 +57,11 @@ watchEffect(() => {
   top: -60px;
   left: 16px;
   z-index: 200;
-  padding: 10px 16px;
+  padding: 12px 16px;
   background: var(--accent-strong);
   color: #fffaf0;
-  font-size: 13px;
-  border-radius: 2px;
+  font-size: 14px;
+  border-radius: 6px;
   transition: top 0.2s;
 }
 

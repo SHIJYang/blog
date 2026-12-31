@@ -5,7 +5,7 @@
     :style="attrs.style"
   >
     <slot name="prepend" />
-    <component :is="prefixIcon" v-if="prefixIcon" class="ui-input__prefix" :size="14" />
+    <component :is="prefixIcon" v-if="prefixIcon" class="ui-input__prefix" :size="18" />
     <textarea
       v-if="isTextarea"
       v-bind="inputAttrs"
@@ -40,7 +40,7 @@
       aria-label="清空"
       @click="clear"
     >
-      ×
+      <X :size="18" />
     </button>
     <button
       v-if="type === 'password' && showPassword"
@@ -49,7 +49,8 @@
       :aria-label="showPwd ? '隐藏密码' : '显示密码'"
       @click="showPwd = !showPwd"
     >
-      {{ showPwd ? '◉' : '◎' }}
+      <EyeOff v-if="showPwd" :size="18" />
+      <Eye v-else :size="18" />
     </button>
     <slot name="suffix" />
     <span v-if="$slots.append" class="ui-input__append"><slot name="append" /></span>
@@ -58,6 +59,7 @@
 
 <script setup>
 import { computed, ref, useAttrs } from 'vue'
+import { Eye, EyeOff, X } from 'lucide-vue-next'
 
 defineOptions({ inheritAttrs: false })
 

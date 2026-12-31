@@ -84,20 +84,25 @@ async function performUpload(file: File) {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  padding: 24px 16px;
+  gap: 8px;
+  min-height: 96px;
+  padding: 16px;
   text-align: center;
   background: var(--bg-elevated);
   border: 1px dashed var(--border);
-  border-radius: 6px;
+  border-radius: 12px;
   cursor: pointer;
-  transition: border-color 0.2s, background 0.2s, transform 0.2s var(--ease-out);
+  transition: border-color 0.18s, background-color 0.18s;
 }
 
 .memory-uploader:hover,
 .memory-uploader:focus-visible {
   border-color: var(--accent);
-  background: var(--bg-elevated);
+}
+
+.memory-uploader:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .memory-uploader.dragging {
@@ -114,19 +119,14 @@ async function performUpload(file: File) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
-  margin-bottom: 4px;
   color: var(--accent-strong);
-  background: var(--accent-soft);
-  border-radius: 50%;
 }
 
 .upload-text {
   margin: 0;
-  font-family: var(--font-body);
-  font-size: 0.94rem;
-  font-weight: 600;
+  font-family: var(--font-ui);
+  font-size: 15px;
+  font-weight: 500;
   color: var(--text-primary);
 }
 
@@ -141,13 +141,13 @@ async function performUpload(file: File) {
   align-items: center;
   gap: 8px;
   padding: 8px 0;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--accent-strong);
 }
 
 .upload-spinner {
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   border: 2px solid var(--accent-medium);
   border-top-color: var(--accent);
   border-radius: 50%;

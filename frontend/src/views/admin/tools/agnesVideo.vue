@@ -90,7 +90,8 @@
 
       <div class="action-row">
         <UiverseCtaButton :loading="creating" :disabled="!canCreate" @click="createTask">
-          {{ creating ? '创建任务中…' : '🚀 创建生成任务' }}
+          <Video v-if="!creating" :size="18" />
+          {{ creating ? '创建任务中…' : '创建生成任务' }}
         </UiverseCtaButton>
         <UiButton size="large" @click="resetForm">重置</UiButton>
       </div>
@@ -176,6 +177,7 @@
 import { ref, computed, onUnmounted } from 'vue';
 import { UiMessage } from '@/components/ui/feedback';
 import UiverseCtaButton from '@/components/uiverse/UiverseCtaButton.vue';
+import { Video } from 'lucide-vue-next';
 import { createAgnesVideo, getAgnesVideo } from '@/api/agnes';
 
 // 清理旧版纯前端直连时遗留在浏览器里的 API Key
@@ -420,14 +422,14 @@ onUnmounted(() => {
   padding: 4px 0;
 
   .page-title {
-    margin: 0 0 14px;
-    font-size: 20px;
+    margin: 0 0 16px;
+    font-size: 21px;
     font-weight: 600;
   }
 
   .section-card {
-    margin-bottom: 14px;
-    border-radius: 8px;
+    margin-bottom: 16px;
+    border-radius: 10px;
   }
 
   .config-row {
@@ -448,20 +450,20 @@ onUnmounted(() => {
   .error-code {
     font-family: monospace;
     font-size: 12px;
-    margin-top: 6px;
+    margin-top: 8px;
     opacity: 0.8;
   }
 
   .tip {
     font-size: 12px;
     color: var(--text-muted);
-    margin-left: 6px;
+    margin-left: 8px;
   }
 
   .preview-img {
     width: 160px;
     height: 160px;
-    border-radius: 6px;
+    border-radius: 10px;
     border: 1px solid var(--border);
   }
 
@@ -499,12 +501,12 @@ onUnmounted(() => {
       .task-id {
         font-family: monospace;
         color: var(--text-secondary);
-        font-size: 13px;
+        font-size: 14px;
       }
 
       .task-progress {
         color: var(--text-muted);
-        font-size: 13px;
+        font-size: 14px;
       }
     }
 
@@ -519,13 +521,13 @@ onUnmounted(() => {
       .result-video {
         width: 100%;
         max-width: 480px;
-        border-radius: 8px;
+        border-radius: 10px;
         background: #000;
       }
 
       .video-meta {
-        margin: 10px 0;
-        font-size: 13px;
+        margin: 8px 0;
+        font-size: 14px;
         color: var(--text-secondary);
         display: flex;
         gap: 16px;

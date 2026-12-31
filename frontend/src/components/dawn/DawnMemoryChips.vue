@@ -48,23 +48,19 @@ const visible = computed(() => (Array.isArray(props.items) ? props.items.slice(0
   align-items: center;
   gap: 8px;
   max-width: 100%;
-  height: 32px;
-  padding: 0 12px 0 10px;
-  border: 0;
-  border-radius: 16px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
   background: var(--bg-elevated);
-  box-shadow: inset 0 0 0 1px var(--border);
   color: var(--text-primary);
   font: inherit;
-  font-size: 12.5px;
+  font-size: 14px;
   cursor: pointer;
-  animation: dawn-memory-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
-  transition: background 0.2s, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: background-color 0.18s, border-color 0.18s;
   &:hover {
     background: var(--surface);
-  }
-  &:active {
-    transform: scale(0.97);
+    border-color: var(--accent-medium);
   }
   &:focus-visible {
     outline: 2px solid var(--accent);
@@ -73,6 +69,7 @@ const visible = computed(() => (Array.isArray(props.items) ? props.items.slice(0
   b {
     white-space: nowrap;
     font-weight: 600;
+    color: var(--accent-strong);
   }
   span {
     min-width: 0;
@@ -96,17 +93,6 @@ const visible = computed(() => (Array.isArray(props.items) ? props.items.slice(0
   }
   .rg {
     stroke: var(--accent);
-  }
-}
-@keyframes dawn-memory-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .dawn-memory__chip {
-    animation: none;
   }
 }
 </style>

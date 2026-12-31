@@ -74,7 +74,8 @@
 
       <div class="action-row">
         <UiverseCtaButton :loading="creating" :disabled="!canCreate" @click="createTask">
-          {{ creating ? '生成中…' : '🎨 创建生成任务' }}
+          <ImagePlus v-if="!creating" :size="18" />
+          {{ creating ? '生成中…' : '创建生成任务' }}
         </UiverseCtaButton>
         <UiButton size="large" @click="resetForm">重置</UiButton>
       </div>
@@ -146,6 +147,7 @@
 import { ref, computed, onUnmounted } from 'vue';
 import { UiMessage } from '@/components/ui/feedback';
 import { Delete } from '@/components/ui/icons';
+import { ImagePlus } from 'lucide-vue-next';
 import UiverseCtaButton from '@/components/uiverse/UiverseCtaButton.vue';
 import { createAgnesImage, getAgnesImage, fetchAgnesMedia } from '@/api/agnes';
 
@@ -365,21 +367,21 @@ onUnmounted(() => {
 
 <style scoped lang="scss">
 .agnes-image { max-width: 900px; margin: 0 auto; padding: 4px 0;
-  .page-title { margin: 0 0 14px; font-size: 20px; font-weight: 600; }
-  .section-card { margin-bottom: 14px; border-radius: 8px; }
+  .page-title { margin: 0 0 16px; font-family: var(--font-display); font-size: 21px; font-weight: 600; }
+  .section-card { margin-bottom: 16px; border-radius: 12px; }
   .config-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; .key-input { max-width: 420px; } }
-  .tip { font-size: 12px; color: var(--text-muted); margin-left: 6px; }
+  .tip { font-size: 12px; color: var(--text-muted); margin-left: 8px; }
   .action-row { margin-top: 8px; display: flex; gap: 12px; flex-wrap: wrap; }
   .image-list { width: 100%; }
   .image-row { display: flex; gap: 8px; margin-bottom: 8px; align-items: center; }
   .task-info .task-status { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
-  .task-id { font-family: monospace; color: var(--text-secondary); font-size: 13px; }
+  .task-id { font-family: var(--font-mono); color: var(--text-secondary); font-size: 14px; }
   .progress-bar { display: flex; align-items: center; gap: 16px; padding: 4px 0; }
   .image-result .image-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-bottom: 16px; }
-  .image-item { border-radius: 8px; overflow: hidden; border: 1px solid var(--border); background: var(--bg);
-    .result-image { width: 100%; height: 280px; object-fit: contain; cursor: zoom-in; transition: transform 0.2s; &:hover { transform: scale(1.02); } }
+  .image-item { border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: var(--bg);
+    .result-image { width: 100%; height: 280px; object-fit: contain; cursor: zoom-in; }
     .image-placeholder { height: 280px; display: flex; align-items: center; justify-content: center; color: var(--text-muted); }
-    .image-actions { display: flex; gap: 8px; padding: 10px; background: var(--bg); }
+    .image-actions { display: flex; gap: 8px; padding: 12px; background: var(--bg); }
   }
 }
 </style>

@@ -32,6 +32,7 @@
       <main class="life-main">
         <div v-if="!currentMemoryId" class="life-empty">
           <p class="life-empty__title">选择一条记忆</p>
+          <p class="life-empty__sub">从左侧上传照片或选择已有记忆，小念会陪你一起整理这段时光。</p>
         </div>
         <ChatConversation
           v-else
@@ -196,29 +197,29 @@ function handleAbandon(m: MemItem) {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 20px;
-  padding: 56px 40px;
+  gap: 24px;
+  padding: 48px;
   border: 1px dashed var(--border);
-  border-radius: 6px;
-  background: rgba(255, 253, 248, 0.55);
+  border-radius: 12px;
+  background: var(--bg-elevated);
 }
 
 .life-gate__text {
   margin: 0;
   font-family: var(--font-body);
-  font-size: 1.15rem;
+  font-size: 19px;
   color: var(--text-secondary);
 }
 
 .life-workspace {
   display: grid;
   grid-template-columns: 320px minmax(0, 1fr);
-  gap: 28px;
+  gap: 24px;
   align-items: start;
 }
 
 .memory-section {
-  margin-top: 22px;
+  margin-top: 24px;
 }
 
 .life-main {
@@ -228,8 +229,7 @@ function handleAbandon(m: MemItem) {
   flex-direction: column;
   background: var(--bg-elevated);
   border: 1px solid var(--border);
-  border-radius: 14px;
-  box-shadow: var(--shadow-soft);
+  border-radius: 12px;
   overflow: hidden;
 }
 
@@ -247,22 +247,24 @@ function handleAbandon(m: MemItem) {
 .life-empty__title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1.35rem;
+  font-size: var(--fs-title);
   font-weight: 500;
   color: var(--text-primary);
 }
 
 .life-empty__sub {
   margin: 0;
+  max-width: 360px;
   font-family: var(--font-body);
-  font-size: 0.92rem;
+  font-size: 14px;
+  line-height: 1.6;
   color: var(--text-muted);
 }
 
 @media (max-width: 900px) {
   .life-workspace {
     grid-template-columns: 1fr;
-    gap: 20px;
+    gap: 24px;
   }
 
   .life-main {
@@ -272,7 +274,7 @@ function handleAbandon(m: MemItem) {
 
 @media (max-width: 640px) {
   .life-gate {
-    padding: 36px 22px;
+    padding: 32px 16px;
   }
 }
 </style>

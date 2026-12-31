@@ -1,6 +1,6 @@
 <template>
   <div class="profile-page" v-loading="loading">
-    <UiRow :gutter="20">
+    <UiRow :gutter="24">
       <!-- 基本资料 -->
       <UiCol :xs="24" :lg="14">
         <UiCard shadow="never" class="panel">
@@ -296,23 +296,23 @@ onMounted(async () => {
 .profile-page {
   .panel {
     border-radius: 12px;
-    margin-bottom: 14px;
+    margin-bottom: 16px;
 
     .panel-title {
-      font-weight: 700;
+      font-weight: 600;
     }
   }
 
   .avatar-row {
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 16px;
     margin-bottom: 16px;
 
     .avatar {
       background-color: var(--accent);
       color: #fbf8f1;
-      font-size: 1.4rem;
+      font-size: 21px;
       flex-shrink: 0;
     }
 
@@ -320,7 +320,7 @@ onMounted(async () => {
       display: flex;
       flex-direction: column;
       align-items: flex-start;
-      gap: 6px;
+      gap: 8px;
     }
 
   }
@@ -330,7 +330,7 @@ onMounted(async () => {
     justify-content: space-between;
     align-items: center;
     padding: 8px 0;
-    font-size: 0.875rem;
+    font-size: 14px;
     border-bottom: 1px dashed var(--border-subtle);
 
     &:last-child {
@@ -358,23 +358,22 @@ onMounted(async () => {
     flex-direction: column;
     align-items: stretch;
     justify-content: flex-start;
-    gap: 5px;
+    gap: 8px;
     height: auto;
-    padding: 14px;
+    padding: 16px;
     text-align: left;
     font: inherit;
     color: inherit;
     white-space: normal;
     background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
+    border: 1px solid var(--border);
     border-radius: 10px;
-    box-shadow: none;
     cursor: pointer;
-    transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+    transition: border-color 0.18s ease, background-color 0.18s ease;
 
     &:hover:not(:disabled) {
       border-color: var(--accent-medium);
-      background: color-mix(in srgb, var(--surface) 38%, var(--bg-elevated));
+      background: var(--surface);
     }
 
     &:disabled {
@@ -384,8 +383,7 @@ onMounted(async () => {
 
     &.is-active {
       border-color: var(--accent);
-      box-shadow: inset 0 2px 0 var(--accent);
-      background: color-mix(in srgb, var(--accent-soft) 48%, var(--bg-elevated));
+      background: var(--accent-soft);
     }
   }
 
@@ -397,15 +395,15 @@ onMounted(async () => {
 
     strong {
       color: var(--text-primary);
-      font-size: 13.5px;
+      font-size: 14px;
       font-weight: 600;
     }
   }
 
   .persona-option__desc {
     color: var(--text-secondary);
-    font-size: 12px;
-    line-height: 1.55;
+    font-size: 14px;
+    line-height: 1.6;
   }
 }
 

@@ -129,7 +129,7 @@ async function onReply({ parentId, data, finish }) {
 .comment-section {
   /* 与正文卡片同宽、同一条左边缘，避免错位 */
   width: 100%;
-  margin-top: 56px;
+  margin-top: 48px;
 }
 
 /* 标题行 */
@@ -137,29 +137,29 @@ async function onReply({ parentId, data, finish }) {
   display: flex;
   align-items: baseline;
   justify-content: flex-start;
-  gap: 10px;
-  margin-bottom: 22px;
-  padding-bottom: 14px;
+  gap: 8px;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
   border-bottom: 1px solid var(--border);
 }
 
 .cs-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1.5rem;
+  font-size: 21px;
   font-weight: 500;
   color: var(--text-primary);
-  letter-spacing: -0.015em;
+  letter-spacing: -0.01em;
 }
 
 .cs-count {
   font-family: var(--font-mono);
   font-size: 12px;
   color: var(--text-muted);
-  padding: 2px 10px;
-  background: #ffffff;
+  padding: 2px 8px;
+  background: var(--bg-elevated);
   border: 1px solid var(--border);
-  border-radius: 100px;
+  border-radius: 6px;
 }
 
 /* 加载状态 */
@@ -168,9 +168,9 @@ async function onReply({ parentId, data, finish }) {
   flex-direction: column;
   align-items: center;
   gap: 12px;
-  padding: 56px 0;
+  padding: 48px 0;
   color: var(--text-muted);
-  font-size: 0.9rem;
+  font-size: 14px;
 }
 
 .loading-spinner {
@@ -194,9 +194,9 @@ async function onReply({ parentId, data, finish }) {
   flex-direction: column;
   align-items: center;
   gap: 16px;
-  padding: 56px 0;
+  padding: 48px 0;
   color: var(--text-muted);
-  font-size: 0.95rem;
+  font-size: 15px;
 
   p {
     margin: 0;
@@ -223,29 +223,29 @@ async function onReply({ parentId, data, finish }) {
 
 /* 评论列表 */
 .cs-list {
-  margin-top: 44px;
+  margin-top: 48px;
 }
 
 .cs-more-wrap {
   display: flex;
   justify-content: center;
-  margin-top: 28px;
+  margin-top: 24px;
 }
 
 .cs-more {
-  padding: 8px 22px;
-  font-family: var(--font-mono);
-  font-size: 12px;
+  height: 40px;
+  padding: 0 24px;
+  font-family: var(--font-ui);
+  font-size: 14px;
   color: var(--text-secondary);
-  background: #ffffff;
+  background: var(--bg-elevated);
   border: 1px solid var(--border);
-  border-radius: 100px;
-  transition: color 0.2s, border-color 0.2s, transform 0.2s;
+  border-radius: 10px;
+  transition: color 0.18s, border-color 0.18s;
 
   &:hover:not(:disabled) {
     color: var(--accent-strong);
     border-color: var(--accent-medium);
-    transform: translateY(-1px);
   }
 
   &:disabled {
@@ -256,18 +256,17 @@ async function onReply({ parentId, data, finish }) {
 
 /* 空状态 */
 .cs-empty {
-  margin-top: 36px;
-  padding: 44px 24px;
+  margin-top: 32px;
+  padding: 48px 24px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   color: var(--text-muted);
-  font-size: 0.9rem;
+  font-size: 14px;
   border: 1px dashed var(--border);
-  border-radius: var(--radius-md);
+  border-radius: 12px;
   text-align: center;
-  background: rgba(255, 255, 255, 0.5);
 }
 
 /* 过渡动画 */
@@ -291,15 +290,15 @@ async function onReply({ parentId, data, finish }) {
 /* 响应式 */
 @media (max-width: 768px) {
   .comment-section {
-    margin-top: 40px;
+    margin-top: 32px;
   }
 
   .cs-title {
-    font-size: 1.45rem;
+    font-size: 19px;
   }
 
   .cs-empty {
-    padding: 36px 16px;
+    padding: 32px 16px;
   }
 }
 </style>

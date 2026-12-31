@@ -47,7 +47,7 @@
       <div class="cf-bar" v-if="focused || compact || form.content.length">
         <UiButton v-if="compact" size="small" @click="cancel">取消</UiButton>
         <UiButton type="primary" size="small" :loading="loading" :disabled="!canSubmit" @click="submit">
-          <Send v-if="!loading" :size="12" />
+          <Send v-if="!loading" :size="18" />
           {{ loading ? '发送中…' : '发表' }}
         </UiButton>
       </div>
@@ -113,25 +113,24 @@ defineExpose({ clear })
   padding: 24px;
   background: var(--bg-elevated);
   border: 1px solid var(--border);
-  border-radius: 6px;
-  box-shadow: 0 1px 2px rgba(60, 45, 15, 0.03);
+  border-radius: 12px;
 }
 
 .cf.compact {
-  margin-top: 14px;
+  margin-top: 16px;
 }
 
 .cf-fields {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 16px;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 
 .cf-field {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   position: relative;
 }
 
@@ -141,69 +140,24 @@ defineExpose({ clear })
 
 .cf-label {
   font-family: var(--font-ui);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  color: var(--text-secondary);
-}
-
-.cf-input,
-.cf-textarea {
-  width: 100%;
-  font-family: var(--font-ui);
-  font-size: 0.92rem;
-  line-height: 1.7;
+  font-size: 14px;
+  font-weight: 500;
   color: var(--text-primary);
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 2px;
-  padding: 10px 14px;
-  transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
-  outline: none;
-
-  &::placeholder {
-    color: var(--text-muted);
-  }
-
-  &:hover {
-    border-color: #ded8cb;
-  }
-
-  &:focus {
-    background: #ffffff;
-    border-color: var(--accent-medium);
-    box-shadow: 0 0 0 3px var(--accent-soft);
-  }
-}
-
-.cf-textarea {
-  display: block;
-  min-height: 84px;
-  resize: vertical;
-
-  .compact & {
-    min-height: 64px;
-  }
-}
-
-.cf-input.has-error {
-  border-color: #d98b7a;
 }
 
 .cf-error {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  color: #c0563f;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  color: var(--danger);
 }
 
 .cf-count {
   position: absolute;
-  bottom: 10px;
-  right: 14px;
+  bottom: 8px;
+  right: 12px;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   color: var(--text-muted);
-  opacity: 0.65;
   pointer-events: none;
 }
 
@@ -212,71 +166,15 @@ defineExpose({ clear })
   align-items: center;
   justify-content: flex-end;
   gap: 8px;
-  margin-top: 12px;
-}
-
-.cf-hint {
-  margin-right: auto;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.04em;
-  color: var(--text-muted);
-  opacity: 0;
-  transition: opacity 0.2s;
-}
-
-.cf-bar:hover .cf-hint {
-  opacity: 0.8;
-}
-
-.cf-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 8px 18px;
-  font-family: var(--font-ui);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  border-radius: 2px;
-  transition: all 0.25s;
-  border: none;
-  cursor: pointer;
-}
-
-.cf-btn.cancel {
-  color: var(--text-muted);
-  background: transparent;
-  border: 1px solid var(--border);
-
-  &:hover {
-    color: var(--text-secondary);
-    border-color: var(--text-muted);
-  }
-}
-
-.cf-btn.submit {
-  color: var(--ui-primary-text);
-  background: var(--ui-primary-bg);
-  border: 1px solid var(--ui-primary-border);
-
-  &:hover:not(:disabled) {
-    background: var(--ui-primary-hover);
-    border-color: var(--ui-primary-border);
-  }
-
-  &:disabled {
-    opacity: 0.35;
-    cursor: not-allowed;
-  }
+  margin-top: 16px;
 }
 
 .bar-enter-active {
-  transition: all 0.3s ease;
+  transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
 .bar-leave-active {
-  transition: all 0.2s ease;
+  transition: opacity 0.16s ease, transform 0.16s ease;
 }
 
 .bar-enter-from,
@@ -291,11 +189,7 @@ defineExpose({ clear })
   }
 
   .cf:not(.compact) {
-    padding: 18px;
-  }
-
-  .cf-hint {
-    display: none;
+    padding: 16px;
   }
 }
 </style>

@@ -90,7 +90,7 @@ watch(
   margin: 0 0 12px;
   font-family: var(--font-ui);
   font-size: 12px;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.06em;
   color: var(--text-muted);
 }
 
@@ -103,14 +103,14 @@ watch(
 
 .toc-item a {
   display: block;
-  padding: 5px 14px;
+  padding: 6px 12px;
   font-family: var(--font-ui);
-  font-size: 12.5px;
+  font-size: 14px;
   line-height: 1.5;
   color: var(--text-muted);
   border-left: 2px solid transparent;
   margin-left: -1px;
-  transition: color 0.2s, border-color 0.2s;
+  transition: color 0.18s, border-color 0.18s;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

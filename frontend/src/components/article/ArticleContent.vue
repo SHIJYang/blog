@@ -60,7 +60,7 @@ function enhance() {
     btn.addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(codeEl.textContent || '')
-        btn.textContent = '✓'
+        btn.textContent = '已复制'
         setTimeout(() => (btn.textContent = '复制'), 2000)
       } catch { }
     })
@@ -102,8 +102,8 @@ watch(() => props.content, () => {
 <style lang="scss">
 .prose {
   font-family: var(--font-body);
-  font-size: 1.08rem;
-  line-height: 1.9;
+  font-size: 15px;
+  line-height: 1.6;
   color: var(--text-primary);
   word-break: break-word;
 
@@ -127,30 +127,30 @@ watch(() => props.content, () => {
   }
 
   h1 {
-    font-size: 2rem;
-    font-weight: 400;
+    font-size: 28px;
+    font-weight: 500;
     padding-bottom: 16px;
     border-bottom: 1px solid var(--border);
   }
 
   h2 {
-    font-size: 1.6rem;
+    font-size: 21px;
     font-weight: 500;
     letter-spacing: -0.015em;
   }
 
   h3 {
-    font-size: 1.22rem;
+    font-size: 19px;
     font-weight: 600;
     letter-spacing: -0.01em;
   }
 
   h4 {
-    font-size: 0.8rem;
+    font-size: 12px;
     font-weight: 600;
     font-family: var(--font-ui);
     text-transform: uppercase;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.08em;
     color: var(--text-muted);
   }
 
@@ -202,10 +202,10 @@ watch(() => props.content, () => {
 
     code {
       display: block;
-      padding: 24px 28px;
+      padding: 24px 24px;
       overflow-x: auto;
-      font-size: 0.82rem;
-      line-height: 1.8;
+      font-size: 14px;
+      line-height: 1.7;
       background: none !important;
       border: none !important;
       color: #d7d2c8;
@@ -219,11 +219,11 @@ watch(() => props.content, () => {
   .__lang {
     position: absolute;
     top: 12px;
-    left: 20px;
+    left: 24px;
     font-family: var(--font-mono);
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 500;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
     color: #8d867a;
     opacity: 0.75;
@@ -234,16 +234,19 @@ watch(() => props.content, () => {
     position: absolute;
     top: 8px;
     right: 12px;
+    display: inline-flex;
+    align-items: center;
+    height: 40px;
+    padding: 0 12px;
     font-family: var(--font-ui);
-    font-size: 11px;
+    font-size: 12px;
     color: #cfc8bb;
     background: rgba(29, 27, 24, 0.7);
     border: 1px solid rgba(255, 255, 255, 0.18);
-    padding: 7px 12px;
-    border-radius: 2px;
+    border-radius: 4px;
     cursor: pointer;
     opacity: 0.75;
-    transition: all 0.2s;
+    transition: color 0.18s, border-color 0.18s, opacity 0.18s;
     user-select: none;
   }
 
@@ -261,24 +264,24 @@ watch(() => props.content, () => {
     width: 100%;
     border-collapse: collapse;
     margin: 2.5em 0;
-    font-size: 0.9rem;
+    font-size: 14px;
   }
 
   thead th {
-    padding: 10px 16px;
+    padding: 12px 16px;
     text-align: left;
     font-family: var(--font-ui);
-    font-size: 0.76rem;
-    font-weight: 600;
-    letter-spacing: 0.06em;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
     color: var(--text-secondary);
     border-bottom: 1px solid var(--border);
     background: var(--surface);
   }
 
   td {
-    padding: 14px 16px;
-    border-bottom: 1px solid #f3f0e9;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border-subtle);
     vertical-align: top;
   }
 
@@ -332,7 +335,7 @@ watch(() => props.content, () => {
       width: 14px;
       height: 14px;
       border: 1px solid #d6cfc0;
-      border-radius: 3px;
+      border-radius: 4px;
       background: #ffffff;
     }
 
@@ -362,12 +365,12 @@ watch(() => props.content, () => {
   blockquote {
     position: relative;
     margin: 2em 0;
-    padding: 20px 24px 18px 24px;
+    padding: 16px 24px;
     border-left: 2px solid var(--accent);
     background: var(--surface);
-    border-radius: 0 4px 4px 0;
+    border-radius: 0 6px 6px 0;
     color: var(--text-secondary);
-    line-height: 1.85;
+    line-height: 1.6;
 
     p {
       margin-bottom: 0.6em;
@@ -381,8 +384,8 @@ watch(() => props.content, () => {
   hr {
     border: none;
     height: 1px;
-    background: linear-gradient(90deg, transparent, var(--border), transparent);
-    margin: 3.5em 0;
+    background: var(--border);
+    margin: 3em 0;
   }
 
   img {
@@ -390,11 +393,6 @@ watch(() => props.content, () => {
     border-radius: var(--radius-md);
     margin: 2em 0;
     cursor: zoom-in;
-
-    &:hover {
-      filter: brightness(1.07);
-      box-shadow: var(--shadow-glow);
-    }
   }
 
   /* 表格滚动包裹层 */
@@ -415,42 +413,42 @@ watch(() => props.content, () => {
 /* ============ 移动端排版 ============ */
 @media (max-width: 768px) {
   .prose {
-    font-size: 1rem;
-    line-height: 1.85;
+    font-size: 15px;
+    line-height: 1.6;
 
     h1 {
-      font-size: 1.65rem;
+      font-size: 28px;
     }
 
     h2 {
-      font-size: 1.38rem;
+      font-size: 21px;
       padding-left: 16px;
     }
 
     h3 {
-      font-size: 1.06rem;
+      font-size: 19px;
     }
 
     pre {
       margin: 2em 0;
 
       code {
-        padding: 18px 16px;
-        font-size: 0.78rem;
+        padding: 16px;
+        font-size: 14px;
       }
     }
 
     blockquote {
-      padding: 18px 16px 16px 44px;
+      padding: 16px 16px 16px 44px;
 
       &::before {
-        font-size: 2.2rem;
+        font-size: 28px;
         left: 12px;
       }
     }
 
     table {
-      font-size: 0.82rem;
+      font-size: 14px;
     }
 
     thead th {
@@ -458,7 +456,7 @@ watch(() => props.content, () => {
     }
 
     td {
-      padding: 10px 12px;
+      padding: 12px;
     }
   }
 }
@@ -472,18 +470,15 @@ watch(() => props.content, () => {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 18px;
+  gap: 16px;
   padding: 32px;
-  background: rgba(4, 4, 5, 0.88);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  background: rgba(4, 4, 5, 0.9);
   cursor: zoom-out;
 
   img {
     max-width: 92vw;
     max-height: 86vh;
     border-radius: var(--radius-md);
-    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.6);
     cursor: inherit;
   }
 }

@@ -1,5 +1,6 @@
 import { defineComponent, h, inject, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
+import { ChevronDown, ChevronRight } from 'lucide-vue-next'
 
 export const UiCollapseItem = defineComponent({
   name: 'UiCollapseItem',
@@ -11,7 +12,7 @@ export const UiCollapseItem = defineComponent({
         h(
           'button',
           { type: 'button', class: 'ui-collapse-item__head', 'aria-expanded': open.value, onClick: () => (open.value = !open.value) },
-          [h('span', {}, props.title), h('span', {}, open.value ? '▾' : '▸')]
+          [h('span', {}, props.title), h(open.value ? ChevronDown : ChevronRight, { size: 18 })]
         ),
         open.value ? h('div', { class: 'ui-collapse-item__body' }, slots.default?.()) : null
       ])
