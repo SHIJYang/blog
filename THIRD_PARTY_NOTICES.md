@@ -50,3 +50,13 @@
 - `apps/als/lib/presentation/widgets/uiverse/uiverse_widgets.dart`
 
 MIT License 摘要：允许免费使用、复制、修改、合并、发布、分发、再授权及销售，但需在副本中保留版权与许可声明，软件按“原样”提供、不附带担保。
+
+## Matt Pocock Skills（Agent 技能，本地化适配）
+
+- Copyright (c) 2026 Matt Pocock
+- Source: https://github.com/mattpocock/skills
+- License: MIT License
+- License text: [docs/licenses/mattpocock-skills-LICENSE.txt](docs/licenses/mattpocock-skills-LICENSE.txt)
+- 本地路径（按需选取，位于 `.agents/skills/`）：
+  - `diagnosing-bugs`、`tdd`、`code-review`、`codebase-design`、`research`
+  - `setup-matt-pocock-skills`、`grilling`、`grill-me`、`handoff`、`writing-for-agents`
