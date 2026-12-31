@@ -86,6 +86,7 @@ import {
   ArrowDown,
   Cpu
 } from '@/components/ui/icons'
+import { Package } from 'lucide-vue-next'
 
 const router = useRouter()
 const route = useRoute()
@@ -151,8 +152,9 @@ const MENU_GROUPS = [
   },
   {
     key: 'story',
-    label: '拾光与念生',
+    label: '工作台与念生',
     items: [
+      { index: '/admin/workbench', label: '工作台管理', icon: Package, roles: ['ADMIN'] },
       { index: '/admin/memory', label: '记忆管理', icon: Memo, roles: ['ADMIN'] },
       { index: '/admin/ideas', label: '念生 · 想法', icon: MagicStick, roles: ['ADMIN'] }
     ]

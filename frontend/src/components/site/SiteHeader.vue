@@ -85,7 +85,7 @@ const siteName = computed(() => configStore.configData?.blogname || '蒜泡水')
 const navItems = [
   { to: '/', label: '首页', match: ['/'] },
   { to: '/blog', label: '文章', match: ['/blog', '/article'] },
-  { to: '/life', label: '拾光', match: ['/life'] },
+  { to: '/workbench', label: '工作台', match: ['/workbench', '/life'] },
   { to: '/resume', label: '简历', match: ['/resume'] }
 ]
 

@@ -91,8 +91,8 @@
           <h2 id="index-title" class="index-band__title">更多</h2>
         </div>
         <div class="index-list">
-          <router-link to="/life" class="index-row">
-            <span class="index-row__name">拾光碎念</span>
+          <router-link to="/workbench" class="index-row">
+            <span class="index-row__name">工作台</span>
             <ArrowUpRight :size="18" class="index-row__icon" />
           </router-link>
           <router-link to="/resume" class="index-row">

@@ -8,6 +8,7 @@
       <div class="footer-col">
         <router-link to="/" class="footer-link">首页</router-link>
         <router-link to="/blog" class="footer-link">文章</router-link>
+        <router-link to="/workbench" class="footer-link">工作台</router-link>
         <router-link to="/life" class="footer-link">拾光碎念</router-link>
         <router-link to="/resume" class="footer-link">简历</router-link>
       </div>

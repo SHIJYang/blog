@@ -56,5 +56,6 @@ declare module 'vue' {
     UiverseFloatingInput: typeof import('./components/uiverse/UiverseFloatingInput.vue')['default']
     UiverseLogoutButton: typeof import('./components/uiverse/UiverseLogoutButton.vue')['default']
     UiverseTextHover: typeof import('./components/uiverse/UiverseTextHover.vue')['default']
+    WorkbenchCard: typeof import('./components/workbench/WorkbenchCard.vue')['default']
   }
 }

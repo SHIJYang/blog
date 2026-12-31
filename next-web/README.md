@@ -43,6 +43,12 @@
 
 `states`、`board`、`graph`（关系图谱：`idea_relation` 边 + 共享标签兜底）、`{id}`（GET/PUT/DELETE）、`{id}/move`、`{id}/history`、`{id}/analyze`、`{id}/challenge`、`{id}/analyses`、`from-insight`。
 
+### 工作台（`/api/public/workbench/**`、`/api/admin/workbench/**`）
+
+- 公开：`GET /api/public/workbench`（启用项目、分类、Release 资产与源码包信息，带 30s 缓存；过期项目由 `after()` 后台静默刷新）、`GET /api/public/workbench/download?projectId=&asset=`（白名单校验后流式代理 GitHub Release 资产 / 源码包，并累计下载次数）。
+- 后台（ADMIN）：`/api/admin/workbench` 分页列表 + 统计、新增/更新/删除、`{id}/sync` 立即同步最新 Release、`github?repo=` 预览仓库与 Release 资产、`settings` 读写 GitHub Token（存 `blog_config` 私有项，脱敏返回）与可选下载加速前缀。
+- 数据表：`workbench_project`（迁移见 `backend/src/main/resources/db/migration/V6__workbench.sql`）。同步策略：`asset_mode=all` 自动包含全部 Release 资产；`selected` 按已选文件名匹配，新版本无匹配时回退为全部资产并写入 `sync_error` 提示管理员确认。
+
 ### AI 治理（仅 ADMIN）
 
 - `/api/admin/ai-provider`：列表（Key 脱敏）、增删改、`{id}/activate`、`{id}/test`

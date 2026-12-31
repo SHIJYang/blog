@@ -26,6 +26,12 @@ const routes = [
         meta: { title: '文章' }
       },
       {
+        path: 'workbench',
+        name: 'Workbench',
+        component: () => import('@/views/workbench/index.vue'),
+        meta: { title: '工作台' }
+      },
+      {
         path: 'life',
         name: 'Life',
         component: () => import('@/views/life/index.vue'),
@@ -43,7 +49,7 @@ const routes = [
   {
     path: '/home',
     redirect: (to) => {
-      const tabMap = { one: '/', two: '/blog', three: '/life', four: '/resume' }
+      const tabMap = { one: '/', two: '/blog', three: '/workbench', four: '/resume' }
       const tab = typeof to.query.tab === 'string' ? to.query.tab : ''
       const path = tabMap[tab] || '/'
       const query = { ...to.query }
@@ -150,6 +156,12 @@ const routes = [
       {
         path: 'ai-agent',
         redirect: { path: '/admin/ai', query: { tab: 'capabilities' } }
+      },
+      {
+        path: 'workbench',
+        name: 'AdminWorkbench',
+        component: () => import('@/views/admin/workbench/index.vue'),
+        meta: { title: '工作台管理', roles: ['ADMIN'] }
       },
       {
         path: 'memory',

@@ -12,6 +12,7 @@ import {
   vector,
 } from 'drizzle-orm/pg-core'
 import { sql } from 'drizzle-orm'
+import type { WorkbenchAsset, WorkbenchRepoMeta } from '../services/workbench/types'
 
 /**
  * 数据库结构唯一真源仍是 backend/src/main/resources/db/migration。
@@ -335,6 +336,45 @@ export const ideaRelation = pgTable('idea_relation', {
   createTime: timestamp('create_time', { withTimezone: true }).notNull().defaultNow(),
 })
 
+// ==================== 工作台 ====================
+
+export const workbenchProject = pgTable('workbench_project', {
+  id: bigint('id', { mode: 'number' }).primaryKey().generatedAlwaysAsIdentity(),
+  repo: varchar('repo', { length: 200 }).notNull(),
+  name: varchar('name', { length: 100 }).notNull(),
+  description: text('description'),
+  category: varchar('category', { length: 50 }),
+  tags: text('tags')
+    .array()
+    .notNull()
+    .default(sql`'{}'::text[]`),
+  branch: varchar('branch', { length: 100 }).notNull().default('main'),
+  includeSource: smallint('include_source').notNull().default(1),
+  assetMode: varchar('asset_mode', { length: 16 }).notNull().default('all'),
+  assets: jsonb('assets')
+    .$type<WorkbenchAsset[]>()
+    .notNull()
+    .default(sql`'[]'::jsonb`),
+  featured: smallint('featured').notNull().default(0),
+  sort: integer('sort').notNull().default(0),
+  status: smallint('status').notNull().default(1),
+  downloadCount: integer('download_count').notNull().default(0),
+  releaseTag: varchar('release_tag', { length: 100 }),
+  releaseName: varchar('release_name', { length: 200 }),
+  releasePublishedAt: timestamp('release_published_at', { withTimezone: true }),
+  releaseUrl: varchar('release_url', { length: 500 }),
+  repoMeta: jsonb('repo_meta')
+    .$type<WorkbenchRepoMeta>()
+    .notNull()
+    .default(sql`'{}'::jsonb`),
+  syncedAt: timestamp('synced_at', { withTimezone: true }),
+  syncAttemptAt: timestamp('sync_attempt_at', { withTimezone: true }),
+  syncError: varchar('sync_error', { length: 500 }),
+  isDeleted: smallint('is_deleted').notNull().default(0),
+  createTime: timestamp('create_time', { withTimezone: true }).notNull().defaultNow(),
+  updateTime: timestamp('update_time', { withTimezone: true }).notNull().defaultNow(),
+})
+
 export type SysUserRow = typeof sysUser.$inferSelect
 export type ArticleRow = typeof blogArticle.$inferSelect
 export type CategoryRow = typeof blogCategory.$inferSelect
@@ -342,6 +382,7 @@ export type TagRow = typeof blogTag.$inferSelect
 export type CommentRow = typeof blogComment.$inferSelect
 export type LinkRow = typeof blogLink.$inferSelect
 export type ConfigRow = typeof blogConfig.$inferSelect
+export type WorkbenchProjectRow = typeof workbenchProject.$inferSelect
 
 export type AiProviderRow = typeof aiProvider.$inferSelect
 export type AiPromptRow = typeof aiPrompt.$inferSelect
