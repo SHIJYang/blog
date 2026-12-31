@@ -94,6 +94,7 @@ class _IdeaGraphPageState extends State<IdeaGraphPage> {
     if (graph == null || graph.nodes.isEmpty) {
       return const EmptyState(
         message: '还没有想法。',
+        hint: '先在念生种下几个想法，它们产生关联后，这里会画出你的关系图谱。',
         icon: Icons.hub_outlined,
       );
     }

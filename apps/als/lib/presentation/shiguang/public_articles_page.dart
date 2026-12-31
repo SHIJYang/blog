@@ -18,12 +18,12 @@ class PublicArticlesPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final wide = MediaQuery.of(context).size.width >= 900;
+    final wide = MediaQuery.sizeOf(context).width >= AppLayout.breakpoint;
     return Scaffold(
       appBar: AppBar(title: const Text('公开文章')),
       body: Center(
         child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: wide ? 880 : double.infinity),
+          constraints: BoxConstraints(maxWidth: wide ? AppLayout.wide : double.infinity),
           child: const PublicArticlesList(),
         ),
       ),
@@ -43,6 +43,7 @@ class PublicArticlesList extends StatelessWidget {
       fetch: (current, size, {bool refresh = false}) =>
           service.page(current: current, size: size, refresh: refresh),
       emptyMessage: '还没有公开文章。',
+      emptyHint: '在已凝聚的记忆里点「凝聚并发布」，就能把一段时光发布成公开文章。',
       emptyIcon: Icons.article_outlined,
       itemPadding: EdgeInsets.zero,
       itemBuilder: (context, item, _) => _PublicArticleRow(

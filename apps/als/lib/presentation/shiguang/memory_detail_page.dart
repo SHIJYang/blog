@@ -499,7 +499,7 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
           title: const Text('设为公开？'),
           content: const Text(
             '将同步为公开博客文章。',
-            style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+            style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
           ),
           actions: [
             TextButton(
@@ -555,7 +555,7 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
         title: const Text('废弃这条记忆？'),
         content: const Text(
           '废弃后不可恢复。',
-          style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+          style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
         ),
         actions: [
           TextButton(
@@ -689,11 +689,11 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
       return LoadStateView(loading: false, error: _error, onRetry: _load);
     }
     final note = _detail!.note;
-    final wide = MediaQuery.of(context).size.width >= 900;
+    final wide = MediaQuery.sizeOf(context).width >= AppLayout.breakpoint;
 
     return Center(
       child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: wide ? 760 : double.infinity),
+        constraints: BoxConstraints(maxWidth: wide ? AppLayout.reading : double.infinity),
         child: Column(
           children: [
             Expanded(
@@ -842,7 +842,7 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
           icon: const Icon(Icons.publish_outlined, size: 18),
           label: const Text('凝聚并发布'),
         ),
-        OutlinedButton.icon(
+        TextButton.icon(
           onPressed: _condenseAction,
           icon: const Icon(Icons.auto_stories_outlined, size: 18),
           label: const Text('凝聚日记'),
@@ -886,7 +886,7 @@ class _MemoryDetailPageState extends State<MemoryDetailPage> {
           title: Text(result.created ? '已存为博客草稿' : '草稿已更新'),
           content: Text(
             '《${result.title ?? '未命名'}》',
-            style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+            style: const TextStyle(fontSize: 14, color: AppColors.textSecondary),
           ),
           actions: [
             TextButton(

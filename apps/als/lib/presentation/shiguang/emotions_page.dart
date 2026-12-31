@@ -58,7 +58,7 @@ class _EmotionsPageState extends State<EmotionsPage> {
       appBar: AppBar(title: const Text('情绪')),
       body: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 640),
+          constraints: const BoxConstraints(maxWidth: AppLayout.narrow),
           child: _buildBody(total),
         ),
       ),
@@ -69,7 +69,11 @@ class _EmotionsPageState extends State<EmotionsPage> {
     if (_loading) return const LoadStateView(loading: true);
     if (_error != null) return LoadStateView(error: _error, onRetry: _load);
     if (_stats.isEmpty) {
-      return const EmptyState(message: '还没有情绪记录。', icon: Icons.mood_outlined);
+      return const EmptyState(
+        message: '还没有情绪记录。',
+        hint: '在拾光里记录几次当下心情，这里会按情绪汇总成分布。',
+        icon: Icons.mood_outlined,
+      );
     }
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.md),

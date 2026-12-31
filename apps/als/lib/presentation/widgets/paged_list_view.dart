@@ -14,6 +14,7 @@ class PagedListView<T> extends StatefulWidget {
     required this.fetch,
     required this.itemBuilder,
     required this.emptyMessage,
+    this.emptyHint,
     this.emptyIcon = Icons.nights_stay_outlined,
     this.pageSize = 20,
     this.padding = const EdgeInsets.all(AppSpacing.md),
@@ -26,6 +27,7 @@ class PagedListView<T> extends StatefulWidget {
       fetch;
   final Widget Function(BuildContext context, T item, int index) itemBuilder;
   final String emptyMessage;
+  final String? emptyHint;
   final IconData emptyIcon;
   final int pageSize;
   final EdgeInsetsGeometry padding;
@@ -123,6 +125,7 @@ class _PagedListViewState<T> extends State<PagedListView<T>> {
               height: MediaQuery.of(context).size.height * 0.6,
               child: EmptyState(
                 message: widget.emptyMessage,
+                hint: widget.emptyHint,
                 icon: widget.emptyIcon,
               ),
             ),

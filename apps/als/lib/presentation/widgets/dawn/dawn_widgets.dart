@@ -362,8 +362,8 @@ class _DawnPromptComposerState extends State<DawnPromptComposer> {
                       minLines: 1,
                       maxLines: 4,
                       style: const TextStyle(
-                        fontSize: 14,
-                        height: 20 / 14,
+                        fontSize: 15,
+                        height: 1.5,
                         color: AppColors.textPrimary,
                       ),
                       cursorColor: AppColors.primary,
@@ -378,7 +378,7 @@ class _DawnPromptComposerState extends State<DawnPromptComposer> {
                         contentPadding: const EdgeInsets.symmetric(vertical: 12),
                         hintText: widget.placeholder,
                         hintMaxLines: 1,
-                        hintStyle: const TextStyle(fontSize: 14, color: AppColors.textMuted),
+                        hintStyle: const TextStyle(fontSize: 15, color: AppColors.textMuted),
                       ),
                     ),
                   ),
@@ -498,7 +498,7 @@ class _ComposerSendButton extends StatelessWidget {
               ),
             )
           : Icon(
-              Icons.arrow_upward_rounded,
+              Icons.arrow_upward,
               size: 18,
               color: enabled ? AppColors.onPrimaryButton : AppColors.textMuted,
             ),
@@ -591,9 +591,9 @@ class _DawnToolCallTileState extends State<DawnToolCallTile> {
         ? ''
         : '${(widget.elapsedMs / 1000).toStringAsFixed(1)}s';
     final icon = switch (widget.status) {
-      DawnToolStatus.error => Icons.close_rounded,
-      DawnToolStatus.run => Icons.sync_rounded,
-      DawnToolStatus.done => Icons.check_rounded,
+      DawnToolStatus.error => Icons.close,
+      DawnToolStatus.run => Icons.sync,
+      DawnToolStatus.done => Icons.check,
     };
     final iconColor = switch (widget.status) {
       DawnToolStatus.error => AppColors.error,
@@ -629,14 +629,14 @@ class _DawnToolCallTileState extends State<DawnToolCallTile> {
                   title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: AppColors.textPrimary),
+                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: AppColors.textPrimary),
                 ),
                 if (widget.detail.isNotEmpty)
                   Text(
                     widget.detail,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppFonts.mono(size: 11.5, color: AppColors.textMuted),
+                    style: AppFonts.mono(size: 12, color: AppColors.textMuted),
                   ),
               ],
             ),
@@ -655,7 +655,7 @@ class _DawnToolCallTileState extends State<DawnToolCallTile> {
             AnimatedRotation(
               turns: _open ? 0.125 : -0.125,
               duration: const Duration(milliseconds: 220),
-              child: const Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.textMuted),
+              child: const Icon(Icons.chevron_right, size: 18, color: AppColors.textMuted),
             ),
         ],
       ),
@@ -709,9 +709,9 @@ class _DawnToolCallTileState extends State<DawnToolCallTile> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label.toUpperCase(), style: AppFonts.mono(size: 10, color: AppColors.textMuted)),
+          Text(label.toUpperCase(), style: AppFonts.mono(size: 12, color: AppColors.textMuted)),
           const SizedBox(height: AppSpacing.xs),
-          Text(content, style: AppFonts.mono(size: 11, color: AppColors.textSecondary)),
+          Text(content, style: AppFonts.mono(size: 12, color: AppColors.textSecondary)),
         ],
       ),
     );
@@ -782,7 +782,7 @@ class DawnMemoryChips extends StatelessWidget {
                           visible[i].title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 12.5, color: AppColors.textPrimary),
+                          style: const TextStyle(fontSize: 14, color: AppColors.textPrimary),
                         ),
                       ),
                     ],

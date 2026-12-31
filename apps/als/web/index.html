@@ -31,6 +31,17 @@
 
   <title>念生</title>
   <link rel="manifest" href="manifest.json">
+  <style>
+    /* 始终预留滚动条槽位，避免页面在有无滚动条之间左右偏移 */
+    html {
+      scrollbar-gutter: stable;
+    }
+    body {
+      margin: 0;
+      overflow-y: scroll;
+      scrollbar-gutter: stable;
+    }
+  </style>
 </head>
 <body>
   <!--

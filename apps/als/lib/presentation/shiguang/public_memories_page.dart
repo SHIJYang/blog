@@ -17,12 +17,12 @@ class PublicMemoriesPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final wide = MediaQuery.of(context).size.width >= 900;
+    final wide = MediaQuery.sizeOf(context).width >= AppLayout.breakpoint;
     return Scaffold(
       appBar: AppBar(title: const Text('公开记忆')),
       body: Center(
         child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: wide ? 880 : double.infinity),
+          constraints: BoxConstraints(maxWidth: wide ? AppLayout.wide : double.infinity),
           child: const PublicMemoriesList(),
         ),
       ),
@@ -42,6 +42,7 @@ class PublicMemoriesList extends StatelessWidget {
       fetch: (current, size, {bool refresh = false}) =>
           service.page(current: current, size: size, refresh: refresh),
       emptyMessage: '还没有人把记忆公开在这里。',
+      emptyHint: '在记忆详情里把隐私设为「公开」，它就会出现在这里，也能被投影为文章。',
       emptyIcon: Icons.public_outlined,
       itemPadding: EdgeInsets.zero,
       itemBuilder: (context, item, _) => _PublicMemoryRow(

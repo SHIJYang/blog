@@ -34,7 +34,6 @@ class SedimentBadge extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppRadius.tag),
         color: _color.withValues(alpha: 0.10),
-        border: Border.all(color: _color.withValues(alpha: 0.28)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -53,7 +52,7 @@ class SedimentBadge extends StatelessWidget {
             const SizedBox(width: 4),
             Text(
               _label,
-              style: TextStyle(fontSize: 11, color: _color, height: 1.4),
+              style: TextStyle(fontSize: 12, color: _color, height: 1.4),
             ),
           ],
         ],

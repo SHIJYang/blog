@@ -10,6 +10,7 @@ import 'idea_detail_page.dart';
 import 'idea_edit_page.dart';
 import 'idea_graph_page.dart';
 import 'widgets/idea_card.dart';
+import '../widgets/app_ui.dart';
 import '../widgets/states.dart';
 
 /// 念生：六态看板。
@@ -60,7 +61,7 @@ class _NianshengBoardPageState extends State<NianshengBoardPage> {
     return ListenableBuilder(
       listenable: _state,
       builder: (context, _) {
-        final wide = MediaQuery.of(context).size.width >= 900;
+        final wide = MediaQuery.sizeOf(context).width >= AppLayout.breakpoint;
         return Scaffold(
           appBar: AppBar(
             title: const Text('念生'),
@@ -103,6 +104,7 @@ class _NianshengBoardPageState extends State<NianshengBoardPage> {
     if (_state.columns.isEmpty) {
       return const EmptyState(
         message: '还没有想法。',
+        hint: '点右下角「种一个想法」，把冒出来的句子先记下来，之后可以拖到不同阶段慢慢发酵。',
         icon: Icons.emoji_objects_outlined,
       );
     }
@@ -144,9 +146,19 @@ class _NianshengBoardPageState extends State<NianshengBoardPage> {
             child: Row(
               children: [
                 for (final column in columns)
-                  _StateTab(
-                    column: column,
+                  AppTabOption(
+                    label: column.name,
+                    trailing: '${column.count}',
+                    semanticLabel: '${column.name}，${column.count} 个想法',
                     selected: column.code == selectedCode,
+                    leading: Container(
+                      width: 8,
+                      height: 8,
+                      decoration: BoxDecoration(
+                        color: stateColorOf(column.code),
+                        shape: BoxShape.circle,
+                      ),
+                    ),
                     onTap: () => setState(() => _mobileState = column.code),
                   ),
               ],
@@ -163,14 +175,10 @@ class _NianshengBoardPageState extends State<NianshengBoardPage> {
             ),
             children: [
               if (selected.ideas.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(top: AppSpacing.xxl),
-                  child: Center(
-                    child: Text(
-                      '这个阶段还没有想法。',
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                  ),
+                const EmptyState(
+                  message: '这个阶段还没有想法。',
+                  hint: '切到别的阶段看看，或点右下角「种一个想法」新建一个。',
+                  icon: Icons.emoji_objects_outlined,
                 )
               else
                 for (final idea in selected.ideas)
@@ -189,81 +197,6 @@ class _NianshengBoardPageState extends State<NianshengBoardPage> {
   }
 }
 
-/// 移动端阶段分段按钮：选中项下方细金线。
-class _StateTab extends StatelessWidget {
-  const _StateTab({
-    required this.column,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final IdeaColumn column;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      selected: selected,
-      label: '${column.name}，${column.count} 个想法',
-      excludeSemantics: true,
-      child: InkWell(
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 44),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.smPlus,
-              vertical: AppSpacing.sm,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 8,
-                      height: 8,
-                      decoration: BoxDecoration(
-                        color: stateColorOf(column.code),
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.xs),
-                    Text(
-                      column.name,
-                      style: TextStyle(
-                        fontSize: 14,
-                        height: 1.4,
-                        fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-                        color: selected ? AppColors.textPrimary : AppColors.textSecondary,
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      '${column.count}',
-                      style: Theme.of(context).textTheme.labelSmall,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Container(
-                  height: 2,
-                  width: 24,
-                  color: selected ? AppColors.primary : Colors.transparent,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _BoardColumn extends StatelessWidget {
   const _BoardColumn({required this.column, required this.state, required this.onTapIdea});
 
@@ -274,7 +207,7 @@ class _BoardColumn extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = stateColorOf(column.code);
-    final wide = MediaQuery.sizeOf(context).width >= 900;
+    final wide = MediaQuery.sizeOf(context).width >= AppLayout.breakpoint;
     return DragTarget<Idea>(
       // 只接受状态机允许迁入的想法（红线：客户端不写死迁移边）
       onWillAcceptWithDetails: (details) => details.data.allowedTargets.contains(column.code),
@@ -309,7 +242,7 @@ class _BoardColumn extends StatelessWidget {
                     Text(
                       column.name,
                       style: const TextStyle(
-                        fontSize: 14,
+                        fontSize: 15,
                         height: 1.4,
                         fontWeight: FontWeight.w600,
                         color: AppColors.textPrimary,
@@ -351,10 +284,10 @@ class _BoardColumn extends StatelessWidget {
 
 /// 想法状态配色（与 linear-style 语义色对齐；后端 color 列为空时的兜底）。
 Color stateColorOf(String code) => switch (code) {
-      'seed' => AppColors.success, // 种子 = 破土
+      'seed' => Color(0xFF8C6D46), // 种子 = 土壤棕
       'incubating' => AppColors.warning, // 发酵 = 温热
       'validating' => AppColors.info, // 验证 = 冷静
-      'acting' => AppColors.primary, // 行动 = 品牌金
+      'acting' => AppColors.success, // 行动 = 进行中（绿色仅用于真正进行中的状态）
       'crystallized' => AppColors.primaryStrong, // 结晶 = 深金
       'dormant' => AppColors.textMuted, // 休眠 = 灰
       _ => AppColors.textSecondary,

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/labels.dart';
 import '../../../data/models/almanac_models.dart';
 import '../../../data/models/memory_models.dart';
 
@@ -24,8 +25,6 @@ class AlmanacCard extends StatelessWidget {
   final VoidCallback? onRetry;
   final MemoryStat? stat;
   final int? sealedCount;
-
-  static const _weekdays = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
 
   @override
   Widget build(BuildContext context) {
@@ -62,7 +61,7 @@ class AlmanacCard extends StatelessWidget {
             Text(
               '今日历',
               style: AppFonts.mono(
-                size: 10.5,
+                size: 12,
                 color: AppColors.primaryStrong,
                 letterSpacing: 1.6,
               ),
@@ -84,7 +83,7 @@ class AlmanacCard extends StatelessWidget {
         Text(
           _solarLine(data),
           style: AppFonts.mono(
-            size: 11,
+            size: 12,
             color: AppColors.textMuted,
             letterSpacing: 1,
           ),
@@ -92,13 +91,13 @@ class AlmanacCard extends StatelessWidget {
         const SizedBox(height: AppSpacing.xs),
         Text(
           '${data.lunarMonth}${data.lunarDay}',
-          style: AppFonts.serif(26, weight: FontWeight.w600, height: 1.25),
+          style: AppFonts.serif(28, weight: FontWeight.w600, height: 1.25),
         ),
         if (ganZhi.isNotEmpty) ...[
-          const SizedBox(height: 2),
+          const SizedBox(height: AppSpacing.xs),
           Text(
             ganZhi,
-            style: AppFonts.mono(size: 11, color: AppColors.textSecondary),
+            style: AppFonts.mono(size: 12, color: AppColors.textSecondary),
           ),
         ],
         if (data.festivals.isNotEmpty) ...[
@@ -116,7 +115,7 @@ class AlmanacCard extends StatelessWidget {
           padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
           child: Divider(color: AppColors.borderSubtle, height: 1),
         ),
-        _YiJiRow(label: '宜', items: data.yi, color: AppColors.success),
+        _YiJiRow(label: '宜', items: data.yi, color: AppColors.primaryStrong),
         const SizedBox(height: AppSpacing.xs),
         _YiJiRow(label: '忌', items: data.ji, color: AppColors.error),
         if (stat != null) ...[
@@ -128,9 +127,7 @@ class AlmanacCard extends StatelessWidget {
   }
 
   Widget _buildFallback(BuildContext context) {
-    final now = DateTime.now();
-    final solar = '${now.year}.${_pad(now.month)}.${_pad(now.day)}'
-        ' · ${_weekdays[now.weekday - 1]}';
+    final solar = formatWeekdayDate(DateTime.now());
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -141,7 +138,7 @@ class AlmanacCard extends StatelessWidget {
               Text(
                 solar,
                 style: AppFonts.mono(
-                  size: 11,
+                  size: 12,
                   color: AppColors.textMuted,
                   letterSpacing: 1,
                 ),
@@ -149,7 +146,7 @@ class AlmanacCard extends StatelessWidget {
               const SizedBox(height: AppSpacing.xs),
               Text(
                 '农历信息暂时未取到',
-                style: AppFonts.serif(20, weight: FontWeight.w600),
+                style: AppFonts.serif(19, weight: FontWeight.w600),
               ),
               const SizedBox(height: AppSpacing.xs),
               Text(
@@ -160,9 +157,9 @@ class AlmanacCard extends StatelessWidget {
           ),
         ),
         if (onRetry != null)
-          TextButton.icon(
+          OutlinedButton.icon(
             onPressed: onRetry,
-            icon: const Icon(Icons.refresh, size: 16),
+            icon: const Icon(Icons.refresh, size: 18),
             label: const Text('重试'),
           ),
       ],
@@ -170,17 +167,15 @@ class AlmanacCard extends StatelessWidget {
   }
 
   static String _solarLine(AlmanacDay data) {
-    if (data.year.isNotEmpty && data.month.isNotEmpty && data.day.isNotEmpty) {
-      final date = '${data.year}.${_pad(data.month)}.${_pad(data.day)}';
+    final year = int.tryParse(data.year);
+    final month = int.tryParse(data.month);
+    final day = int.tryParse(data.day);
+    if (year != null && month != null && day != null) {
+      final date = formatDate(DateTime(year, month, day));
       return data.weekday.isEmpty ? date : '$date · ${data.weekday}';
     }
-    final now = DateTime.now();
-    return '${now.year}.${_pad(now.month)}.${_pad(now.day)}'
-        ' · ${_weekdays[now.weekday - 1]}';
+    return formatWeekdayDate(DateTime.now());
   }
-
-  static String _pad(Object? value) =>
-      value.toString().padLeft(2, '0');
 }
 
 /// 宜 / 忌 一行：标签 + 事务列表。
@@ -201,7 +196,7 @@ class _YiJiRow extends StatelessWidget {
           child: Text(
             label,
             style: TextStyle(
-              fontSize: 14,
+              fontSize: 15,
               fontWeight: FontWeight.w600,
               color: color,
               height: 1.6,
@@ -213,7 +208,7 @@ class _YiJiRow extends StatelessWidget {
           child: Text(
             items.isEmpty ? '—' : items.join(' · '),
             style: const TextStyle(
-              fontSize: 14,
+              fontSize: 15,
               height: 1.6,
               color: AppColors.textPrimary,
             ),
@@ -244,14 +239,14 @@ class _StatLine extends StatelessWidget {
       children: [
         const Icon(
           Icons.local_fire_department_outlined,
-          size: 15,
+          size: 18,
           color: AppColors.primary,
         ),
         const SizedBox(width: AppSpacing.sm),
         Expanded(
           child: Text(
             parts.join(' · '),
-            style: AppFonts.mono(size: 11, color: AppColors.textMuted),
+            style: AppFonts.mono(size: 12, color: AppColors.textMuted),
           ),
         ),
       ],

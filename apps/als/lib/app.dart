@@ -17,6 +17,7 @@ class AlsApp extends StatelessWidget {
       title: AppConfig.appName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
+      scrollBehavior: const AppScrollBehavior(),
       home: const AuthGate(),
     );
   }

@@ -120,12 +120,12 @@ class _PublicArticleDetailPageState extends State<PublicArticleDetailPage> {
   @override
   Widget build(BuildContext context) {
     final token = context.watch<AuthState>().token;
-    final wide = MediaQuery.of(context).size.width >= 900;
+    final wide = MediaQuery.sizeOf(context).width >= AppLayout.breakpoint;
     return Scaffold(
       appBar: AppBar(title: const Text('文章')),
       body: Center(
         child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: wide ? 760 : double.infinity),
+          constraints: BoxConstraints(maxWidth: wide ? AppLayout.reading : double.infinity),
           child: _buildBody(token),
         ),
       ),
@@ -139,6 +139,7 @@ class _PublicArticleDetailPageState extends State<PublicArticleDetailPage> {
     if (article == null) {
       return const EmptyState(
         message: '这篇文章不存在，或已下架。',
+        hint: '作者可能已把它收回为私密，去公开广场看看其他文章吧。',
         icon: Icons.article_outlined,
       );
     }
@@ -173,7 +174,7 @@ class _PublicArticleDetailPageState extends State<PublicArticleDetailPage> {
             if (article.authorName?.isNotEmpty == true) ...[
               const Icon(
                 Icons.person_outline,
-                size: 16,
+                size: 18,
                 color: AppColors.textMuted,
               ),
               Text(

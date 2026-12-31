@@ -69,10 +69,10 @@ class HtmlContent extends StatelessWidget {
       case 'h5':
       case 'h6':
         final size = switch (name) {
-          'h1' => 26.0,
+          'h1' => 28.0,
           'h2' => 21.0,
-          'h3' => 18.0,
-          _ => 16.0,
+          'h3' => 19.0,
+          _ => 15.0,
         };
         final style = AppFonts.serif(
           size,
@@ -108,7 +108,7 @@ class HtmlContent extends StatelessWidget {
                     height: 2,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(AppRadius.code),
-                      gradient: AppColors.brandText,
+                      color: AppColors.primary,
                     ),
                   ),
                 ],
@@ -177,28 +177,25 @@ class HtmlContent extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (language.isNotEmpty)
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.md,
-                      vertical: 6,
-                    ),
-                    decoration: const BoxDecoration(
-                      border: Border(
-                        bottom: BorderSide(color: AppColors.borderSubtle),
-                      ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.md,
+                      AppSpacing.smPlus,
+                      AppSpacing.md,
+                      AppSpacing.xs,
                     ),
                     child: Row(
                       children: [
                         const Icon(
                           Icons.code,
-                          size: 13,
+                          size: 18,
                           color: AppColors.textMuted,
                         ),
-                        const SizedBox(width: AppSpacing.xs),
+                        const SizedBox(width: AppSpacing.sm),
                         Text(
                           language.toUpperCase(),
                           style: AppFonts.mono(
-                            size: 10,
+                            size: 12,
                             color: AppColors.textMuted,
                             letterSpacing: 1,
                           ),
@@ -213,7 +210,7 @@ class HtmlContent extends StatelessWidget {
                     child: SelectableText(
                       code,
                       style: AppFonts.mono(
-                        size: 13,
+                        size: 14,
                         color: AppColors.textPrimary,
                       ),
                     ),
@@ -301,7 +298,7 @@ class HtmlContent extends StatelessWidget {
             child: Text(
               caption,
               textAlign: TextAlign.center,
-              style: AppFonts.mono(size: 11, color: AppColors.textMuted),
+              style: AppFonts.mono(size: 12, color: AppColors.textMuted),
             ),
           ),
         ];
@@ -408,7 +405,7 @@ class HtmlContent extends StatelessWidget {
       final checked = checkbox.attributes.containsKey('checked');
       return Icon(
         checked ? Icons.check_box : Icons.check_box_outline_blank,
-        size: 16,
+        size: 18,
         color: checked ? AppColors.primary : AppColors.textMuted,
       );
     }
@@ -458,7 +455,7 @@ class HtmlContent extends StatelessWidget {
                     caption,
                     textAlign: TextAlign.center,
                     style: AppFonts.mono(
-                      size: 11,
+                      size: 12,
                       color: AppColors.textMuted,
                     ),
                   ),
@@ -498,7 +495,7 @@ class HtmlContent extends StatelessWidget {
         ),
         'code' => base.copyWith(
           fontFamily: 'monospace',
-          fontSize: (base.fontSize ?? 15) - 2,
+          fontSize: 14,
           color: AppColors.primaryStrong,
           backgroundColor: AppColors.surface,
         ),
@@ -508,7 +505,7 @@ class HtmlContent extends StatelessWidget {
         ),
         'kbd' => base.copyWith(
           fontFamily: 'monospace',
-          fontSize: (base.fontSize ?? 15) - 2,
+          fontSize: 14,
           color: AppColors.textPrimary,
           backgroundColor: AppColors.surface,
         ),

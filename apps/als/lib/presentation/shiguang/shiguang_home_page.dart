@@ -131,7 +131,7 @@ class _ShiguangHomePageState extends State<ShiguangHomePage> {
     return ListenableBuilder(
       listenable: _state,
       builder: (context, _) {
-        final wide = MediaQuery.of(context).size.width >= 900;
+        final wide = MediaQuery.sizeOf(context).width >= AppLayout.breakpoint;
         // 顶栏图标在窄屏放不下时，次要入口收进溢出菜单
         final compactBar = MediaQuery.of(context).size.width < 460;
         return Scaffold(
@@ -198,7 +198,7 @@ class _ShiguangHomePageState extends State<ShiguangHomePage> {
             child: Center(
               child: ConstrainedBox(
                 constraints: BoxConstraints(
-                  maxWidth: wide ? 880 : double.infinity,
+                  maxWidth: wide ? AppLayout.wide : double.infinity,
                 ),
                 child: _buildBody(),
               ),
@@ -253,7 +253,7 @@ class _ShiguangHomePageState extends State<ShiguangHomePage> {
                   child: Row(
                     children: [
                       Text(
-                        '${segment.start} ~ ${segment.end}',
+                        '${formatMonthDayCode(segment.start)} ~ ${formatMonthDayCode(segment.end)}',
                         style: Theme.of(sheetContext).textTheme.titleMedium,
                       ),
                       const SizedBox(width: AppSpacing.sm),
@@ -269,6 +269,7 @@ class _ShiguangHomePageState extends State<ShiguangHomePage> {
                   child: matched.isEmpty
                       ? const EmptyState(
                           message: '这一段没有留下记录。',
+                          hint: '换个时间段看看，或回到首页记下此刻。',
                           icon: Icons.nights_stay_outlined,
                         )
                       : ListView.builder(
@@ -364,6 +365,7 @@ class _ShiguangHomePageState extends State<ShiguangHomePage> {
               padding: EdgeInsets.only(top: AppSpacing.xxxl),
               child: EmptyState(
                 message: '还没有记忆。',
+                hint: '在下方写下此刻的一句话，或点左侧照片按钮留下一张照片，拾光会陪你聊下去。',
                 icon: Icons.nights_stay_outlined,
               ),
             ),
@@ -542,7 +544,7 @@ class _MonthHeader extends StatelessWidget {
           const SizedBox(width: AppSpacing.sm),
           Text(
             formatMonthGroup(group.year, group.month),
-            style: AppFonts.serif(18, weight: FontWeight.w600),
+            style: AppFonts.serif(19, weight: FontWeight.w600),
           ),
           const SizedBox(width: AppSpacing.sm),
           Text(

@@ -58,7 +58,7 @@ class _LoginPageState extends State<LoginPage> {
               vertical: AppSpacing.xl,
             ),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 400),
+              constraints: const BoxConstraints(maxWidth: AppLayout.form),
               child: Form(
                 key: _formKey,
                 child: Column(
@@ -80,7 +80,7 @@ class _LoginPageState extends State<LoginPage> {
                         Text(
                           AppConfig.appName,
                           style: AppFonts.mono(
-                            size: 11,
+                            size: 12,
                             color: AppColors.textMuted,
                             letterSpacing: 3,
                           ),
@@ -94,13 +94,13 @@ class _LoginPageState extends State<LoginPage> {
                     const SizedBox(height: AppSpacing.lg),
                     Text(
                       '登录',
-                      style: AppFonts.serif(40, color: AppColors.textPrimary, height: 1.15),
+                      style: AppFonts.serif(34, weight: FontWeight.w500, color: AppColors.textPrimary, height: 1.2),
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     const Text(
                       '回到你的拾光与念生。',
                       style: TextStyle(
-                        fontSize: 14,
+                        fontSize: 15,
                         height: 1.6,
                         color: AppColors.textSecondary,
                       ),

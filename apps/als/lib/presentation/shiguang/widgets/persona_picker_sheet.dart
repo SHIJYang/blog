@@ -104,7 +104,7 @@ class _PersonaPickerSheetState extends State<_PersonaPickerSheet> {
                   child: Text(
                     '选择 AI 性格',
                     style: AppFonts.serif(
-                      20,
+                      21,
                       weight: FontWeight.w600,
                       color: AppColors.textPrimary,
                       height: 1.3,
@@ -134,7 +134,7 @@ class _PersonaPickerSheetState extends State<_PersonaPickerSheet> {
                     Text(
                       _error!,
                       style: const TextStyle(
-                        fontSize: 13,
+                        fontSize: 14,
                         height: 1.5,
                         color: AppColors.error,
                       ),
@@ -146,6 +146,15 @@ class _PersonaPickerSheetState extends State<_PersonaPickerSheet> {
                       label: const Text('重试'),
                     ),
                   ],
+                ),
+              )
+            else if ((_state?.personas.isEmpty ?? true))
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
+                child: Text(
+                  '暂时没有可选的人设，稍后再来看看。',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodySmall,
                 ),
               )
             else
@@ -237,7 +246,7 @@ class _PersonaOptionTile extends StatelessWidget {
                       Text(
                         persona.description,
                         style: const TextStyle(
-                          fontSize: 13,
+                          fontSize: 14,
                           height: 1.55,
                           color: AppColors.textSecondary,
                         ),
@@ -254,9 +263,9 @@ class _PersonaOptionTile extends StatelessWidget {
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               else if (active)
-                const Icon(Icons.check_circle, color: AppColors.primary, size: 20)
+                const Icon(Icons.check_circle, color: AppColors.primary, size: 18)
               else
-                const Icon(Icons.circle_outlined, color: AppColors.textMuted, size: 20),
+                const Icon(Icons.circle_outlined, color: AppColors.textMuted, size: 18),
             ],
           ),
         ),

@@ -58,12 +58,12 @@ class _PublicMemoryDetailPageState extends State<PublicMemoryDetailPage> {
   @override
   Widget build(BuildContext context) {
     final token = context.watch<AuthState>().token;
-    final wide = MediaQuery.of(context).size.width >= 900;
+    final wide = MediaQuery.sizeOf(context).width >= AppLayout.breakpoint;
     return Scaffold(
       appBar: AppBar(title: const Text('公开记忆')),
       body: Center(
         child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: wide ? 760 : double.infinity),
+          constraints: BoxConstraints(maxWidth: wide ? AppLayout.reading : double.infinity),
           child: _buildBody(token),
         ),
       ),
@@ -77,6 +77,7 @@ class _PublicMemoryDetailPageState extends State<PublicMemoryDetailPage> {
     if (item == null) {
       return const EmptyState(
         message: '这条记忆不存在，或已不再公开。',
+        hint: '它可能已被作者收回为私密，去公开广场看看其他记忆吧。',
         icon: Icons.public_off_outlined,
       );
     }
@@ -110,7 +111,7 @@ class _PublicMemoryDetailPageState extends State<PublicMemoryDetailPage> {
           children: [
             const Icon(
               Icons.person_outline,
-              size: 16,
+              size: 18,
               color: AppColors.textMuted,
             ),
             Text(

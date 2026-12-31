@@ -109,7 +109,7 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthState>();
-    final wide = MediaQuery.of(context).size.width >= 900;
+    final wide = MediaQuery.sizeOf(context).width >= AppLayout.breakpoint;
     final initial = _nickname.text.trim().isEmpty
         ? (auth.profile?.initial ?? '?')
         : _nickname.text.trim()[0].toUpperCase();
@@ -118,7 +118,7 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
       appBar: AppBar(title: const Text('编辑资料')),
       body: Center(
         child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: wide ? 560 : double.infinity),
+          constraints: BoxConstraints(maxWidth: wide ? AppLayout.narrow : double.infinity),
           child: ListView(
             padding: const EdgeInsets.all(AppSpacing.md),
             children: [

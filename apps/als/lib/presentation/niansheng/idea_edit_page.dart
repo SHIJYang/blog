@@ -77,7 +77,7 @@ class _IdeaEditPageState extends State<IdeaEditPage> {
       appBar: AppBar(title: Text(_editing ? '编辑想法' : '种一个想法')),
       body: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 560),
+          constraints: const BoxConstraints(maxWidth: AppLayout.narrow),
           child: ListView(
             padding: const EdgeInsets.all(AppSpacing.md),
             children: [

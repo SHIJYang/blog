@@ -204,7 +204,7 @@ class _IdeaDetailPageState extends State<IdeaDetailPage> {
     final idea = _idea!;
     return Center(
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 720),
+        constraints: const BoxConstraints(maxWidth: AppLayout.reading),
         child: ListView(
           padding: const EdgeInsets.all(AppSpacing.md),
           children: [
@@ -302,7 +302,7 @@ class _IdeaDetailPageState extends State<IdeaDetailPage> {
               children: [
                 SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
                 SizedBox(width: AppSpacing.sm),
-                Text('正在思考…', style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+                Text('正在思考…', style: TextStyle(fontSize: 14, color: AppColors.textSecondary)),
               ],
             ),
           ),
@@ -381,14 +381,14 @@ class _AnalysisCard extends StatelessWidget {
             children: [
               Icon(
                 isChallenge ? Icons.gavel_outlined : Icons.psychology_outlined,
-                size: 16,
+                size: 18,
                 color: isChallenge ? AppColors.warning : AppColors.primaryStrong,
               ),
               const SizedBox(width: AppSpacing.sm),
               Text(
                 isChallenge ? '质疑' : '分析',
                 style: const TextStyle(
-                  fontSize: 13,
+                  fontSize: 14,
                   fontWeight: FontWeight.w600,
                   color: AppColors.textPrimary,
                 ),
@@ -409,11 +409,10 @@ class _AnalysisCard extends StatelessWidget {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(AppRadius.tag),
                 color: AppColors.warning.withValues(alpha: 0.1),
-                border: Border.all(color: AppColors.warning.withValues(alpha: 0.4)),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.info_outline, size: 16, color: AppColors.warning),
+                  const Icon(Icons.info_outline, size: 18, color: AppColors.warning),
                   const SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: Text(
@@ -431,7 +430,7 @@ class _AnalysisCard extends StatelessWidget {
             _Section(title: '主张', items: analysis.section('claims'), color: AppColors.primaryStrong),
             _Section(title: '假设', items: analysis.section('assumptions'), color: AppColors.info),
             _Section(title: '风险', items: analysis.section('risks'), color: AppColors.warning),
-            _Section(title: '该问自己的', items: analysis.section('questions'), color: AppColors.success),
+            _Section(title: '该问自己的', items: analysis.section('questions'), color: AppColors.info),
           ],
         ],
       ),
@@ -454,7 +453,7 @@ class _Section extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: color)),
+          Text(title, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: color)),
           const SizedBox(height: AppSpacing.xs),
           for (final item in items)
             Padding(

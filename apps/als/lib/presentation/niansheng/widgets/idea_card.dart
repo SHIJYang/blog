@@ -16,21 +16,20 @@ class IdeaCard extends StatelessWidget {
     final content = idea.content;
     return Material(
       color: dragging ? AppColors.surfaceHover : AppColors.elevated,
-      borderRadius: BorderRadius.circular(AppRadius.button),
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.button),
+        side: const BorderSide(color: AppColors.borderSubtle),
+      ),
       child: Semantics(
         button: onTap != null,
         label: content,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(AppRadius.button),
-          child: Container(
+          child: Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.smPlus,
               vertical: AppSpacing.smPlus,
-            ),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(AppRadius.button),
-              border: Border.all(color: AppColors.borderSubtle),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -40,7 +39,7 @@ class IdeaCard extends StatelessWidget {
                   maxLines: 4,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 14,
+                    fontSize: 15,
                     height: 1.6,
                     color: AppColors.textPrimary,
                   ),

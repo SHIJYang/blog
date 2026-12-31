@@ -50,6 +50,86 @@ class AppTag extends StatelessWidget {
   }
 }
 
+/// 统一筛选 / 分段标签：无边框，选中靠字重 + 2px 金色下划线表达。
+/// 搜索筛选与念生移动端阶段切换复用同一控件。
+class AppTabOption extends StatelessWidget {
+  const AppTabOption({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    this.leading,
+    this.trailing,
+    this.semanticLabel,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+  final Widget? leading;
+  final String? trailing;
+  final String? semanticLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: semanticLabel ?? label,
+      excludeSemantics: true,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppRadius.button),
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 44),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.smPlus),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (leading != null) ...[
+                      leading!,
+                      const SizedBox(width: AppSpacing.xs),
+                    ],
+                    Text(
+                      label,
+                      style: TextStyle(
+                        fontSize: 14,
+                        height: 1.4,
+                        fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                        color: selected
+                            ? AppColors.textPrimary
+                            : AppColors.textSecondary,
+                      ),
+                    ),
+                    if (trailing != null) ...[
+                      const SizedBox(width: AppSpacing.xs),
+                      Text(
+                        trailing!,
+                        style: Theme.of(context).textTheme.labelSmall,
+                      ),
+                    ],
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Container(
+                  height: 2,
+                  width: 24,
+                  color: selected ? AppColors.primary : Colors.transparent,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// 分区眉题（等宽小字，弱化但可读）。
 class AppEyebrow extends StatelessWidget {
   const AppEyebrow(this.text, {super.key, this.color = AppColors.textMuted});
@@ -61,7 +141,7 @@ class AppEyebrow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       text,
-      style: AppFonts.mono(size: 11, color: color, letterSpacing: 1.4),
+      style: AppFonts.mono(size: 12, color: color, letterSpacing: 1.4),
     );
   }
 }
@@ -194,7 +274,7 @@ class AppListRow extends StatelessWidget {
         child: Row(
           children: [
             if (leading != null) ...[
-              Icon(leading, size: 20, color: danger ? AppColors.error : AppColors.textSecondary),
+              Icon(leading, size: 18, color: danger ? AppColors.error : AppColors.textSecondary),
               const SizedBox(width: AppSpacing.smPlus),
             ],
             Expanded(

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../core/network/api_client.dart';
 import '../../core/network/api_exception.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/labels.dart';
 import '../../data/models/memory_models.dart';
 import '../../data/services/memory_service.dart';
 import '../shiguang/memory_detail_page.dart';
@@ -64,12 +65,12 @@ class _AnnualReportPageState extends State<AnnualReportPage> {
 
   @override
   Widget build(BuildContext context) {
-    final wide = MediaQuery.of(context).size.width >= 900;
+    final wide = MediaQuery.sizeOf(context).width >= AppLayout.breakpoint;
     return Scaffold(
       appBar: AppBar(title: const Text('年度报告')),
       body: Center(
         child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: wide ? 760 : double.infinity),
+          constraints: BoxConstraints(maxWidth: wide ? AppLayout.reading : double.infinity),
           child: _buildBody(),
         ),
       ),
@@ -85,6 +86,7 @@ class _AnnualReportPageState extends State<AnnualReportPage> {
     if (report == null || report.memory.total == 0 && report.publicPart.articleCount == 0) {
       return const EmptyState(
         message: '这一年没有记录。',
+        hint: '在拾光记下几段日常、写几句对话，再回到这里回看这一年。',
         icon: Icons.auto_graph_outlined,
       );
     }
@@ -109,10 +111,10 @@ class _AnnualReportPageState extends State<AnnualReportPage> {
           ],
         ),
         const SizedBox(height: AppSpacing.lg),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        AppGridRow(
           children: [
-            Expanded(
+            AppGridItem(
+              span: 5,
               child: _AxisBlock(
                 title: '私 · 拾光',
                 lines: [
@@ -121,13 +123,18 @@ class _AnnualReportPageState extends State<AnnualReportPage> {
                 ],
               ),
             ),
-            Container(
-              width: 1,
-              height: 72,
-              margin: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-              color: AppColors.borderSubtle,
+            AppGridItem(
+              span: 1,
+              child: Center(
+                child: Container(
+                  width: 1,
+                  height: 72,
+                  color: AppColors.borderSubtle,
+                ),
+              ),
             ),
-            Expanded(
+            AppGridItem(
+              span: 5,
               child: _AxisBlock(
                 title: '公 · 博客',
                 lines: [
@@ -182,7 +189,7 @@ class _AnnualReportPageState extends State<AnnualReportPage> {
                         children: [
                           const Icon(
                             Icons.auto_stories_outlined,
-                            size: 20,
+                            size: 18,
                             color: AppColors.primary,
                           ),
                           const SizedBox(width: AppSpacing.smPlus),
@@ -200,7 +207,7 @@ class _AnnualReportPageState extends State<AnnualReportPage> {
                                 Text(
                                   [
                                     if (item.time != null)
-                                      '${item.time!.year}-${item.time!.month.toString().padLeft(2, '0')}-${item.time!.day.toString().padLeft(2, '0')}',
+                                      formatDate(item.time),
                                     if ((item.emotions ?? '').isNotEmpty) item.emotions!,
                                   ].join(' · '),
                                   style: Theme.of(context).textTheme.labelSmall,
@@ -261,7 +268,7 @@ class _AxisBlock extends StatelessWidget {
             child: Text(
               line,
               style: const TextStyle(
-                fontSize: 16,
+                fontSize: 15,
                 height: 1.5,
                 fontWeight: FontWeight.w500,
                 color: AppColors.textPrimary,
@@ -358,7 +365,7 @@ class _MonthlyPainter extends CustomPainter {
       final text = TextPainter(
         text: TextSpan(
           text: '${item.count}',
-          style: TextStyle(fontSize: 9, color: labelColor),
+          style: TextStyle(fontSize: 12, color: labelColor),
         ),
         textDirection: TextDirection.ltr,
       )..layout();
@@ -396,7 +403,7 @@ class _EmotionBars extends StatelessWidget {
                     child: Text(
                       emotion.emotion,
                       style: const TextStyle(
-                        fontSize: 13,
+                        fontSize: 14,
                         height: 1.4,
                         color: AppColors.textSecondary,
                       ),
@@ -457,10 +464,10 @@ class _IdeaDistribution extends StatelessWidget {
   ];
 
   Color _color(String code) => switch (code) {
-        'seed' => AppColors.success,
+        'seed' => const Color(0xFF8C6D46),
         'incubating' => AppColors.warning,
         'validating' => AppColors.info,
-        'acting' => AppColors.primary,
+        'acting' => AppColors.success,
         'crystallized' => AppColors.primaryStrong,
         _ => AppColors.textMuted,
       };
@@ -485,7 +492,7 @@ class _IdeaDistribution extends StatelessWidget {
                     child: Text(
                       _names[state.state] ?? state.state,
                       style: const TextStyle(
-                        fontSize: 13,
+                        fontSize: 14,
                         height: 1.4,
                         color: AppColors.textSecondary,
                       ),

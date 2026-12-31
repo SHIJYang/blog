@@ -186,7 +186,7 @@ void main() {
     expect(find.textContaining('安静而松弛'), findsOneWidget);
     expect(find.text('2 条'), findsOneWidget);
 
-    await tester.tap(find.text('11-15'));
+    await tester.tap(find.text('11月15日'));
     expect(tapped, '11-15');
   });
 

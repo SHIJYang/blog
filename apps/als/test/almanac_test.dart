@@ -210,7 +210,7 @@ void main() {
       )));
 
       expect(find.text('今日历'), findsOneWidget);
-      expect(find.text('2025.10.01 · 星期三'), findsOneWidget);
+      expect(find.text('2025年10月1日 · 星期三'), findsOneWidget);
       expect(find.text('八月初十'), findsOneWidget);
       expect(find.text('乙巳年 · 乙酉月 · 癸卯日'), findsOneWidget);
       expect(find.text('国庆节'), findsOneWidget);

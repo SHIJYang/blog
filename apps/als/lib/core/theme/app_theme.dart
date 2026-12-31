@@ -56,23 +56,8 @@ class AppColors {
   static const Color onAccent = Color(0xFFFFFAF0);
   static const Color dangerSoft = Color(0x14B43224);
   static const Color dangerBorder = Color(0x40B43224);
-  // 阴影保持克制：纸页只需要一层很浅的贴地感
-  static const Color shadowSoft = Color(0x1A32260E);
-  static const Color shadowWarm = Color(0x0F502E0A);
+  // 纸页只用单色表面与细线，不使用渐变、发光或彩色投影。
   static const Color tooltipBg = Color(0xFF4C3A14);
-
-  static const Color gradientPink = Color(0xFFD9A93F);
-  static const LinearGradient brandText = LinearGradient(
-    begin: Alignment.bottomRight,
-    end: Alignment.topLeft,
-    colors: [primary, Color(0xFFD9A93F)],
-  );
-  static const LinearGradient brandButton = LinearGradient(
-    begin: Alignment.centerLeft,
-    end: Alignment.centerRight,
-    colors: [primaryMedium, primary],
-  );
-
   static const Color glass = Color(0xC7FFFFFF);
 }
 
@@ -140,6 +125,93 @@ class AppRadius {
   static const double pill = 999;
 }
 
+/// 版面栅格 token：统一断点、内容宽度、页边距与 11 栅格列数。
+///
+/// 页面内容一律居中在 [wide] / [reading] / [narrow] / [form] 四档宽度内，
+/// 横向间距取 [gutter]（16），元素对齐到 4 的倍数栅格。
+class AppLayout {
+  AppLayout._();
+
+  static const double breakpoint = 900;
+  static const double wide = 880;
+  static const double reading = 760;
+  static const double narrow = 560;
+  static const double form = 400;
+  static const double gutter = AppSpacing.md;
+  static const int columns = 11;
+  static const double columnGap = AppSpacing.sm;
+}
+
+/// 全局滚动行为：统一滚动条样式，并在桌面端始终预留滚动条槽位，
+/// 避免滚动条出现/消失时页面内容左右跳动。
+class AppScrollBehavior extends MaterialScrollBehavior {
+  const AppScrollBehavior();
+
+  @override
+  Widget buildScrollbar(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) {
+    if (axisDirectionToAxis(details.direction) != Axis.vertical) {
+      return child;
+    }
+    final platform = getPlatform(context);
+    final desktop = platform == TargetPlatform.windows ||
+        platform == TargetPlatform.linux ||
+        platform == TargetPlatform.macOS;
+    if (!desktop) return child;
+    return Scrollbar(
+      controller: details.controller,
+      interactive: true,
+      thickness: 4,
+      radius: const Radius.circular(2),
+      // 右侧槽位 = 4px 滚动条 + 8px 留白，常驻不随内容高度变化。
+      child: Padding(
+        padding: const EdgeInsets.only(right: AppSpacing.smPlus),
+        child: child,
+      ),
+    );
+  }
+}
+
+/// 11 栅格行：一行最多 11 列，子项按 [span] 跨列，列间距固定为 8。
+/// 页面上的并排分组统一用它对齐，避免各页手写比例。
+class AppGridRow extends StatelessWidget {
+  const AppGridRow({
+    super.key,
+    required this.children,
+    this.crossAxisAlignment = CrossAxisAlignment.start,
+  });
+
+  final List<AppGridItem> children;
+  final CrossAxisAlignment crossAxisAlignment;
+
+  @override
+  Widget build(BuildContext context) {
+    assert(
+      children.fold<int>(0, (sum, item) => sum + item.span) == AppLayout.columns,
+      'AppGridRow 子项 span 之和必须等于 ${AppLayout.columns}',
+    );
+    final row = <Widget>[];
+    for (var i = 0; i < children.length; i++) {
+      final item = children[i];
+      row.add(Expanded(flex: item.span, child: item.child));
+      if (i != children.length - 1) {
+        row.add(const SizedBox(width: AppLayout.columnGap));
+      }
+    }
+    return Row(crossAxisAlignment: crossAxisAlignment, children: row);
+  }
+}
+
+class AppGridItem {
+  const AppGridItem({required this.span, required this.child});
+
+  final int span;
+  final Widget child;
+}
+
 /// 交互动效时长 token（统一节奏，减少散落魔法数字）。
 class AppMotion {
   AppMotion._();
@@ -189,10 +261,10 @@ class AppTheme {
             letterSpacing: 0.8,
             color: AppColors.textSecondary,
           ),
-          bodyLarge: const TextStyle(fontSize: 16, height: 1.75, color: AppColors.textPrimary)
+          bodyLarge: const TextStyle(fontSize: 15, height: 1.6, color: AppColors.textPrimary)
               .copyWith(fontFamilyFallback: AppFonts.readingFallback),
           bodyMedium: const TextStyle(fontSize: 15, height: 1.6, color: AppColors.textPrimary),
-          bodySmall: const TextStyle(fontSize: 13, height: 1.55, color: AppColors.textSecondary),
+          bodySmall: const TextStyle(fontSize: 14, height: 1.55, color: AppColors.textSecondary),
           labelSmall: AppFonts.mono(size: 12, color: AppColors.textMuted, height: 1.4),
           labelLarge: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: AppColors.textPrimary),
         );
@@ -238,7 +310,7 @@ class AppTheme {
         fillColor: AppColors.elevated,
         isDense: true,
         constraints: const BoxConstraints(minHeight: 48),
-        labelStyle: const TextStyle(color: AppColors.textMuted, fontSize: 13),
+        labelStyle: const TextStyle(color: AppColors.textMuted, fontSize: 14),
         floatingLabelStyle: const TextStyle(
           color: AppColors.textSecondary,
           fontSize: 12,
@@ -383,7 +455,7 @@ class AppTheme {
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         backgroundColor: AppColors.elevated,
-        contentTextStyle: const TextStyle(fontSize: 13, color: AppColors.textPrimary),
+        contentTextStyle: const TextStyle(fontSize: 14, color: AppColors.textPrimary),
         actionTextColor: AppColors.primaryStrong,
         elevation: 2,
         shape: RoundedRectangleBorder(
@@ -427,7 +499,7 @@ class AppTheme {
         style: ButtonStyle(
           side: WidgetStateProperty.all(const BorderSide(color: AppColors.border)),
           shape: WidgetStateProperty.all(RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.button))),
-          textStyle: WidgetStateProperty.all(const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
+          textStyle: WidgetStateProperty.all(const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
         ),
       ),
       popupMenuTheme: PopupMenuThemeData(

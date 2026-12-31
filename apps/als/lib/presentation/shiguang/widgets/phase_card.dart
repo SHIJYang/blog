@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/labels.dart';
 import '../../../data/models/memory_models.dart';
 
 /// 首页「阶段性状态」卡片：一句 AI 阶段描述 + 4 段时间的情绪密度。
@@ -45,7 +46,7 @@ class PhaseCard extends StatelessWidget {
           Text(
             data.statement,
             style: AppFonts.serif(
-              17,
+              19,
               color: AppColors.textPrimary,
               height: 1.65,
             ),
@@ -58,7 +59,8 @@ class PhaseCard extends StatelessWidget {
                 Expanded(
                   child: Semantics(
                     button: onTapSegment != null,
-                    label: '${segment.start} 至 ${segment.end}，${segment.memoryCount} 条记忆',
+                    label:
+                        '${formatMonthDayCode(segment.start)} 至 ${formatMonthDayCode(segment.end)}，${segment.memoryCount} 条记忆',
                     child: InkWell(
                       borderRadius: BorderRadius.circular(AppRadius.button),
                       onTap: onTapSegment == null
@@ -92,7 +94,7 @@ class PhaseCard extends StatelessWidget {
                             ),
                             const SizedBox(height: AppSpacing.xs),
                             Text(
-                              segment.start,
+                              formatMonthDayCode(segment.start),
                               style: Theme.of(context).textTheme.labelSmall,
                             ),
                             Text(

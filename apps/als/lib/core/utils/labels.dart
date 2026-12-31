@@ -13,7 +13,8 @@ String privacyLabel(int privacy) => switch (privacy) {
     };
 
 Color privacyColor(int privacy) => switch (privacy) {
-      0 => AppColors.success,
+      // 绿色只留给真实在线 / 进行中；公开态用品牌金表达。
+      0 => AppColors.primary,
       2 => AppColors.info,
       _ => AppColors.textSecondary,
     };
@@ -33,8 +34,8 @@ String statusLabel(int status) => switch (status) {
     };
 
 Color statusColor(int status) => switch (status) {
-      2 => AppColors.warning,
-      3 => AppColors.success,
+      2 => AppColors.success, // 对话中 = 进行中
+      3 => AppColors.primaryStrong,
       4 => AppColors.textMuted,
       _ => AppColors.info,
     };
@@ -57,7 +58,7 @@ Color emotionColor(String emotion) {
   // 浅色纸金语境下的情绪色（保证 3:1 以上对比度）
   const map = <String, Color>{
     '开心': Color(0xFF9A5B08), // 琥珀
-    '松弛': Color(0xFF2F7D45), // 草绿
+    '松弛': Color(0xFF7A5C8E), // 紫藤
     '治愈': Color(0xFF0F6F66), // 青碧
     '充实': Color(0xFF8A6109), // 品牌金
     '平淡': Color(0xFF706A5E), // 暖灰
@@ -70,7 +71,7 @@ Color emotionColor(String emotion) {
     Color(0xFF8A6109),
     Color(0xFF0F6F66),
     Color(0xFFA23E60),
-    Color(0xFF2F7D45),
+    Color(0xFF7A5C8E),
     Color(0xFF9A5B08),
   ];
   return fallback[emotion.hashCode.abs() % fallback.length];
@@ -86,3 +87,19 @@ String formatDateTime(DateTime? t) =>
 String formatMonthGroup(int year, int month) => '$year年$month月';
 
 String formatShort(DateTime? t) => t == null ? '' : DateFormat('M月d日 HH:mm').format(t);
+
+/// 带星期的完整日期（如 2025年10月1日 · 星期三）。
+String formatWeekdayDate(DateTime t) {
+  const weekdays = ['星期一', '星期二', '星期三', '星期四', '星期五', '星期六', '星期日'];
+  return '${formatDate(t)} · ${weekdays[t.weekday - 1]}';
+}
+
+/// 将后端 `MM-DD`（或 `M-D`）转成统一的 `M月d日`；不是该格式时原样返回。
+String formatMonthDayCode(String code) {
+  final parts = code.trim().split('-');
+  if (parts.length != 2) return code;
+  final month = int.tryParse(parts[0]);
+  final day = int.tryParse(parts[1]);
+  if (month == null || day == null) return code;
+  return '$month月$day日';
+}

@@ -212,7 +212,7 @@ class UiverseLogoutButton extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.logout_rounded, size: 18, color: AppColors.error),
+                  const Icon(Icons.logout, size: 18, color: AppColors.error),
                   const SizedBox(width: AppSpacing.smPlus),
                   Text(
                     label,

@@ -11,6 +11,7 @@ import '../../data/models/memory_models.dart';
 import '../../data/services/memory_service.dart';
 import '../../state/auth_state.dart';
 import '../../state/pin_state.dart';
+import '../widgets/app_ui.dart';
 import '../widgets/states.dart';
 import 'memory_detail_page.dart';
 import 'widgets/memory_card.dart';
@@ -110,7 +111,7 @@ class _MemorySearchPageState extends State<MemorySearchPage> {
       appBar: AppBar(title: const Text('搜索记忆')),
       body: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 880),
+          constraints: const BoxConstraints(maxWidth: AppLayout.wide),
           child: Column(
             children: [
               Padding(
@@ -147,11 +148,11 @@ class _MemorySearchPageState extends State<MemorySearchPage> {
                 child: ListView(
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.md,
+                    horizontal: AppSpacing.sm,
                   ),
                   children: [
-                    for (final status in _filters) ...[
-                      _FilterOption(
+                    for (final status in _filters)
+                      AppTabOption(
                         label: status == null ? '全部' : statusLabel(status),
                         selected: _status == status,
                         onTap: () {
@@ -159,8 +160,6 @@ class _MemorySearchPageState extends State<MemorySearchPage> {
                           _fetch();
                         },
                       ),
-                      const SizedBox(width: AppSpacing.sm),
-                    ],
                   ],
                 ),
               ),
@@ -181,10 +180,14 @@ class _MemorySearchPageState extends State<MemorySearchPage> {
       return LoadStateView(error: _error, onRetry: _fetch);
     }
     if (_items.isEmpty) {
+      final keyword = _keyword.text.trim();
       return EmptyState(
-        message: _keyword.text.trim().isEmpty
+        message: keyword.isEmpty
             ? '还没有符合条件的记忆。'
-            : '没有找到与「${_keyword.text.trim()}」相关的记忆。',
+            : '没有找到与「$keyword」相关的记忆。',
+        hint: keyword.isEmpty
+            ? '换个筛选状态试试，或清除条件查看全部记忆。'
+            : '试试更短的关键词，或切换上方的状态筛选。',
         icon: Icons.search_off,
       );
     }
@@ -218,57 +221,3 @@ class _MemorySearchPageState extends State<MemorySearchPage> {
   }
 }
 
-class _FilterOption extends StatelessWidget {
-  const _FilterOption({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      selected: selected,
-      label: label,
-      excludeSemantics: true,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadius.button),
-        onTap: onTap,
-        child: Container(
-          alignment: Alignment.center,
-          constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.smPlus),
-          decoration: BoxDecoration(
-            color: selected ? AppColors.primarySoft : AppColors.elevated,
-            borderRadius: BorderRadius.circular(AppRadius.button),
-            border: Border.all(
-              color: selected ? AppColors.primaryMedium : AppColors.borderSubtle,
-            ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (selected) ...[
-                const Icon(Icons.check, size: 16, color: AppColors.primaryStrong),
-                const SizedBox(width: AppSpacing.xs),
-              ],
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-                  color: selected ? AppColors.primaryStrong : AppColors.textSecondary,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}

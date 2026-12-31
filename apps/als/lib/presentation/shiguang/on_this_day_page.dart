@@ -88,7 +88,7 @@ class _OnThisDayPageState extends State<OnThisDayPage> {
       appBar: AppBar(title: const Text('那年今日')),
       body: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 880),
+          constraints: const BoxConstraints(maxWidth: AppLayout.wide),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -120,7 +120,16 @@ class _OnThisDayPageState extends State<OnThisDayPage> {
     if (_loading) return const LoadStateView(loading: true);
     if (_error != null) return LoadStateView(error: _error, onRetry: _load);
     if (_items.isEmpty) {
-      return const EmptyState(message: '这一天没有记录。', icon: Icons.event_available_outlined);
+      return EmptyState(
+        message: '这一天没有记录。',
+        hint: '换一个日期看看，或回到拾光记下今天，明年今日会在这里重逢。',
+        icon: Icons.event_available_outlined,
+        action: OutlinedButton.icon(
+          onPressed: _pickDate,
+          icon: const Icon(Icons.event_outlined, size: 18),
+          label: const Text('换一天'),
+        ),
+      );
     }
     final token = context.read<AuthState>().token;
     return ListView.builder(

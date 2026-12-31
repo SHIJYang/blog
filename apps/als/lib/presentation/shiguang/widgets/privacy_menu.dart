@@ -23,13 +23,13 @@ class PrivacyMenu extends StatelessWidget {
       icon: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(privacyIcon(current), size: 16, color: privacyColor(current)),
+          Icon(privacyIcon(current), size: 18, color: privacyColor(current)),
           const SizedBox(width: 4),
           Text(
             privacyLabel(current),
-            style: TextStyle(fontSize: 13, color: privacyColor(current)),
+            style: TextStyle(fontSize: 14, color: privacyColor(current)),
           ),
-          const Icon(Icons.expand_more, size: 16, color: AppColors.textMuted),
+          const Icon(Icons.expand_more, size: 18, color: AppColors.textMuted),
         ],
       ),
       itemBuilder: (context) => const [

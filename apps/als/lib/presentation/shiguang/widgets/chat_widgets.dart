@@ -73,9 +73,9 @@ class ChatBubble extends StatelessWidget {
         child: SelectableText(
           message.content ?? '',
           style: AppFonts.serif(
-            16,
+            15,
             color: AppColors.textPrimary,
-            height: 1.7,
+            height: 1.6,
           ),
         ),
       );

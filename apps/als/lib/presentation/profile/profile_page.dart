@@ -1,4 +1,3 @@
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -6,6 +5,7 @@ import '../../core/network/api_client.dart';
 import '../../core/network/api_exception.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/feedback.dart';
+import '../../core/utils/labels.dart';
 import '../../data/models/persona_models.dart';
 import '../../data/services/ai_persona_service.dart';
 import '../../state/auth_state.dart';
@@ -76,13 +76,13 @@ class _ProfilePageState extends State<ProfilePage> {
   Widget build(BuildContext context) {
     final auth = context.watch<AuthState>();
     final pin = context.watch<PinState>();
-    final wide = MediaQuery.of(context).size.width >= 900;
+    final wide = MediaQuery.sizeOf(context).width >= AppLayout.breakpoint;
 
     return Scaffold(
       appBar: AppBar(title: const Text('我的')),
       body: Center(
         child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: wide ? 560 : double.infinity),
+          constraints: BoxConstraints(maxWidth: wide ? AppLayout.narrow : double.infinity),
           child: ListView(
             padding: const EdgeInsets.all(AppSpacing.md),
             children: [
@@ -105,7 +105,7 @@ class _ProfilePageState extends State<ProfilePage> {
                                       : '?'),
                               style: const TextStyle(
                                 color: AppColors.primaryStrong,
-                                fontSize: 20,
+                                fontSize: 19,
                                 fontWeight: FontWeight.w600,
                               ),
                             )
@@ -119,7 +119,7 @@ class _ProfilePageState extends State<ProfilePage> {
                           Text(
                             auth.displayName.isEmpty ? '（未登录）' : auth.displayName,
                             style: AppFonts.serif(
-                              22,
+                              21,
                               weight: FontWeight.w600,
                               color: AppColors.textPrimary,
                               height: 1.3,
@@ -332,7 +332,7 @@ class _ProfilePageState extends State<ProfilePage> {
   /// 时间展示：后端下发的是北京时间墙上时间（无时区后缀），直接本地格式化即可。
   String _formatTime(DateTime? time) {
     if (time == null) return '—';
-    return DateFormat('yyyy-MM-dd HH:mm').format(time);
+    return formatDateTime(time);
   }
 
   /// 修改密码：三个输入框 + 前端先做一遍强度校验，后端还会再校验一次。

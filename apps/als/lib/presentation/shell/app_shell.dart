@@ -38,7 +38,7 @@ class _AppShellState extends State<AppShell> {
         .toList(growable: false);
 
     return LayoutBuilder(builder: (context, constraints) {
-      final wide = constraints.maxWidth >= 900;
+      final wide = constraints.maxWidth >= AppLayout.breakpoint;
       if (wide) {
         return Scaffold(
           body: Row(
@@ -94,7 +94,7 @@ class _BrandMark extends StatelessWidget {
       children: [
         const Icon(Icons.auto_awesome, color: AppColors.primary, size: 26),
         const SizedBox(height: AppSpacing.sm),
-        Text('念生', style: AppFonts.serif(17, weight: FontWeight.w600, color: AppColors.textPrimary)),
+        Text('念生', style: AppFonts.serif(19, weight: FontWeight.w600, color: AppColors.textPrimary)),
       ],
     );
   }
